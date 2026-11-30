@@ -10,6 +10,8 @@ Open the latest successful run that built an APK, download the **Nuvio-Integrati
 
 ## Credentials
 
-The workflow requires no user-supplied secret. GitHub supplies its job token. The build uses the project's checked-in fork testing keystore. The publication job uses repository contents write access to update the test branch. The APK is available from GitHub Actions.
+Set two repository Actions secrets for hosted account sign-in. `NUVIO_SUPABASE_URL` is the HTTPS API address and `NUVIO_SUPABASE_ANON_KEY` is its public mobile client key (an `sb_publishable_` key or a legacy JWT with the `anon` role). The values are embedded in the APK and verified before publication. After rotating either value, choose **Run workflow** on `dev` to rebuild immediately.
 
-The default build uses the public sports feed. Upstream's private sports feed and keyed sync use `LIVETV_APP_KEY`. TMDB lookups use `TMDB_API_KEY`, and built-in account sign-in requires a configured Supabase URL and publishable client key. This workflow embeds none of those optional credentials. The guide and Sports Hub recheck PRs can be tested with a configured provider on the TV.
+GitHub supplies the job token. The build uses the project's checked-in fork testing keystore and the publication job uses repository contents write access to update the test branch.
+
+The default build uses the public sports feed. Upstream's optional `LIVETV_APP_KEY` for private sports and keyed sync and `TMDB_API_KEY` for TMDB lookups are omitted. The guide and Sports Hub recheck PRs can be tested with a configured provider on the TV.

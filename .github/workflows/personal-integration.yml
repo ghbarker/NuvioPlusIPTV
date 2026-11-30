@@ -85,6 +85,11 @@ jobs:
           path: receipt/
           overwrite: true
           retention-days: 3
+      - name: Configure hosted account sign-in
+        env:
+          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_SUPABASE_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY }}
+        run: python3 .github/integration/account.py source/local.properties
       - uses: actions/setup-go@v5
         with:
           go-version: '1.27.3'
@@ -118,6 +123,7 @@ jobs:
           set -euo pipefail
           apks=(source/app/build/outputs/apk/full/release/*.apk)
           [[ ${#apks[@]} == 1 && -f ${apks[0]} ]]
+          python3 .github/integration/account.py source/local.properties --verify-apk "${apks[0]}"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools/apksigner" verify "${apks[0]}"
           "$tools/aapt" dump badging "${apks[0]}" > "$RUNNER_TEMP/apk.txt"
