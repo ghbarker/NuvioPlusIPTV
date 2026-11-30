@@ -138,6 +138,7 @@ android {
 
     defaultConfig {
         applicationId = "com.nuvio.tv"
+        manifestPlaceholders["personalLauncherLabel"] = "@string/app_name"
         testInstrumentationRunner = providers.gradleProperty("nuvioTestInstrumentationRunner")
             .orElse("androidx.test.runner.AndroidJUnitRunner")
             .get()
@@ -460,6 +461,18 @@ androidComponents {
         // real app instead of replacing it.
         val testBuild = (findProperty("livetvTestBuild") as String?)?.toBoolean() == true
         if (!isPlaystore) variant.applicationId.set(if (testBuild) "com.nuvio.livetv.test" else "com.nuvio.livetv")
+        // BEGIN personal integration variant
+        if (!isPlaystore && testBuild) {
+            variant.applicationId.set("com.nuvio.livetv.integration")
+            variant.manifestPlaceholders.put("personalLauncherLabel", "Nuvio + IPTV Integration")
+            requireNotNull(variant.buildConfigFields).put("FEATURE_IN_APP_UPDATES_ENABLED",
+                com.android.build.api.variant.BuildConfigField("boolean", "false", null))
+            variant.outputs.forEach { out ->
+                out.versionCode.set(210000005)
+                out.versionName.set("integration.210000005")
+            }
+        }
+        // END personal integration variant
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
