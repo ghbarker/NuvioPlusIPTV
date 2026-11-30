@@ -6,7 +6,7 @@ Each build starts at [Brian’s dev branch](https://github.com/homelessbrian/Nuv
 
 ## Install on Android TV
 
-Open the latest successful run that built an APK, download the **Nuvio-Integration** artifact, unzip it and sideload the APK. It appears as **Nuvio + IPTV Integration** and uses `com.nuvio.livetv.integration` with its own app data. Configure a playlist and EPG in this install to test the guide and sports changes. Newer artifacts update the integration install in place. The in-app updater is disabled for this variant. The artifact includes the source commit, PR list and SHA-256 checksum and is retained for 30 days.
+Open the latest successful run that built an APK, download the **Nuvio-Integration** artifact, unzip it and sideload the APK. It appears as **Nuvio + IPTV Integration** and uses `com.nuvio.livetv.integration` with its own app data. Configure a playlist and EPG in this install to test the guide and sports changes. Newer artifacts update the integration install in place. The in-app updater is disabled for this variant. The artifact includes the source commit, PR list, SHA-256 checksum and corresponding OpenVPN 2 source and is retained for 30 days.
 
 ## Credentials
 

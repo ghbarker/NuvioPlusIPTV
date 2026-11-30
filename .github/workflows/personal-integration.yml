@@ -24,9 +24,15 @@ jobs:
       previous: ${{ steps.plan.outputs.previous }}
       version: ${{ steps.plan.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - &control
+        name: Fetch the integration workflow helpers
+        run: |
+          set -euo pipefail
+          helpers="$RUNNER_TEMP/control.git"
+          git init -q --bare "$helpers"
+          git -C "$helpers" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$helpers" fetch --quiet --no-tags --filter=blob:none --depth=1 origin "$GITHUB_SHA"
+          git -C "$helpers" archive FETCH_HEAD .github/integration | tar -x
       - name: Find open feature PRs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,10 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: control
-          persist-credentials: false
+      - *control
       - uses: actions/download-artifact@v4
         with:
           name: inputs-${{ github.run_id }}
@@ -63,8 +66,8 @@ jobs:
           VERSION_CODE: ${{ needs.plan.outputs.version }}
         run: |
           set -euo pipefail
-          bash control/.github/integration/assemble.sh build "$PWD/source" "$PWD/receipt/snapshot.json"
-          python3 control/.github/integration/brand.py source --version-code "$VERSION_CODE"
+          bash .github/integration/assemble.sh build "$PWD/source" "$PWD/receipt/snapshot.json"
+          python3 .github/integration/brand.py source --version-code "$VERSION_CODE"
           jq --arg ctrl "$GITHUB_SHA" --argjson version "$VERSION_CODE" \
             '. + {pipeline:"ghbarker/all-features-v1",controller_sha:$ctrl,version_code:$version}' \
             receipt/snapshot.json > source/.integration-build.json
@@ -123,6 +126,7 @@ jobs:
           cp "${apks[0]}" "apk/Nuvio-Integration-$VERSION_CODE.apk"
           cp source/.integration-build.json apk/build.json
           cp receipt/commit.txt apk/commit.txt
+          python3 source/vpn-android/ci/package-openvpn2-sources.py --output apk/openvpn2-corresponding-source.tar.gz
           (cd apk && sha256sum ./*.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
@@ -138,9 +142,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - *control
       - uses: actions/download-artifact@v4
         with:
           name: source-${{ github.run_id }}
