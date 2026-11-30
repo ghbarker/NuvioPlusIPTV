@@ -22,6 +22,7 @@ class UpdateRepository @Inject constructor(
 ) {
 
     suspend fun getLatestUpdate(channel: UpdateChannel): Result<AppUpdate> {
+        if (!BuildConfig.FEATURE_IN_APP_UPDATES_ENABLED) return Result.failure(NoEligibleUpdateException(channel))
         // Test builds are their own app: they update only from the tester-only service, never from
         // the public releases.
         if (BuildConfig.NUVIO_CHANNEL == "test") {
