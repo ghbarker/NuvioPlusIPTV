@@ -1,0 +1,168 @@
+name: Personal integration APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - .github/workflows/personal-integration.yml
+      - .github/integration/**
+  schedule:
+    - cron: '17 9 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: personal-integration
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'ghbarker/NuvioPlusIPTV' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      previous: ${{ steps.plan.outputs.previous }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Find open feature PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/integration/assemble.sh snapshot snapshot.json
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/integration/plan.sh
+      - if: steps.plan.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: inputs-${{ github.run_id }}
+          path: snapshot.json
+          overwrite: true
+          retention-days: 3
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs-${{ github.run_id }}
+          path: receipt
+      - name: Merge feature heads and apply integration branding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_CODE: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash control/.github/integration/assemble.sh build "$PWD/source" "$PWD/receipt/snapshot.json"
+          python3 control/.github/integration/brand.py source --version-code "$VERSION_CODE"
+          jq --arg ctrl "$GITHUB_SHA" --argjson version "$VERSION_CODE" \
+            '. + {pipeline:"ghbarker/all-features-v1",controller_sha:$ctrl,version_code:$version}' \
+            receipt/snapshot.json > source/.integration-build.json
+          git -C source add -A
+          git -C source -c user.name='Integration build' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Build ghbarker integration $VERSION_CODE"
+          git -C source update-ref refs/heads/integration-ready HEAD
+          base=$(jq -r .base_sha receipt/snapshot.json)
+          git -C source bundle create "$PWD/receipt/integration.bundle" refs/heads/integration-ready "^$base"
+          git -C source rev-parse HEAD > receipt/commit.txt
+      - name: Save exact source under test
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-${{ github.run_id }}
+          path: receipt/
+          overwrite: true
+          retention-days: 3
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: source/vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            source/**/*.gradle.kts
+            source/gradle/libs.versions.toml
+            source/gradle/wrapper/gradle-wrapper.properties
+      - name: Install native build prerequisites
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"
+      - name: Build personal test APK
+        working-directory: source
+        env:
+          NUVIO_RELEASE_KEY_ALIAS: livetv
+          NUVIO_RELEASE_KEY_PASSWORD: livetvfork
+          NUVIO_RELEASE_STORE_PASSWORD: livetvfork
+        run: |
+          export NUVIO_RELEASE_STORE_FILE="$PWD/keystore/livetv-fork.jks"
+          bash gradlew :app:assembleFullRelease --parallel --build-cache -PlivetvTestBuild=true \
+            -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+      - name: Verify, name and fingerprint APK
+        env:
+          VERSION_CODE: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          apks=(source/app/build/outputs/apk/full/release/*.apk)
+          [[ ${#apks[@]} == 1 && -f ${apks[0]} ]]
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify "${apks[0]}"
+          "$tools/aapt" dump badging "${apks[0]}" > "$RUNNER_TEMP/apk.txt"
+          grep -F "package: name='com.nuvio.livetv.integration' versionCode='$VERSION_CODE'" "$RUNNER_TEMP/apk.txt"
+          mkdir apk
+          cp "${apks[0]}" "apk/Nuvio-Integration-$VERSION_CODE.apk"
+          cp source/.integration-build.json apk/build.json
+          cp receipt/commit.txt apk/commit.txt
+          (cd apk && sha256sum ./*.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nuvio-Integration-${{ needs.plan.outputs.version }}-${{ github.run_attempt }}
+          path: apk/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-${{ github.run_id }}
+          path: receipt
+      - name: Publish the exact passing commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.plan.outputs.previous }}
+        run: |
+          set -euo pipefail
+          bash .github/integration/assemble.sh verify receipt/snapshot.json
+          target=refs/heads/test/all-features
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          base=$(jq -r .base_sha receipt/snapshot.json)
+          git init -q --bare "$RUNNER_TEMP/promote.git"
+          bundle="$PWD/receipt/integration.bundle"
+          expected=$(cat receipt/commit.txt)
+          cd "$RUNNER_TEMP/promote.git"
+          git fetch -q --no-tags https://github.com/homelessbrian/NuvioPlusIPTV.git "$base"
+          git bundle verify "$bundle"
+          git fetch -q "$bundle" refs/heads/integration-ready:refs/heads/passing
+          [[ $(git rev-parse refs/heads/passing) == "$expected" ]]
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force-with-lease="$target:$PREVIOUS" "$url" "refs/heads/passing:$target"
+          printf 'Published [test/all-features](https://github.com/%s/tree/test/all-features) at `%s`.\n' "$GITHUB_REPOSITORY" "$expected" >> "$GITHUB_STEP_SUMMARY"
