@@ -1,0 +1,20 @@
+{
+  "candidate": {
+    "coldProcessFirstFrameMs": [
+      2287,
+      1376,
+      1106
+    ],
+    "medianMs": 1376,
+    "resumedSameProcess": true
+  },
+  "baseline": {
+    "coldProcessFirstFrameMs": [
+      3655,
+      2543,
+      1584
+    ],
+    "medianMs": 2543,
+    "resumedSameProcess": true
+  }
+}
