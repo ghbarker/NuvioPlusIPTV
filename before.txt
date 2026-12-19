@@ -1,0 +1,11 @@
+first=4639 fullScan=4937
+three=4709 fullScan=4937
+state 4937 scan=318 sinceclick=4306649 sel=1 · FIXTURE CHANNEL 00001 · FIXTURE PLAYLIST A focus= [148,40][287,108] programme=
+downAt=4937
+state 5710 scan=631 sinceclick=4307416 sel=1 · FIXTURE CHANNEL 00001 · EARLIER · FIXTURE PLAYLIST A focus= [590,420][774,499] programme=Fixture Programme 00001 Slot 27 A
+state 5927 scan=117 sinceclick=4307634 sel=1 · FIXTURE CHANNEL 00001 · EARLIER · FIXTURE PLAYLIST A focus= [590,420][774,499] programme=Fixture Programme 00001 Slot 27 A
+state 6254 scan=226 sinceclick=4307961 sel=1 · FIXTURE CHANNEL 00001 · EARLIER · FIXTURE PLAYLIST A focus= [590,420][774,499] programme=Fixture Programme 00001 Slot 27 A
+state 6566 scan=212 sinceclick=4308273 sel=1 · FIXTURE CHANNEL 00001 · EARLIER · FIXTURE PLAYLIST A focus= [590,420][774,499] programme=Fixture Programme 00001 Slot 27 A
+downAt=6566
+state 6942 scan=251 sinceclick=4308649 sel=2 · FIXTURE CHANNEL 00002 · ON NOW · FIXTURE PLAYLIST B focus= [787,511][971,590] programme=Fixture Programme 00002 Slot 28 A
+settled=2 · FIXTURE CHANNEL 00002 · ON NOW · FIXTURE PLAYLIST B selectedShow=Fixture Programme 00002 Slot 28 A

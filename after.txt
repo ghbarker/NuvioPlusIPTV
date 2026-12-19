@@ -1,0 +1,8 @@
+first=1702 fullScan=1874
+three=1784 fullScan=1874
+state 1874 scan=247 sinceclick=1161234 sel=1 · FIXTURE CHANNEL 00001 · ON NOW · FIXTURE PLAYLIST A focus= programme=
+downAt=1874
+state 2112 scan=108 sinceclick=1161472 sel=2 · FIXTURE CHANNEL 00002 · ON NOW · FIXTURE PLAYLIST B focus= [590,511][774,590] programme=Fixture Programme 00002 Slot 28 A
+settled=2 · FIXTURE CHANNEL 00002 · ON NOW · FIXTURE PLAYLIST B selectedShow=Fixture Programme 00002 Slot 28 A
+after3More=5 · FIXTURE CHANNEL 00005 · ON NOW · FIXTURE PLAYLIST A selectedShow=Fixture Programme 00005 Slot 28 A
+RESULT first=1702 three=1784 listing=1874 down=2112 presses=1
