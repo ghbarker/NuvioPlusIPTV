@@ -43,3 +43,5 @@ The input harness sent Left down, began repeats after 480 ms and spaced the repe
 
 Android still flagged slow frames. These two runs per version describe the fixture only. The older reported jump back to live did not recur on this baseline or the updated version.
 
+
+[Follow-up on held Left, delayed input and measured frame times](scrolling.md)

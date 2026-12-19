@@ -1,0 +1,17 @@
+hours,version,run,observation,total_frames,janky_frames,p50_ms,p95_ms,p99_ms,slow_ui_thread
+6,Before,1,title,182,40,16,32,117,24
+6,Before,1,direct,93,29,21,44,81,14
+6,Before,2,title,188,35,22,30,113,14
+6,Before,2,direct,98,35,21,48,109,15
+6,After,1,title,100,34,19,32,133,16
+6,After,1,direct,95,31,16,34,57,10
+6,After,2,title,98,27,16,25,89,4
+6,After,2,direct,94,31,16,32,48,9
+72,Before,1,title,294,126,20,48,81,98
+72,Before,1,direct,205,115,20,34,46,76
+72,Before,2,title,274,104,16,48,65,80
+72,Before,2,direct,201,105,18,34,38,72
+72,After,1,title,237,143,20,48,65,99
+72,After,1,direct,214,119,17,32,34,84
+72,After,2,title,218,93,16,44,48,39
+72,After,2,direct,217,133,21,34,46,88
