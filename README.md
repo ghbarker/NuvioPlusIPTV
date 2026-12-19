@@ -50,3 +50,5 @@ Android still flagged slow frames. These two runs per version describe the fixtu
 [Archive paging, frame timings and the original build reinstalled for comparison](paging.md)
 
 [Directional paging, focus checks and cache retention on low-memory TVs](rolling.md)
+
+[Entering catch-up and timing the first move](entry.md)

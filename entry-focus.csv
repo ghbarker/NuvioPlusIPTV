@@ -1,0 +1,81 @@
+build,pass,repeat,expected_slot,observed_slot,poll_ms
+Before,1,0,72,72,118
+Before,1,1,71,71,134
+Before,1,2,70,70,168
+Before,1,3,69,69,302
+Before,2,0,72,72,335
+Before,2,1,71,71,500
+Before,2,2,70,70,160
+Before,2,3,69,69,116
+Before,3,0,72,72,429
+Before,3,1,71,71,281
+Before,3,2,70,70,897
+Before,3,3,69,69,562
+Before,4,0,72,72,489
+Before,4,1,71,71,356
+Before,4,2,70,70,667
+Before,4,3,69,69,154
+Before,5,0,72,72,175
+Before,5,1,71,71,126
+Before,5,2,70,70,289
+Before,5,3,69,69,156
+After,1,0,72,72,126
+After,1,1,71,71,137
+After,1,2,70,70,118
+After,1,3,69,69,104
+After,2,0,72,72,115
+After,2,1,71,71,88
+After,2,2,70,70,98
+After,2,3,69,69,100
+After,3,0,72,72,120
+After,3,1,71,71,108
+After,3,2,70,70,112
+After,3,3,69,69,123
+After,4,0,72,72,129
+After,4,1,71,71,147
+After,4,2,70,70,137
+After,4,3,69,69,136
+After,5,0,72,72,134
+After,5,1,71,71,114
+After,5,2,70,70,135
+After,5,3,69,69,121
+Recheck before,1,0,72,72,147
+Recheck before,1,1,71,71,629
+Recheck before,1,2,70,70,353
+Recheck before,1,3,69,69,168
+Recheck before,2,0,72,72,193
+Recheck before,2,1,71,71,102
+Recheck before,2,2,70,70,191
+Recheck before,2,3,69,69,198
+Recheck before,3,0,72,72,156
+Recheck before,3,1,71,71,137
+Recheck before,3,2,70,70,153
+Recheck before,3,3,69,69,129
+Recheck before,4,0,72,72,178
+Recheck before,4,1,71,71,129
+Recheck before,4,2,70,70,159
+Recheck before,4,3,69,69,131
+Recheck before,5,0,72,72,160
+Recheck before,5,1,71,71,135
+Recheck before,5,2,70,70,157
+Recheck before,5,3,69,69,144
+Recheck after,1,0,72,72,164
+Recheck after,1,1,71,71,179
+Recheck after,1,2,70,70,223
+Recheck after,1,3,69,69,133
+Recheck after,2,0,72,72,142
+Recheck after,2,1,71,71,133
+Recheck after,2,2,70,70,104
+Recheck after,2,3,69,69,120
+Recheck after,3,0,72,72,154
+Recheck after,3,1,71,71,186
+Recheck after,3,2,70,70,128
+Recheck after,3,3,69,69,95
+Recheck after,4,0,72,72,177
+Recheck after,4,1,71,71,115
+Recheck after,4,2,70,70,96
+Recheck after,4,3,69,69,100
+Recheck after,5,0,72,72,138
+Recheck after,5,1,71,71,122
+Recheck after,5,2,70,70,117
+Recheck after,5,3,69,69,90
