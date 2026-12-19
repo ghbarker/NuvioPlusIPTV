@@ -20,6 +20,12 @@ On a second fixture, Browse by channel name is enabled and the archive is limite
 
 ![Yesterday with the local weekday on every tick](yesterday.png)
 
+## Reversing at the far end
+
+On 6a28c7d1b, after returning ten hours from Wednesday’s final partial slot, the highlight is fully on screen at 06:00. Its measured horizontal bounds were 602 to 983 pixels on this 1920-pixel display.
+
+![Wednesday at 06:00 after reversing](reverse.png)
+
 ## Sustained Left measurements
 
 A separate fixture has 72 hours of archived one-hour programmes. These trials used the same offline Android TV API 36 emulator, 2 virtual CPUs, 1,536 MiB configured RAM, 61,797 synthetic channels and the same saved display preferences. Preview playback was off. The before build used the existing Modern Guide and the after build loaded the freshly compiled Guide classes into the same local QA app. The initial open and a repeat after Back are shown separately.
@@ -36,3 +42,4 @@ The input harness sent Left down, began repeats after 480 ms and spaced the repe
 [Per-step samples](steps.csv) include the initial key and the repeats at the boundary. A blank time means the selection stayed put. The p95 title values use sorted changed titles at index floor(0.95 × sample count), starting from index zero.
 
 Android still flagged slow frames. These two runs per version describe the fixture only. The older reported jump back to live did not recur on this baseline or the updated version.
+
