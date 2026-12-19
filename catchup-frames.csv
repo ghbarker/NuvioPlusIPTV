@@ -1,0 +1,11 @@
+history_hours,build,pass,frames,late,median_ms,p95_ms,p99_ms,slow_ui_thread_count
+6,Before,1,52,33,16,61,81,13
+6,Before,2,96,33,20,46,65,11
+6,After,1,52,29,16,65,97,6
+6,After,2,95,28,16,46,73,5
+72,Before,1,229,150,26,46,48,99
+72,Before,2,218,151,30,65,81,102
+72,Before reinstalled,1,197,130,23,44,48,97
+72,Before reinstalled,2,223,117,19,32,48,83
+72,After,1,232,132,26,61,101,90
+72,After,2,212,112,17,48,85,59

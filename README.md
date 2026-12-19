@@ -46,3 +46,5 @@ Android still flagged slow frames. These two runs per version describe the fixtu
 
 [Follow-up on held Left, delayed input and measured frame times](scrolling.md)
 [Title updates during rapid scrolling and tests of single taps](title-updates.md)
+
+[Archive paging, frame timings and the original build reinstalled for comparison](paging.md)
