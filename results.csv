@@ -1,0 +1,16 @@
+version,direction,interval_requested_ms,navigation_steps,start_slot,end_slot,step_span_ms,p95_frame_ms
+Before,Left,100,12,72,68,1201,101
+Before,Right,100,12,72,84,1575,53
+Before,Left,50,18,72,68,1055,46
+Before,Right,50,18,72,90,1470,44
+After,Left,100,12,72,60,1198,73
+After,Right,100,12,72,84,1585,53
+After,Left,50,18,72,54,1028,57
+After,Right,50,18,72,90,1455,48
+After,Left,65,37,72,35,2724,46
+After,Right,65,37,35,72,3168,48
+After,Left,85,71,72,1,6529,46
+After round 1,Left,100,12,69,57,1580,46
+After round 1,Right,100,12,57,69,1585,44
+After round 2,Left,100,12,69,57,1578,44
+After round 2,Right,100,12,57,69,1585,44
