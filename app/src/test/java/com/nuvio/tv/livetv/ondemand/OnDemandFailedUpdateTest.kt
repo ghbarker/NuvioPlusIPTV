@@ -47,9 +47,11 @@ class OnDemandFailedUpdateTest {
         server.shutdown()
     }
 
+    private var status = ""
+
     private fun refresh() = runBlocking {
         val context = mockk<Context>()
-        every { context.getString(any()) } returns "problem"
+        every { context.getString(any()) } answers { "res" + firstArg<Int>() }
         every { context.getString(any(), *anyVararg()) } returns "problem"
         val prefs = mockk<LiveTvPreferences>(relaxed = true)
         val login = PlaylistSource(
@@ -58,39 +60,41 @@ class OnDemandFailedUpdateTest {
         )
         every { prefs.playlists } returns flowOf(listOf(login))
         coEvery { prefs.onDemandImportTimes() } returns emptyMap()
-        OnDemandRepository(context, db, prefs, mockk(), mockk()).refresh(force = true)
+        val repository = OnDemandRepository(context, db, prefs, mockk(), mockk())
+        repository.refresh(force = true)
+        status = repository.status.value.toString() + com.nuvio.tv.livetv.model.LiveTvLoadReport.lines.value.takeLast(6)
     }
 
-    private fun assertLibraryKept() {
-        assertEquals(1, db.count("one", VodKind.MOVIE))
+    private fun assertLibraryKept(step: String) {
+        assertEquals(step + " | " + status, 1, db.count("one", VodKind.MOVIE))
         assertEquals("Films", db.categoryName("one", VodKind.MOVIE, "a"))
     }
 
     @Test fun `a failed update keeps the saved library`() {
         refresh()
-        assertLibraryKept()
+        assertLibraryKept("step 1")
 
         val good = categories
         val goodList = list
         categories = MockResponse().setResponseCode(503)
         list = MockResponse().setResponseCode(503)
         refresh()
-        assertLibraryKept()
+        assertLibraryKept("step 2")
 
         // Only the title list fails, on its own and category by category.
         categories = good
         refresh()
-        assertLibraryKept()
+        assertLibraryKept("step 3")
 
         // An account error object instead of a list.
         list = MockResponse().setBody("""{"user_info":{"auth":0}}""")
         refresh()
-        assertLibraryKept()
+        assertLibraryKept("step 4")
 
         // Only the category request fails.
         categories = MockResponse().setResponseCode(429)
         list = goodList
         refresh()
-        assertLibraryKept()
+        assertLibraryKept("step 5")
     }
 }
