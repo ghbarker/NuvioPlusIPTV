@@ -1,0 +1,36 @@
+name: Flaky diagnosis
+on:
+  push:
+    branches: ['ci/diag-**']
+permissions:
+  contents: read
+concurrency:
+  group: fix-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - run: |
+          cat > "$RUNNER_TEMP/traces.gradle" <<'G'
+          allprojects { tasks.withType(Test).configureEach { testLogging {
+            events 'failed'; exceptionFormat 'full'; showStackTraces true; showCauses true
+          } } }
+          G
+          touch local.properties && bash gradlew :app:testFullDebugUnitTest --continue --build-cache -I "$RUNNER_TEMP/traces.gradle"
