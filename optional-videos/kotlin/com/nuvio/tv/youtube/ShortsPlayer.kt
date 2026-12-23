@@ -92,7 +92,6 @@ import com.nuvio.tv.livetv.mui.muiTakeFocus
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
-import kotlin.math.pow
 
 /*
  * The Shorts screen, drawn like YouTube's own Shorts on TV: the Short in a portrait frame over a blurred colour taken
@@ -132,6 +131,7 @@ private class ShortsSession(context: Context) {
 
     private val manager: DefaultPreloadManager
     val player: ExoPlayer
+    private val boost: android.media.audiofx.LoudnessEnhancer?
 
     init {
         val maxHeight = YouTubeSettings.effectivePreferredHeight(app)
@@ -158,7 +158,7 @@ private class ShortsSession(context: Context) {
             }
         player = builder.buildExoPlayer(ExoPlayer.Builder(app).setAudioAttributes(AudioAttributes.DEFAULT, true))
         manager = builder.build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(app) / 20.0).coerceAtMost(1.0).toFloat()
+        boost = applyNuTubeVolume(app, player, YouTubeSettings.volumeOffsetDb(app))
         // A Short plays round and round until you move on, like on YouTube.
         player.repeatMode = Player.REPEAT_MODE_ONE
     }
@@ -211,6 +211,7 @@ private class ShortsSession(context: Context) {
     }
 
     fun release() {
+        boost?.release()
         player.release()
         manager.release()
     }
