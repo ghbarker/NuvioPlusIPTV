@@ -32,6 +32,7 @@ class OnDemandFailedUpdateTest {
     private var list = MockResponse().setBody("""[{"stream_id":1,"name":"One","category_id":"a"}]""")
 
     @Before fun open() {
+        org.robolectric.shadows.ShadowLog.stream = System.out
         val app = RuntimeEnvironment.getApplication()
         app.deleteDatabase("livetv_on_demand.db")
         db = OnDemandDatabase(app)
