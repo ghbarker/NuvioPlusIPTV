@@ -51,6 +51,7 @@ import com.nuvio.tv.ui.screens.player.PlaybackTimelineState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.pow
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun createVideoPlayerView(context: Context): PlayerView {
