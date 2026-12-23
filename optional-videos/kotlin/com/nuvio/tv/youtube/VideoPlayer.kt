@@ -223,6 +223,8 @@ internal fun VideoPlayer(
                     refreshing = false
                     failure = error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName
                 }
+                // Paused too long for the live window: the next try has to start from the live edge.
+                if (video.isLive && error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) player.seekToDefaultPosition()
                 val started = recovery.attempt(
                     scope, error, player.currentPosition,
                     eligible = active && !navigation.waiting && !video.isLive && !video.saved && player.playWhenReady,
