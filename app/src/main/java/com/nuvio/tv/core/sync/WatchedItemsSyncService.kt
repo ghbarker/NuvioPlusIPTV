@@ -321,12 +321,7 @@ class WatchedItemsSyncService @Inject constructor(
                     break
                 }
 
-                // Only the last event per item counts: unmarked after marked must stay unmarked.
-                val latestEvents = events
-                    .sortedBy { it.eventId }
-                    .associateBy { Triple(it.contentId, it.season, it.episode) }
-                    .values
-                val upserts = latestEvents
+                val upserts = events
                     .filter { it.operation.equals(WATCHED_ITEM_EVENT_UPSERT, ignoreCase = true) }
                     .map { event ->
                         WatchedItem(
@@ -338,7 +333,7 @@ class WatchedItemsSyncService @Inject constructor(
                             watchedAt = event.watchedAt
                         )
                     }
-                val deletes = latestEvents
+                val deletes = events
                     .filter { it.operation.equals(WATCHED_ITEM_EVENT_DELETE, ignoreCase = true) }
                     .map { event ->
                         Triple(event.contentId, event.season, event.episode)
