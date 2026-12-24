@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_modern_full_bar">Barre d\'infos en plein écran</string>
+    <string name="iptv_settings_modern_full_bar_summary">Fondu : apparaît et disparaît en fondu sur l\'image. Panneau : un panneau arrondi. Pleine largeur : une barre sur toute la largeur de l\'écran.</string>
+    <string name="iptv_settings_modern_bar_fade">Fondu</string>
+    <string name="iptv_settings_modern_bar_panel">Panneau</string>
+    <string name="iptv_settings_modern_bar_full">Pleine largeur</string>
+    <string name="iptv_settings_modern_flags">Drapeaux des pays sur les catégories</string>
+    <string name="iptv_settings_modern_flags_summary">Affiche un drapeau devant chaque catégorie de chaînes qui nomme un pays.</string>
+</resources>
