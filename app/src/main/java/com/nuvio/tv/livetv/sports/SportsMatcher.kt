@@ -31,6 +31,8 @@ internal class SportsMatcher(
     private val validateSportsTable: Boolean = false,
     private val indexLimits: SportsChannelIndex.Limits = SportsChannelIndex.Limits(),
     private val lowRam: Boolean = false,
+    /** A low-memory box with plenty fitted: remembers more show texts than a small one. */
+    private val roomy: Boolean = false,
     /** Periodic cooperative checks, outside the innermost text/term comparisons. */
     private val checkpoint: () -> Unit = {}
 ) {
@@ -445,7 +447,12 @@ internal class SportsMatcher(
         val textNone = ShowText("", "", false)
         val channelNames = Names()
         val showTexts = HashMap<Long, ShowText>()
-        val showTextLimit = if (lowRam) 4_096 else 150_000
+        val showTextLimit = when {
+            !lowRam -> 150_000
+            roomy -> 40_000
+            else -> 4_096
+        }
+        val showTextBytes = (if (roomy) 16L else 2L) * 1024 * 1024
         var cachedTextBytes = 0L
         fun showText(p: EpgProgram): ShowText? {
             val desc = p.description.orEmpty()
@@ -467,7 +474,7 @@ internal class SportsMatcher(
             }
             if (showTexts.size < showTextLimit) {
                 val bytes = if (lowRam && out != null) 2L * (out.nt.length + out.nd.length) else 0L
-                if (cachedTextBytes + bytes <= 2L * 1024 * 1024) {
+                if (cachedTextBytes + bytes <= showTextBytes) {
                     showTexts[key] = out ?: textNone
                     cachedTextBytes += bytes
                 }

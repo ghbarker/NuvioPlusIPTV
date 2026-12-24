@@ -91,7 +91,7 @@ class SportsRepository @Inject constructor(
     private val automaticMatchJob = ThreadLocal<kotlinx.coroutines.Job?>()
     // Without the optional guide index, in every build. On a big guide it filled up after about 28 s of
     // work, was thrown away, and was started again at the next search; reading the guide itself takes one.
-    private val matcher = SportsMatcher(guideDb, sportsDir, lowRam = MemoryBudget.isLowRamTier, checkpoint = ::matcherStep)
+    private val matcher = SportsMatcher(guideDb, sportsDir, lowRam = MemoryBudget.isLowRamTier, roomy = RoomyBox.roomy, checkpoint = ::matcherStep)
     /** The long part of a search is running (the quick channels before it are not held back). */
     @Volatile private var guideSearch = false
     private val matcherPace = com.nuvio.tv.livetv.data.BackgroundWork.RemotePacer()
@@ -3207,7 +3207,7 @@ class SportsRepository @Inject constructor(
             val context = SportsMatchingEvents.select(events.value, known.value, rules, now)
             val guideVersion = guideDb.changes
             // A dedicated reader has no slot cache or optional index to reuse or evict.
-            val fresh = SportsMatcher(guideDb, lowRam = MemoryBudget.isLowRamTier, checkpoint = { job.ensureActive() }).match(SportsMatcher.Input(
+            val fresh = SportsMatcher(guideDb, lowRam = MemoryBudget.isLowRamTier, roomy = RoomyBox.roomy, checkpoint = { job.ensureActive() }).match(SportsMatcher.Input(
                 events = listOf(selected) + context.filterNot { it.id == selected.id }, channels = channels,
                 quality = user.channelQuality, shiftMs = live.epgOffsetMinutes * MINUTE,
                 settings = rules, now = now, requestedGames = setOf(event.id), onlyGame = event.id,
