@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV в Современном макете</string>
     <string name="home_live_keep">Не останавливать Live TV на главном экране</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Скрыть эти каналы из Live TV. «Спорт-хаб» по-прежнему сможет их находить и включать.</string>
     <string name="mui_disp_artwork">Изображение на панели информации</string>
     <string name="mui_disp_artwork_note">Выключите, чтобы увеличить предпросмотр</string>
+    <string name="iptv_settings_modern_full_bar">Информационная панель на весь экран</string>
+    <string name="iptv_settings_modern_full_bar_summary">Плавно: плавно появляется и исчезает поверх изображения. Панель: панель со скруглёнными углами. Во всю ширину: полоса во всю ширину экрана.</string>
+    <string name="iptv_settings_modern_bar_fade">Плавно</string>
+    <string name="iptv_settings_modern_bar_panel">Панель</string>
+    <string name="iptv_settings_modern_bar_full">Во всю ширину</string>
+    <string name="iptv_settings_modern_flags">Флаги стран у групп</string>
+    <string name="iptv_settings_modern_flags_summary">Показывать флаг перед каждой группой каналов, в названии которой есть страна.</string>
 </resources>

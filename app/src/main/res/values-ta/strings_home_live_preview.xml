@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">நவீன முகப்பில் Live TV</string>
     <string name="home_live_keep">முகப்பில் Live TV-ஐத் தொடர்ந்து இயக்கவும்</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">இந்தச் சேனல்களை Live TV-இலிருந்து மறைக்கும். விளையாட்டு மையம் இவற்றைக் கண்டறிந்து இயக்க முடியும்.</string>
     <string name="mui_disp_artwork">தகவல் பலகையின் படம்</string>
     <string name="mui_disp_artwork_note">பெரிய முன்னோட்டத்திற்கு அணைக்கவும்</string>
+    <string name="iptv_settings_modern_full_bar">முழுத் திரை தகவல் பட்டை</string>
+    <string name="iptv_settings_modern_full_bar_summary">மங்கல்: படத்தின் மேல் மெதுவாகத் தோன்றி மறையும். பலகம்: வளைந்த மூலைகள் கொண்ட பலகம். முழு அகலம்: திரை முழுவதும் நீளும் பட்டை.</string>
+    <string name="iptv_settings_modern_bar_fade">மங்கல்</string>
+    <string name="iptv_settings_modern_bar_panel">பலகம்</string>
+    <string name="iptv_settings_modern_bar_full">முழு அகலம்</string>
+    <string name="iptv_settings_modern_flags">குழுக்களில் நாட்டுக் கொடிகள்</string>
+    <string name="iptv_settings_modern_flags_summary">நாட்டின் பெயரைக் கொண்ட ஒவ்வொரு சேனல் குழுவுக்கும் முன் கொடியைக் காட்டும்.</string>
 </resources>

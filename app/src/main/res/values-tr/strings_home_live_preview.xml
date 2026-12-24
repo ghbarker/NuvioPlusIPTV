@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Modern Ana düzeninde Live TV</string>
     <string name="home_live_keep">Ana ekranda Live TV\'yi oynatmaya devam et</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Bu kanalları Live TV\'den gizler. Spor Merkezi bunları yine de bulup oynatabilir.</string>
     <string name="mui_disp_artwork">Bilgi paneli görseli</string>
     <string name="mui_disp_artwork_note">Daha büyük önizleme için kapatın</string>
+    <string name="iptv_settings_modern_full_bar">Tam ekran bilgi çubuğu</string>
+    <string name="iptv_settings_modern_full_bar_summary">Solma: görüntünün üzerinde yavaşça belirir ve kaybolur. Panel: köşeleri yuvarlatılmış bir panel. Tam genişlik: tüm ekran boyunca bir çubuk.</string>
+    <string name="iptv_settings_modern_bar_fade">Solma</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Tam genişlik</string>
+    <string name="iptv_settings_modern_flags">Gruplarda ülke bayrakları</string>
+    <string name="iptv_settings_modern_flags_summary">Adında ülke geçen her kanal grubunun önünde bayrak gösterir.</string>
 </resources>

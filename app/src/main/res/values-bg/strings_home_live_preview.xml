@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV в Modern Home</string>
     <string name="home_live_keep">Продължавай Live TV на началния екран</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Скрива тези канали от Live TV. Спортният център пак може да ги намира и пуска.</string>
     <string name="mui_disp_artwork">Картина в информационния панел</string>
     <string name="mui_disp_artwork_note">Изключете за по-голям преглед</string>
+    <string name="iptv_settings_modern_full_bar">Информационна лента на цял екран</string>
+    <string name="iptv_settings_modern_full_bar_summary">Преливане: плавно се появява и изчезва върху картината. Панел: заоблен панел. Пълна ширина: лента по цялата ширина на екрана.</string>
+    <string name="iptv_settings_modern_bar_fade">Преливане</string>
+    <string name="iptv_settings_modern_bar_panel">Панел</string>
+    <string name="iptv_settings_modern_bar_full">Пълна ширина</string>
+    <string name="iptv_settings_modern_flags">Знамена на държави при групите</string>
+    <string name="iptv_settings_modern_flags_summary">Показвай знаме пред всяка група канали, в която има име на държава.</string>
 </resources>

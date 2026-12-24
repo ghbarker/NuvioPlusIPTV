@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV no Início moderno</string>
     <string name="home_live_keep">Manter Live TV tocando no Início</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Oculta estes canais da Live TV. O hub de Esportes ainda pode encontrá-los e reproduzi-los.</string>
     <string name="mui_disp_artwork">Imagem do painel de informações</string>
     <string name="mui_disp_artwork_note">Desative para uma prévia maior</string>
+    <string name="iptv_settings_modern_full_bar">Barra de informações em tela cheia</string>
+    <string name="iptv_settings_modern_full_bar_summary">Esmaecer: aparece e some aos poucos sobre a imagem. Painel: um painel arredondado. Largura total: uma barra em toda a largura da tela.</string>
+    <string name="iptv_settings_modern_bar_fade">Esmaecer</string>
+    <string name="iptv_settings_modern_bar_panel">Painel</string>
+    <string name="iptv_settings_modern_bar_full">Largura total</string>
+    <string name="iptv_settings_modern_flags">Bandeiras de países nos grupos</string>
+    <string name="iptv_settings_modern_flags_summary">Mostrar uma bandeira antes de cada grupo de canais que cite um país.</string>
 </resources>

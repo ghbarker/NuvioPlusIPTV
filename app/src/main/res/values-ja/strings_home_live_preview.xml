@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">モダンホームのLive TV</string>
     <string name="home_live_keep">ホームでLive TVの再生を続ける</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">これらのチャンネルをLive TVで非表示にします。スポーツハブでは引き続き検索と再生ができます。</string>
     <string name="mui_disp_artwork">情報パネルの画像</string>
     <string name="mui_disp_artwork_note">オフにするとプレビューが大きくなります</string>
+    <string name="iptv_settings_modern_full_bar">全画面の情報バー</string>
+    <string name="iptv_settings_modern_full_bar_summary">フェード: 映像の上にゆっくり現れて消えます。パネル: 角の丸いパネル。全幅: 画面の幅いっぱいのバー。</string>
+    <string name="iptv_settings_modern_bar_fade">フェード</string>
+    <string name="iptv_settings_modern_bar_panel">パネル</string>
+    <string name="iptv_settings_modern_bar_full">全幅</string>
+    <string name="iptv_settings_modern_flags">グループに国旗を表示</string>
+    <string name="iptv_settings_modern_flags_summary">国名を含むチャンネルグループの前に国旗を表示します。</string>
 </resources>

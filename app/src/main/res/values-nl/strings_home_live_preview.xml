@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV op het moderne startscherm</string>
     <string name="home_live_keep">Live TV laten doorspelen op Start</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Verberg deze zenders in Live TV. De Sporthub kan ze nog steeds vinden en afspelen.</string>
     <string name="mui_disp_artwork">Afbeelding in het infopaneel</string>
     <string name="mui_disp_artwork_note">Zet uit voor een groter voorbeeld</string>
+    <string name="iptv_settings_modern_full_bar">Infobalk in volledig scherm</string>
+    <string name="iptv_settings_modern_full_bar_summary">Vervagen: verschijnt en verdwijnt geleidelijk over het beeld. Paneel: een afgerond paneel. Volledige breedte: een balk over het hele scherm.</string>
+    <string name="iptv_settings_modern_bar_fade">Vervagen</string>
+    <string name="iptv_settings_modern_bar_panel">Paneel</string>
+    <string name="iptv_settings_modern_bar_full">Volledige breedte</string>
+    <string name="iptv_settings_modern_flags">Landvlaggen bij groepen</string>
+    <string name="iptv_settings_modern_flags_summary">Toon een vlag voor elke zendergroep die een land noemt.</string>
 </resources>

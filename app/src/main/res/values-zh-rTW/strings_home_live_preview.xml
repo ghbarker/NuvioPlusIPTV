@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">現代首頁上的 Live TV</string>
     <string name="home_live_keep">在首頁繼續播放 Live TV</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">在 Live TV 中隱藏這些頻道。體育中心仍可尋找並播放它們。</string>
     <string name="mui_disp_artwork">資訊面板圖片</string>
     <string name="mui_disp_artwork_note">關閉後預覽畫面更大</string>
+    <string name="iptv_settings_modern_full_bar">全螢幕資訊欄</string>
+    <string name="iptv_settings_modern_full_bar_summary">淡入淡出：在畫面上淡入淡出。面板：圓角面板。全寬：橫跨整個螢幕的資訊欄。</string>
+    <string name="iptv_settings_modern_bar_fade">淡入淡出</string>
+    <string name="iptv_settings_modern_bar_panel">面板</string>
+    <string name="iptv_settings_modern_bar_full">全寬</string>
+    <string name="iptv_settings_modern_flags">分組顯示國旗</string>
+    <string name="iptv_settings_modern_flags_summary">在名稱包含國家的每個頻道分組前顯示國旗。</string>
 </resources>

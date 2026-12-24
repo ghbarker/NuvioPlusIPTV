@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV στη μοντέρνα αρχική οθόνη</string>
     <string name="home_live_keep">Συνέχιση του Live TV στην αρχική οθόνη</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Live TV. Το Sports hub μπορεί ακόμα να τα βρει και να τα παίξει.</string>
     <string name="mui_disp_artwork">Εικόνα στον πίνακα πληροφοριών</string>
     <string name="mui_disp_artwork_note">Απενεργοποιήστε για μεγαλύτερη προεπισκόπηση</string>
+    <string name="iptv_settings_modern_full_bar">Μπάρα πληροφοριών πλήρους οθόνης</string>
+    <string name="iptv_settings_modern_full_bar_summary">Σταδιακά: εμφανίζεται και σβήνει σταδιακά πάνω στην εικόνα. Πλαίσιο: ένα στρογγυλεμένο πλαίσιο. Πλήρες πλάτος: μια μπάρα σε όλη την οθόνη.</string>
+    <string name="iptv_settings_modern_bar_fade">Σταδιακά</string>
+    <string name="iptv_settings_modern_bar_panel">Πλαίσιο</string>
+    <string name="iptv_settings_modern_bar_full">Πλήρες πλάτος</string>
+    <string name="iptv_settings_modern_flags">Σημαίες χωρών στις ομάδες</string>
+    <string name="iptv_settings_modern_flags_summary">Εμφάνιση σημαίας πριν από κάθε ομάδα καναλιών που αναφέρει χώρα.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV v Moderním domově</string>
     <string name="home_live_keep">Nechat Live TV hrát na domovské obrazovce</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Skryje tyto kanály z Live TV. Sportovní centrum je dál najde a přehraje.</string>
     <string name="mui_disp_artwork">Obrázek v informačním panelu</string>
     <string name="mui_disp_artwork_note">Vypněte pro větší náhled</string>
+    <string name="iptv_settings_modern_full_bar">Informační lišta na celé obrazovce</string>
+    <string name="iptv_settings_modern_full_bar_summary">Prolínání: plynule se objeví a zmizí přes obraz. Panel: zaoblený panel. Celá šířka: lišta přes celou obrazovku.</string>
+    <string name="iptv_settings_modern_bar_fade">Prolínání</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Celá šířka</string>
+    <string name="iptv_settings_modern_flags">Vlajky zemí u skupin</string>
+    <string name="iptv_settings_modern_flags_summary">Zobrazit vlajku před každou skupinou kanálů, která má v názvu zemi.</string>
 </resources>

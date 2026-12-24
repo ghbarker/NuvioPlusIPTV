@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV moderniame pradiniame ekrane</string>
     <string name="home_live_keep">Tęsti Live TV pradiniame ekrane</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Slėpti šiuos kanalus iš Live TV. Sporto centras vis tiek gali juos rasti ir leisti.</string>
     <string name="mui_disp_artwork">Informacijos skydelio paveikslėlis</string>
     <string name="mui_disp_artwork_note">Išjunkite, kad peržiūra būtų didesnė</string>
+    <string name="iptv_settings_modern_full_bar">Viso ekrano informacijos juosta</string>
+    <string name="iptv_settings_modern_full_bar_summary">Išblukimas: palaipsniui atsiranda ir išnyksta virš vaizdo. Skydelis: skydelis užapvalintais kampais. Visas plotis: juosta per visą ekraną.</string>
+    <string name="iptv_settings_modern_bar_fade">Išblukimas</string>
+    <string name="iptv_settings_modern_bar_panel">Skydelis</string>
+    <string name="iptv_settings_modern_bar_full">Visas plotis</string>
+    <string name="iptv_settings_modern_flags">Šalių vėliavos prie grupių</string>
+    <string name="iptv_settings_modern_flags_summary">Rodyti vėliavą prieš kiekvieną kanalų grupę, kurios pavadinime yra šalis.</string>
 </resources>

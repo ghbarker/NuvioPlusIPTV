@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV på den moderna startsidan</string>
     <string name="home_live_keep">Låt Live TV spela på startsidan</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Dölj de här kanalerna i Live TV. Sporthubben kan fortfarande hitta och spela dem.</string>
     <string name="mui_disp_artwork">Bild i infopanelen</string>
     <string name="mui_disp_artwork_note">Stäng av för större förhandsvisning</string>
+    <string name="iptv_settings_modern_full_bar">Infobalk i helskärm</string>
+    <string name="iptv_settings_modern_full_bar_summary">Toning: tonas in och ut över bilden. Panel: en rundad panel. Full bredd: en balk över hela skärmen.</string>
+    <string name="iptv_settings_modern_bar_fade">Toning</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Full bredd</string>
+    <string name="iptv_settings_modern_flags">Landsflaggor på grupper</string>
+    <string name="iptv_settings_modern_flags_summary">Visa en flagga före varje kanalgrupp som nämner ett land.</string>
 </resources>

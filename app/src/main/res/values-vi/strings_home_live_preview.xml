@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV trên Trang chủ Hiện đại</string>
     <string name="home_live_keep">Tiếp tục phát Live TV trên Trang chủ</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Ẩn các kênh này khỏi Live TV. Mục Thể thao vẫn có thể tìm và phát chúng.</string>
     <string name="mui_disp_artwork">Hình ảnh trên bảng thông tin</string>
     <string name="mui_disp_artwork_note">Tắt để có bản xem trước lớn hơn</string>
+    <string name="iptv_settings_modern_full_bar">Thanh thông tin toàn màn hình</string>
+    <string name="iptv_settings_modern_full_bar_summary">Mờ dần: hiện dần và mờ dần trên hình. Bảng: một bảng bo góc. Toàn chiều rộng: một thanh chạy ngang toàn màn hình.</string>
+    <string name="iptv_settings_modern_bar_fade">Mờ dần</string>
+    <string name="iptv_settings_modern_bar_panel">Bảng</string>
+    <string name="iptv_settings_modern_bar_full">Toàn chiều rộng</string>
+    <string name="iptv_settings_modern_flags">Cờ quốc gia trên nhóm</string>
+    <string name="iptv_settings_modern_flags_summary">Hiện lá cờ trước mỗi nhóm kênh có tên quốc gia.</string>
 </resources>

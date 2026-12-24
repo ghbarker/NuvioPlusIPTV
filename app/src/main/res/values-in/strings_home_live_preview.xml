@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV di Beranda Modern</string>
     <string name="home_live_keep">Tetap putar Live TV di Beranda</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Sembunyikan saluran ini dari Live TV. Sports hub tetap dapat menemukan dan memutarnya.</string>
     <string name="mui_disp_artwork">Gambar panel info</string>
     <string name="mui_disp_artwork_note">Matikan untuk pratinjau yang lebih besar</string>
+    <string name="iptv_settings_modern_full_bar">Bilah info layar penuh</string>
+    <string name="iptv_settings_modern_full_bar_summary">Pudar: muncul dan menghilang perlahan di atas gambar. Panel: panel dengan sudut membulat. Lebar penuh: bilah selebar layar.</string>
+    <string name="iptv_settings_modern_bar_fade">Pudar</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Lebar penuh</string>
+    <string name="iptv_settings_modern_flags">Bendera negara di grup</string>
+    <string name="iptv_settings_modern_flags_summary">Tampilkan bendera sebelum setiap grup saluran yang menyebut nama negara.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV în Acasă Modern</string>
     <string name="home_live_keep">Continuă Live TV pe ecranul Acasă</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Ascunde aceste canale din Live TV. Hubul Sport le poate găsi și reda în continuare.</string>
     <string name="mui_disp_artwork">Imaginea din panoul de informații</string>
     <string name="mui_disp_artwork_note">Dezactivează pentru o previzualizare mai mare</string>
+    <string name="iptv_settings_modern_full_bar">Bara de informații pe tot ecranul</string>
+    <string name="iptv_settings_modern_full_bar_summary">Estompare: apare și dispare treptat peste imagine. Panou: un panou rotunjit. Lățime completă: o bară pe toată lățimea ecranului.</string>
+    <string name="iptv_settings_modern_bar_fade">Estompare</string>
+    <string name="iptv_settings_modern_bar_panel">Panou</string>
+    <string name="iptv_settings_modern_bar_full">Lățime completă</string>
+    <string name="iptv_settings_modern_flags">Steaguri de țări la grupuri</string>
+    <string name="iptv_settings_modern_flags_summary">Afișează un steag înaintea fiecărui grup de canale care numește o țară.</string>
 </resources>

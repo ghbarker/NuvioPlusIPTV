@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV בדף הבית המודרני</string>
     <string name="home_live_keep">המשך הפעלת Live TV בדף הבית</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">הסתרת ערוצים אלה מ-Live TV. מרכז הספורט עדיין יכול למצוא ולהפעיל אותם.</string>
     <string name="mui_disp_artwork">תמונה בלוח המידע</string>
     <string name="mui_disp_artwork_note">כיבוי לתצוגה מקדימה גדולה יותר</string>
+    <string name="iptv_settings_modern_full_bar">סרגל מידע במסך מלא</string>
+    <string name="iptv_settings_modern_full_bar_summary">עמעום: מופיע ונעלם בהדרגה מעל התמונה. לוח: לוח עם פינות מעוגלות. רוחב מלא: סרגל לכל רוחב המסך.</string>
+    <string name="iptv_settings_modern_bar_fade">עמעום</string>
+    <string name="iptv_settings_modern_bar_panel">לוח</string>
+    <string name="iptv_settings_modern_bar_full">רוחב מלא</string>
+    <string name="iptv_settings_modern_flags">דגלי מדינות בקבוצות</string>
+    <string name="iptv_settings_modern_flags_summary">הצגת דגל לפני כל קבוצת ערוצים ששמה כולל מדינה.</string>
 </resources>

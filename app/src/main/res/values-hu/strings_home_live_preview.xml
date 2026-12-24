@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV a Modern kezdőlapon</string>
     <string name="home_live_keep">Live TV folytatása a kezdőlapon</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Elrejti ezeket a csatornákat a Live TV-ből. A Sport Hub továbbra is megtalálja és lejátssza őket.</string>
     <string name="mui_disp_artwork">Kép az infópanelen</string>
     <string name="mui_disp_artwork_note">Kapcsold ki a nagyobb előnézethez</string>
+    <string name="iptv_settings_modern_full_bar">Teljes képernyős infosáv</string>
+    <string name="iptv_settings_modern_full_bar_summary">Áttűnés: fokozatosan jelenik meg és tűnik el a kép felett. Panel: lekerekített panel. Teljes szélesség: a képernyő teljes szélességén átérő sáv.</string>
+    <string name="iptv_settings_modern_bar_fade">Áttűnés</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Teljes szélesség</string>
+    <string name="iptv_settings_modern_flags">Országzászlók a csoportoknál</string>
+    <string name="iptv_settings_modern_flags_summary">Zászló megjelenítése minden olyan csatornacsoport előtt, amely országot nevez meg.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">मॉडर्न होम पर Live TV</string>
     <string name="home_live_keep">होम पर Live TV चलता रखें</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">इन चैनलों को Live TV से छिपाएँ। Sports Hub इन्हें फिर भी ढूँढ और चला सकता है।</string>
     <string name="mui_disp_artwork">जानकारी पैनल की तस्वीर</string>
     <string name="mui_disp_artwork_note">बड़े प्रीव्यू के लिए बंद करें</string>
+    <string name="iptv_settings_modern_full_bar">फ़ुलस्क्रीन जानकारी बार</string>
+    <string name="iptv_settings_modern_full_bar_summary">फ़ेड: तस्वीर पर धीरे-धीरे दिखता और गायब होता है। पैनल: गोल किनारों वाला पैनल। पूरी चौड़ाई: पूरी स्क्रीन पर फैला बार।</string>
+    <string name="iptv_settings_modern_bar_fade">फ़ेड</string>
+    <string name="iptv_settings_modern_bar_panel">पैनल</string>
+    <string name="iptv_settings_modern_bar_full">पूरी चौड़ाई</string>
+    <string name="iptv_settings_modern_flags">ग्रुप पर देशों के झंडे</string>
+    <string name="iptv_settings_modern_flags_summary">जिन चैनल ग्रुप में देश का नाम है, उनके आगे झंडा दिखाएँ।</string>
 </resources>

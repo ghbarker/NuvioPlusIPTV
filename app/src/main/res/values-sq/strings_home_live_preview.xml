@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV në faqen kryesore Moderne</string>
     <string name="home_live_keep">Mbaj Live TV në luajtje te Kryefaqja</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Fshih këto kanale nga Live TV. Qendra e Sporteve mund t\'i gjejë dhe t\'i luajë ende.</string>
     <string name="mui_disp_artwork">Figura e panelit të infos</string>
     <string name="mui_disp_artwork_note">Çaktivizoje për një parapamje më të madhe</string>
+    <string name="iptv_settings_modern_full_bar">Shiriti i informacionit në ekran të plotë</string>
+    <string name="iptv_settings_modern_full_bar_summary">Zbehje: shfaqet dhe zhduket gradualisht mbi figurë. Panel: një panel i rrumbullakosur. Gjerësi e plotë: një shirit përgjatë gjithë ekranit.</string>
+    <string name="iptv_settings_modern_bar_fade">Zbehje</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Gjerësi e plotë</string>
+    <string name="iptv_settings_modern_flags">Flamujt e shteteve te grupet</string>
+    <string name="iptv_settings_modern_flags_summary">Shfaq një flamur para çdo grupi kanalesh që përmend një shtet.</string>
 </resources>

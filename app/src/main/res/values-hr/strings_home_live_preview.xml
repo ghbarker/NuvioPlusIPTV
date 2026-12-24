@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV na Modernom početnom zaslonu</string>
     <string name="home_live_keep">Nastavi Live TV na početnom zaslonu</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Sakrij ove kanale iz Live TV-a. Sportsko čvorište ih i dalje može pronaći i reproducirati.</string>
     <string name="mui_disp_artwork">Slika na info ploči</string>
     <string name="mui_disp_artwork_note">Isključi za veći pregled</string>
+    <string name="iptv_settings_modern_full_bar">Info traka preko cijelog zaslona</string>
+    <string name="iptv_settings_modern_full_bar_summary">Pretapanje: postupno se pojavljuje i nestaje preko slike. Ploča: zaobljena ploča. Puna širina: traka preko cijelog zaslona.</string>
+    <string name="iptv_settings_modern_bar_fade">Pretapanje</string>
+    <string name="iptv_settings_modern_bar_panel">Ploča</string>
+    <string name="iptv_settings_modern_bar_full">Puna širina</string>
+    <string name="iptv_settings_modern_flags">Zastave država na grupama</string>
+    <string name="iptv_settings_modern_flags_summary">Prikaži zastavu ispred svake grupe kanala koja sadrži ime države.</string>
 </resources>

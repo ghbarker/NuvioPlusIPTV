@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">Live TV w Modern Home</string>
     <string name="home_live_keep">Odtwarzaj Live TV dalej na stronie głównej</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">Ukryj te kanały w Live TV. Sport nadal może je znaleźć i odtworzyć.</string>
     <string name="mui_disp_artwork">Obraz w panelu informacji</string>
     <string name="mui_disp_artwork_note">Wyłącz, aby powiększyć podgląd</string>
+    <string name="iptv_settings_modern_full_bar">Pasek informacji na pełnym ekranie</string>
+    <string name="iptv_settings_modern_full_bar_summary">Zanikanie: płynnie pojawia się i znika na obrazie. Panel: zaokrąglony panel. Pełna szerokość: pasek na całą szerokość ekranu.</string>
+    <string name="iptv_settings_modern_bar_fade">Zanikanie</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Pełna szerokość</string>
+    <string name="iptv_settings_modern_flags">Flagi krajów przy grupach</string>
+    <string name="iptv_settings_modern_flags_summary">Pokazuj flagę przed każdą grupą kanałów z nazwą kraju.</string>
 </resources>

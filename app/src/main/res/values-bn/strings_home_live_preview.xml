@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<!-- Live TV on Home, Sports Hub Only, the info panel picture, the info bar and flag settings, and On Demand download errors. -->
 <resources>
     <string name="home_live_heading">মডার্ন হোমে Live TV</string>
     <string name="home_live_keep">হোমে Live TV চালু রাখুন</string>
@@ -20,4 +20,11 @@
     <string name="iptv_settings_sports_only_help">এই চ্যানেলগুলো Live TV থেকে লুকান। স্পোর্টস হাব তবুও এগুলো খুঁজে চালাতে পারবে।</string>
     <string name="mui_disp_artwork">ইনফো প্যানেলের ছবি</string>
     <string name="mui_disp_artwork_note">বড় প্রিভিউর জন্য বন্ধ করুন</string>
+    <string name="iptv_settings_modern_full_bar">ফুলস্ক্রিন ইনফো বার</string>
+    <string name="iptv_settings_modern_full_bar_summary">ফেড: ছবির ওপর ধীরে ধীরে দেখা দেয় ও মিলিয়ে যায়। প্যানেল: গোল কোণার প্যানেল। পুরো চওড়া: পুরো স্ক্রিন জুড়ে একটি বার।</string>
+    <string name="iptv_settings_modern_bar_fade">ফেড</string>
+    <string name="iptv_settings_modern_bar_panel">প্যানেল</string>
+    <string name="iptv_settings_modern_bar_full">পুরো চওড়া</string>
+    <string name="iptv_settings_modern_flags">গ্রুপে দেশের পতাকা</string>
+    <string name="iptv_settings_modern_flags_summary">যেসব চ্যানেল গ্রুপের নামে দেশের নাম আছে সেগুলোর আগে পতাকা দেখান।</string>
 </resources>
