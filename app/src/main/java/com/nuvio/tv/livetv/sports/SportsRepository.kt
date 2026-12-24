@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.data.EpgDatabase
 import com.nuvio.tv.livetv.data.LiveTvChannelStore
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
+import com.nuvio.tv.livetv.data.RoomyBox
 import com.nuvio.tv.livetv.data.isSmallLiveTvHeap
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
@@ -1149,6 +1150,7 @@ class SportsRepository @Inject constructor(
             }
         }
         scope.launch {
+            awaitSportsWanted()
             // Reading the saved scores is a lot of work at start-up: low priority, so the screen
             // and the video come first.
             val t0 = System.currentTimeMillis()
@@ -1190,7 +1192,18 @@ class SportsRepository @Inject constructor(
             scope.launch(com.nuvio.tv.livetv.data.BackgroundWork.quiet) { runCatching { guideDb.dropSportsRows() } }
             runCatching { updateLoop() }.onFailure { Log.w(TAG, "Sports updates stopped", it) }
         }
-        scope.launch { matchLoop() }
+        scope.launch { awaitSportsWanted(); matchLoop() }
+    }
+
+    /**
+     * On a box with little memory, Sports does nothing (no saved scores, updates or channel
+     * matching) until it's wanted: see [sportsWanted]. Elsewhere this returns at once.
+     */
+    private suspend fun awaitSportsWanted() {
+        if (!RoomyBox.limitsWork) return
+        combine(viewers, otherLeaguesWanted, settings, follows, SportsLive.pins) { viewing, homeRow, s, f, pins ->
+            sportsWanted(viewing > 0, homeRow, s.showInSidebar, f, pins.isNotEmpty())
+        }.first { it }
     }
 
     /** A Home Sports row is shown: it lists games from every league, so their saved scores are read now. */
@@ -1538,7 +1551,7 @@ class SportsRepository @Inject constructor(
                     // froze for a moment on a fresh install). It's fetched the moment it's on screen.
                     if (!useDirect && feeds.sharedDead(now)) {
                         checkedAt[l.id] = System.currentTimeMillis()
-                        noteSkipped()
+                        noteSkipped(sharedMissing = true)
                         return@withPermit
                     }
                     // Leagues nobody is looking at wait while the guide is being built or channels
@@ -1551,7 +1564,7 @@ class SportsRepository @Inject constructor(
                         // Memory nearly full: leagues nobody is looking at wait for a later round.
                         val old = leagueData.value[l.id]
                         leagueData.update { m -> m + (l.id to LeagueData(old?.events.orEmpty(), System.currentTimeMillis() - 30 * MINUTE, old?.error)) }
-                        noteSkipped()
+                        noteSkipped(sharedMissing = false)
                         return@withPermit
                     }
                     // Leagues nobody is looking at: nuvio-data's ready-made file when it's fresh
@@ -1794,14 +1807,16 @@ class SportsRepository @Inject constructor(
         return rt.totalMemory() - rt.freeMemory() > max * 0.70
     }
 
-    @Volatile private var skipNotedAt = 0L
+    @Volatile private var memorySkipNotedAt = 0L
+    @Volatile private var sharedSkipNotedAt = 0L
 
-    private fun noteSkipped() {
+    /** Says in the report why other leagues' scores were left out, at most once an hour for each reason. */
+    private fun noteSkipped(sharedMissing: Boolean) {
         val now = System.currentTimeMillis()
-        if (now - skipNotedAt < HOUR) return
-        skipNotedAt = now
+        if (now - (if (sharedMissing) sharedSkipNotedAt else memorySkipNotedAt) < HOUR) return
+        if (sharedMissing) sharedSkipNotedAt = now else memorySkipNotedAt = now
         val rt = Runtime.getRuntime()
-        LiveTvLoadReport.add("Sports: memory nearly full (${(rt.totalMemory() - rt.freeMemory()) / 1048576} of ${rt.maxMemory() / 1048576} MB), other leagues' scores put off for now")
+        LiveTvLoadReport.add(sportsSkippedNote(sharedMissing, (rt.totalMemory() - rt.freeMemory()) / 1048576, rt.maxMemory() / 1048576))
     }
 
     // ------------------------------------------------------------------ the week ahead, seasons
@@ -1836,13 +1851,13 @@ class SportsRepository @Inject constructor(
                 // No shared week files in this build: not fetched in the background unless it's yours or on screen.
                 if (!useDirect && feeds.sharedDead(now)) {
                     checkedAt["wk|" + l.id] = System.currentTimeMillis()
-                    noteSkipped()
+                    noteSkipped(sharedMissing = true)
                     return@withPermit
                 }
                 if (!useDirect) com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
                 if (!useDirect && memoryTight()) {
                     weekData.update { m -> m + (l.id to LeagueData(m[l.id]?.events.orEmpty(), System.currentTimeMillis() - 4 * HOUR, m[l.id]?.error)) }
-                    noteSkipped()
+                    noteSkipped(sharedMissing = false)
                     return@withPermit
                 }
                 // nuvio-data's ready-made week file when it's fresh, for every league (it's a
