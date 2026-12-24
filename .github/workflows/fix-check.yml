@@ -27,21 +27,13 @@ jobs:
         run: |
           sudo fallocate -l 12G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
           free -m; df -h / /mnt
-      - name: Compile
+      - name: Build, as released (minified)
+        env:
+          CI_USE_DEBUG_SIGNING: 'true'
         run: |
           set -o pipefail
           touch local.properties
-          bash gradlew :app:compileFullDebugJavaWithJavac :app:dexBuilderFullDebug -PlivetvTestBuild=true --build-cache --console=plain 2>&1 | grep -v '^w: '
-      # The compiler's own process keeps its memory, and packaging needs it.
-      - name: Free the compiler's memory
-        run: |
-          bash gradlew --stop || true
-          pkill -f KotlinCompileDaemon || true
-          sleep 5; free -m
-      - name: Package
-        run: |
-          set -o pipefail
-          bash gradlew :app:assembleFullDebug -PlivetvTestBuild=true --build-cache --max-workers=2 --console=plain "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | grep -v '^w: '
+          bash gradlew :app:assembleFullRelease -PlivetvTestBuild=true --build-cache --max-workers=2 --console=plain -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | grep -v '^w: '
       - name: Check the app id and processor code
         run: |
           set -euo pipefail
@@ -51,7 +43,7 @@ jobs:
           for apk in "${apks[@]}"; do
             id="$("$aapt2" dump packagename "$apk")"
             abis="$(unzip -Z1 "$apk" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')"
-            echo "::notice::$(basename "$apk") id=$id abis=$abis"
+            echo "::notice::$(basename "$apk") id=$id abis=$abis sha256=$(sha256sum "$apk" | cut -d" " -f1)"
             test "$id" = "com.nuvio.livetv.quick"
             for abi in armeabi-v7a arm64-v8a; do unzip -Z1 "$apk" | grep -qx "lib/$abi/libnuvio-http-vpn.so"; done
           done
