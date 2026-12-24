@@ -1196,6 +1196,7 @@ private fun MuiBrowse(
                 onChannelOk = onGuideOk, onChannelFocus = onChannelFocus,
                 jumpKey = guideJumpKey, onJumpUsed = onGuideJumpUsed,
                 onPlaylistMenu = onPlaylistMenu,
+                groupRestoreTick = groupRestoreTick,
             )
             return@Column
         }

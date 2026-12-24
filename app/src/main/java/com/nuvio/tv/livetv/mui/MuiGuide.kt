@@ -183,6 +183,8 @@ internal fun MuiGuide(
     onJumpUsed: () -> Unit = {},
     /** Hold OK on a playlist heading in the group list: that playlist's menu. */
     onPlaylistMenu: (String) -> Unit = {},
+    /** Goes up each time a group's menu closes: the group may be gone from the list, and the highlight with it. */
+    groupRestoreTick: Int = 0,
 ) {
     val settings by vm.settings.collectAsState()
     val okChannel: (LiveChannel) -> Unit = onChannelOk ?: onWatch
@@ -680,6 +682,16 @@ internal fun MuiGuide(
         delay(400)
         groupsOpen = false
     }
+    // Hiding or deleting a group from its menu takes away the row the menu hands the highlight back to.
+    var groupsFocused by remember { mutableStateOf(false) }
+    val restoredTick = remember { intArrayOf(groupRestoreTick) }
+    LaunchedEffect(groupRestoreTick) {
+        if (groupRestoreTick == restoredTick[0]) return@LaunchedEffect
+        restoredTick[0] = groupRestoreTick
+        // The menu tries its opener twice, the second time after 90 ms.
+        delay(200)
+        if (groupsOpen && !groupsFocused && !rowsFocused) openGroups()
+    }
     /** Puts the list away; the highlight goes to the first channel of a new group, or back to the show you were on. */
     fun closeGroups() {
         if (!groupsOpen) return
@@ -805,6 +817,7 @@ internal fun MuiGuide(
             onPlaylistMenu = onPlaylistMenu,
             onSearch = { groupsOpen = false; onSearch() },
             onRight = { if (channels.isNotEmpty()) closeGroups() },
+            onFocusChange = { groupsFocused = it },
         )
         Column(Modifier.weight(1f).fillMaxHeight()) {
         // ---- ruler (the red chip is now); the line below it runs down through every row
@@ -2056,6 +2069,7 @@ private fun GuideGroupColumn(
     onPlaylistMenu: (String) -> Unit = {},
     onSearch: () -> Unit,
     onRight: () -> Unit,
+    onFocusChange: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var searchFocused by remember { mutableStateOf(false) }
@@ -2064,7 +2078,7 @@ private fun GuideGroupColumn(
     val towardList = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
     val towardEdge = if (towardList == Key.DirectionRight) Key.DirectionLeft else Key.DirectionRight
     Column(
-        Modifier.width(width).fillMaxHeight().padding(end = 10.dp)
+        Modifier.width(width).fillMaxHeight().padding(end = 10.dp).onFocusChanged { onFocusChange(it.hasFocus) }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent e.key == towardList
                 when {
