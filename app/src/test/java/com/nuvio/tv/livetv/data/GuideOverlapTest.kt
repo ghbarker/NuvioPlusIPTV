@@ -19,6 +19,23 @@ class GuideOverlapTest {
 
     private fun shows(n: Int) = List(n) { EpgProgram(startMs = it.toLong(), stopMs = it + 1L, title = "Show $it") }
 
+    @Test fun downloadsRunTogetherUpToTwoAServerAndFourInAll() {
+        fun batches(servers: List<String?>, room: Boolean = true): List<List<Int>> {
+            val waiting = servers.indices.toMutableList()
+            val out = mutableListOf<List<Int>>()
+            while (waiting.isNotEmpty()) out += GuideOverlap.nextDownloads(waiting, { servers[it] }, room)
+            return out
+        }
+        assertEquals(listOf(listOf(0, 1, 2)), batches(listOf("a", "b", "c")))
+        // A third guide from one server waits its turn; one from elsewhere doesn't.
+        assertEquals(listOf(listOf(0, 1, 3), listOf(2)), batches(listOf("a", "a", "a", "b")))
+        assertEquals(listOf(listOf(0, 1, 2, 3), listOf(4)), batches(listOf("a", "b", "c", "d", "e")))
+        // One that has to run by itself is never joined, and joins nothing.
+        assertEquals(listOf(listOf(0, 2), listOf(1)), batches(listOf("a", null, "b")))
+        assertEquals(listOf(listOf(0), listOf(1, 2)), batches(listOf(null, "a", "b")))
+        assertEquals(listOf(listOf(0), listOf(1)), batches(listOf("a", "b"), room = false))
+    }
+
     @Test fun `a box with a 384 MB app limit and plenty free may overlap`() =
         assertTrue(room(heapMax = 384 * mb, cores = 8))
 

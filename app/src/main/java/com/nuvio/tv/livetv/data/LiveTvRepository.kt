@@ -1057,23 +1057,26 @@ class LiveTvRepository @Inject constructor(
                 waiting += Due(target, file, full = forceEpg || forcedHere || stale || guideHoles)
             }
         }
-        // Stalker and add-on guides ask their server many things in one session: left on their own.
-        fun plain(due: Due) = !due.target.url.startsWith("stalker:") && !due.target.url.startsWith("addon:")
+        // Who a download asks. Stalker and add-on guides ask their server many things in one
+        // session: left on their own.
+        fun server(due: Due): String? {
+            val url = due.target.url
+            if (url.startsWith("stalker:") || url.startsWith("addon:")) return null
+            return url.toHttpUrlOrNull()?.let { "${it.host}:${it.port}" } ?: url
+        }
         while (waiting.isNotEmpty()) {
             waitForUpdateWindow(automatic)
-            val first = waiting.removeFirst()
-            val second = waiting.firstOrNull()?.takeIf { plain(first) && plain(it) && roomForSecondTask() }
-                ?.also { waiting.removeFirst() }
-            if (second == null) {
-                record(first, fetch(first))
+            val batch = GuideOverlap.nextDownloads(waiting, ::server, waiting.size > 1 && roomForSecondTask())
+            if (batch.size == 1) {
+                record(batch[0], fetch(batch[0]))
                 continue
             }
-            LIVE_REPORT.add("Guide update: downloading two guides at once")
+            LIVE_REPORT.add("Guide update: downloading ${batch.size} guides at once")
             val results = kotlinx.coroutines.coroutineScope {
-                listOf(first, second).map { due -> async { fetch(due) } }.map { it.await() }
+                batch.map { due -> async { fetch(due) } }.map { it.await() }
             }
-            listOf(first, second).zip(results).forEach { (due, result) ->
-                // A server that won't send two at once: the one turned down is asked again alone.
+            batch.zip(results).forEach { (due, result) ->
+                // A server that won't send several at once: the one turned down is asked again alone.
                 val again = if (result.isFailure) {
                     LIVE_REPORT.add("Guide \"${due.target.name}\": failed beside another download, trying it by itself")
                     fetch(due)

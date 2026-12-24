@@ -18,6 +18,34 @@ internal object GuideOverlap {
     const val MAX_WAITING_SHOWS = 4_000
     private const val MIN_CORES = 4
 
+    /** A provider may limit connections: no more than this many guides are asked of one server at once. */
+    const val DOWNLOADS_PER_SERVER = 2
+    const val DOWNLOADS_AT_ONCE = 4
+
+    /**
+     * Takes from [waiting] the downloads to run together now, the first one and, with [room], the
+     * next ones their servers allow. [server] is who a download asks; null for one that has to run
+     * by itself.
+     */
+    fun <T> nextDownloads(waiting: MutableList<T>, server: (T) -> String?, room: Boolean): List<T> {
+        val first = waiting.removeAt(0)
+        val batch = mutableListOf(first)
+        val firstServer = server(first)
+        if (!room || firstServer == null) return batch
+        val asked = mutableMapOf(firstServer to 1)
+        val rest = waiting.iterator()
+        while (rest.hasNext() && batch.size < DOWNLOADS_AT_ONCE) {
+            val next = rest.next()
+            val name = server(next) ?: continue
+            val already = asked[name] ?: 0
+            if (already >= DOWNLOADS_PER_SERVER) continue
+            asked[name] = already + 1
+            batch += next
+            rest.remove()
+        }
+        return batch
+    }
+
     /**
      * Whether a second task may start now, going by the room there really is: a box with a small
      * app limit but plenty free (384 MB limit, 4 GB fitted) has it. [availableBytes] and

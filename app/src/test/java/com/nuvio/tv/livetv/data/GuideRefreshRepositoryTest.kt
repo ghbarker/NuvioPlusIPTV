@@ -258,7 +258,7 @@ class GuideRefreshRepositoryTest {
         }
         assertTrue(reported("Guide \"Guide\": read and stored in turn"))
         assertFalse(reported("read while storing"))
-        assertFalse(reported("downloading two guides at once"))
+        assertFalse(reported("guides at once"))
         assertFalse(reported("\": read ahead"))
         assertTrue(reported("Guide \"Other guide\": not read ahead: something is playing"))
         assertEquals(40, database.nowNext(fixtureNow).size)
@@ -269,7 +269,20 @@ class GuideRefreshRepositoryTest {
         guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString())
         bodies["/guide.xml?other"] = { guide() }
         update(GuideRefreshRequest(forceEpg = true))
-        assertTrue(reported("downloading two guides at once"))
+        assertTrue(reported("downloading 2 guides at once"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun guidesFromSeveralServersAreAllDownloadedAtOnce() = runBlocking {
+        plentyOfMemory()
+        // The same test server under its other name counts as another one.
+        val elsewhere = server.url("/guide.xml?third").newBuilder().host("127.0.0.1").build().toString()
+        guides = guides + EpgSource("other", "Other guide", server.url("/guide.xml?other").toString()) +
+            EpgSource("third", "Third guide", elsewhere)
+        bodies["/guide.xml?other"] = { guide() }
+        bodies["/guide.xml?third"] = { guide() }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("downloading 3 guides at once"), LiveTvLoadReport.lines.value.joinToString("\n"))
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
