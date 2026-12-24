@@ -44,10 +44,17 @@ jobs:
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools/aapt" dump badging out/*.apk | grep -F "package: name='com.nuvio.devicetest."
           (cd out && sha256sum *.apk | tee SHA256SUMS && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: device-test-shortday
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
       - name: What the built app precompiles
         run: |
           unzip -o -q out/*.apk assets/dexopt/baseline.prof -d prof
-          "$ANDROID_HOME/cmdline-tools/latest/bin/profgen" dumpProfile -p prof/assets/dexopt/baseline.prof -a out/*.apk -o dump.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/profgen" dumpProfile -p prof/assets/dexopt/baseline.prof -a out/*.apk -o "$PWD/dump.txt"
           python3 - <<'PY'
           import os, re
           lines = open('dump.txt', errors='replace').read().splitlines()
@@ -62,10 +69,3 @@ jobs:
           out.append(f"MuiGuideKt methods={len(guide)}")
           print('::notice title=precompiled::' + '%0A'.join(out))
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: device-test-shortday
-          path: out/
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
