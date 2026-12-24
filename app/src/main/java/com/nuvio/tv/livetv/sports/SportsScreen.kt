@@ -2060,18 +2060,27 @@ private fun GamePage(
         preGameTeams(ev, sides, tables[ev.leagueId], extras)
     } else null
 
+    // All / IPTV / Add-ons, when the game has both: applied before anything else is worked out from the list.
+    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id, viewModel.profile.value)) }
+    val showSourceFilter = remember(matches) { matches.hasMixedSources() }
+    val activeSourceFilter = remember(matches, sourceFilter) { matches.effectiveSourceFilter(sourceFilter) }
+    val sourceMatches = remember(matches, activeSourceFilter) { matches.filterBySource(activeSourceFilter) }
+    fun pickSource(choice: GameSourceFilter) {
+        GameSourceChoice.set(ev.id, choice, viewModel.profile.value)
+        sourceFilter = choice
+    }
     // "Channels from": the chosen region's channels only, the rest a click away. Worked out from
     // this game's own dozen matches (no new guide search), so it's instant.
     val regionChoice = settings.channelRegion
-    val regionCodes = remember(matches) { matches.map { SportsMatcher.channelRegionCode(it.channel) } }
+    val regionCodes = remember(sourceMatches) { sourceMatches.map { SportsMatcher.channelRegionCode(it.channel) } }
     var pickRegion by remember(ev.id) { mutableStateOf(false) }
     var otherRegions by remember(ev.id, regionChoice) { mutableStateOf(false) }
-    val inRegion = if (regionChoice.isBlank()) matches else matches.filterIndexed { i, m ->
+    val inRegion = if (regionChoice.isBlank()) sourceMatches else sourceMatches.filterIndexed { i, m ->
         m.score >= 150 || m.channel.sourceId == SportsAddonSource.SOURCE_ID || (videoOn && playingKey == m.channel.key) || ChannelRegions.includes(regionCodes[i], regionChoice)
     }
     // None of them from that region: show them all (with a line saying so) rather than nothing.
-    val noneInRegion = regionChoice.isNotBlank() && matches.isNotEmpty() && inRegion.isEmpty()
-    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) matches else inRegion
+    val noneInRegion = regionChoice.isNotBlank() && sourceMatches.isNotEmpty() && inRegion.isEmpty()
+    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) sourceMatches else inRegion
     val liveSettings by viewModel.liveSettings.collectAsStateWithLifecycle(initialValue = null)
     val playlists by viewModel.playlists.collectAsStateWithLifecycle(initialValue = null)
     val addonNames = remember(matches) {
@@ -2154,19 +2163,31 @@ private fun GamePage(
             }.distinctUntilChanged().collect { viewModel.prioritizeChannelChecks(it) }
         }
     }
-    val elsewhere = remember(matches, inRegion) {
-        if (inRegion === matches) 0 else {
+    val elsewhere = remember(sourceMatches, inRegion) {
+        if (inRegion === sourceMatches) 0 else {
             val keep = inRegion.mapTo(HashSet()) { it.channel.key }
-            SportsMatcher.groupCopies(matches.filter { it.channel.key !in keep }).size
+            SportsMatcher.groupCopies(sourceMatches.filter { it.channel.key !in keep }).size
         }
     }
     // Only worth a button when this game's channels come from more than one place (or a region is set).
-    val regionButton = matches.isNotEmpty() && (regionChoice.isNotBlank() || regionCodes.toSet().size > 1)
+    val regionButton = sourceMatches.isNotEmpty() && (regionChoice.isNotBlank() || regionCodes.toSet().size > 1)
     // Up from the first channel and Down from the lower team go to it (it sits off to the right,
     // so the TV would otherwise jump past it).
     val regionFocus = remember(ev.id) { FocusRequester() }
     val sortFocus = remember(ev.id) { FocusRequester() }
     val recheckFocus = remember(ev.id) { FocusRequester() }
+    // The All / IPTV / Add-ons row sits between those buttons and the first channel.
+    val sourceFilterFocus = remember(ev.id) { FocusRequester() }
+    val underButtons = if (showSourceFilter) sourceFilterFocus else first
+    // An update can leave only one kind of channel, which takes the row away: the highlight goes to the list.
+    var sourceFilterFocused by remember(ev.id) { mutableStateOf(false) }
+    val sourceFilterShown = androidx.compose.runtime.rememberUpdatedState(showSourceFilter)
+    LaunchedEffect(ev.id, showSourceFilter) {
+        if (!showSourceFilter && sourceFilterFocused) {
+            sourceFilterFocused = false
+            requestSportsFocus(first)
+        }
+    }
     val recheckButton = probeChannels.isNotEmpty() && (ev.state == GameState.PRE || ev.state == GameState.LIVE)
     val canRecheck = recheckButton && !rechecking && probeChannels.any { channelChecks[it.key].needsRecheck() }
     val recheckUnavailable = stringResource(R.string.iptv_sports_recheck_unavailable)
@@ -2277,18 +2298,18 @@ private fun GamePage(
                         if (showWatch) SportsAction(
                             stringResource(R.string.iptv_sports_watch_now),
                             modifier = Modifier.padding(end = 6.dp).focusRequester(watchFocus).focusProperties {
-                                if (displayRows.isNotEmpty()) down = first
+                                if (displayRows.isNotEmpty()) down = underButtons
                             },
                         ) { onWatch(ev, displayRows.flatten()) }
                         if (sortButton) SportsAction(
                             androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_sports_sort_sources),
                             modifier = Modifier.padding(end = 6.dp).focusRequester(sortFocus).focusProperties {
-                                if (displayRows.isNotEmpty()) down = first
+                                if (displayRows.isNotEmpty()) down = underButtons
                             },
                         ) { sortSources = true }
                         if (recheckButton) SportsAction(
                             stringResource(R.string.iptv_sports_recheck),
-                            modifier = Modifier.padding(end = 6.dp).focusRequester(recheckFocus).focusProperties { down = first },
+                            modifier = Modifier.padding(end = 6.dp).focusRequester(recheckFocus).focusProperties { down = underButtons },
                             enabled = canRecheck,
                         ) {
                             if (viewModel.recheckChannels(ev.id)) {
@@ -2299,8 +2320,36 @@ private fun GamePage(
                         }
                         if (regionButton) RegionButton(
                             regionChoice,
-                            Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = first }
+                            Modifier.padding(end = 6.dp).focusRequester(regionFocus).focusProperties { down = underButtons }
                         ) { pickRegion = true }
+                    }
+                }
+            }
+            if (showSourceFilter) Row(
+                Modifier.padding(start = 6.dp, bottom = 6.dp)
+                    .onFocusChanged { if (sourceFilterShown.value) sourceFilterFocused = it.hasFocus }
+                    .focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val above = when {
+                    showWatch -> watchFocus
+                    sortButton -> sortFocus
+                    canRecheck -> recheckFocus
+                    regionButton -> regionFocus
+                    else -> null
+                }
+                GameSourceFilter.entries.forEach { choice ->
+                    val picked = choice == activeSourceFilter
+                    SportsAction(
+                        stringResource(choice.label), selected = picked,
+                        modifier = (if (picked) Modifier.focusRequester(sourceFilterFocus) else Modifier).focusProperties {
+                            if (above != null) up = above
+                            down = first
+                        },
+                    ) {
+                        pickSource(choice)
+                        // The list would stay on the row it showed first, with better ones hidden above it.
+                        channelListState.requestScrollToItem(0)
                     }
                 }
             }
@@ -2351,9 +2400,10 @@ private fun GamePage(
                             best = m.channel.key == bestKey,
                             guide = if (ev.state == GameState.POST || m.channel.sourceId == SportsAddonSource.SOURCE_ID) null
                                 else guideLine(noticeContext, ev, m, guideNow[m.channel.key], now, use24h),
-                            modifier = (if (i == 0 && (regionButton || sortButton || canRecheck))
+                            modifier = (if (i == 0 && (showSourceFilter || regionButton || sortButton || canRecheck))
                                 Modifier.focusProperties {
                                     up = when {
+                                        showSourceFilter -> sourceFilterFocus
                                         sortButton -> sortFocus
                                         canRecheck -> recheckFocus
                                         else -> regionFocus

@@ -106,6 +106,8 @@ import com.nuvio.tv.livetv.sports.MatchReason
 import com.nuvio.tv.livetv.sports.MomentKind
 import com.nuvio.tv.livetv.sports.Side
 import com.nuvio.tv.livetv.sports.Sport
+import com.nuvio.tv.livetv.sports.GameSourceChoice
+import com.nuvio.tv.livetv.sports.GameSourceFilter
 import com.nuvio.tv.livetv.sports.SportsAddonSource
 import com.nuvio.tv.livetv.sports.SportsCatalog
 import com.nuvio.tv.livetv.sports.SportsEvent
@@ -116,6 +118,9 @@ import com.nuvio.tv.livetv.sports.SportsMatcher
 import com.nuvio.tv.livetv.sports.SportsVideos
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.SportsWindow
+import com.nuvio.tv.livetv.sports.effectiveSourceFilter
+import com.nuvio.tv.livetv.sports.filterBySource
+import com.nuvio.tv.livetv.sports.hasMixedSources
 import com.nuvio.tv.livetv.sports.Standings
 import com.nuvio.tv.livetv.sports.StandingsRow
 import com.nuvio.tv.livetv.sports.TeamInfo
@@ -272,18 +277,27 @@ internal fun MuiGamePage(
     // ---- the game's channels: the classic page's order, checks and regions
     val matches = matchesAll[ev.id].orEmpty()
     val ownChannels = remember(matches) { matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
+    // All / IPTV / Add-ons, when the game has both: applied before anything else is worked out from the list.
+    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id, vm.profile.value)) }
+    val showSourceFilter = remember(matches) { matches.hasMixedSources() }
+    val activeSourceFilter = remember(matches, sourceFilter) { matches.effectiveSourceFilter(sourceFilter) }
+    val sourceMatches = remember(matches, activeSourceFilter) { matches.filterBySource(activeSourceFilter) }
+    fun pickSource(choice: GameSourceFilter) {
+        GameSourceChoice.set(ev.id, choice, vm.profile.value)
+        sourceFilter = choice
+    }
     val regionChoice = settings.channelRegion
     var otherRegions by remember(ev.id, regionChoice) { mutableStateOf(false) }
-    val regionCodes = remember(matches) { matches.map { SportsMatcher.channelRegionCode(it.channel) } }
-    val inRegion = if (regionChoice.isBlank()) matches else matches.filterIndexed { i, m ->
+    val regionCodes = remember(sourceMatches) { sourceMatches.map { SportsMatcher.channelRegionCode(it.channel) } }
+    val inRegion = if (regionChoice.isBlank()) sourceMatches else sourceMatches.filterIndexed { i, m ->
         m.score >= 150 || m.channel.sourceId == SportsAddonSource.SOURCE_ID || playingKey == m.channel.key || ChannelRegions.includes(regionCodes[i], regionChoice)
     }
-    val noneInRegion = regionChoice.isNotBlank() && matches.isNotEmpty() && inRegion.isEmpty()
-    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) matches else inRegion
-    val elsewhere = remember(matches, inRegion) {
-        if (inRegion === matches) 0 else {
+    val noneInRegion = regionChoice.isNotBlank() && sourceMatches.isNotEmpty() && inRegion.isEmpty()
+    val shown = if (regionChoice.isBlank() || otherRegions || noneInRegion) sourceMatches else inRegion
+    val elsewhere = remember(sourceMatches, inRegion) {
+        if (inRegion === sourceMatches) 0 else {
             val keep = inRegion.mapTo(HashSet()) { it.channel.key }
-            SportsMatcher.groupCopies(matches.filter { it.channel.key !in keep }).size
+            SportsMatcher.groupCopies(sourceMatches.filter { it.channel.key !in keep }).size
         }
     }
     val shownRows = remember(shown, playingKey, channelSort.enabled) {
@@ -565,6 +579,7 @@ internal fun MuiGamePage(
                         if (manuallyChecked && checksPaused) stringResource(R.string.iptv_sports_recheck_paused) to Mui.Dim
                         else checkSummary((if (manuallyChecked) probeChannels.map { it.key } else displayRows.map { it.first().channel.key }).map { channelChecks[it] }, now)
                     } else null },
+                    showSourceFilter = showSourceFilter, sourceFilter = activeSourceFilter, onSourceFilter = ::pickSource,
                     noneInRegion = noneInRegion, regionChoice = regionChoice, elsewhere = elsewhere, otherRegions = otherRegions,
                     onOtherRegions = { otherRegions = !otherRegions },
                     entry = if (rowsFirst) entry else null,
@@ -931,6 +946,16 @@ internal fun GameChannelHeader(title: String, onSort: () -> Unit) {
     }
 }
 
+@Composable
+internal fun GameSourcePills(selected: GameSourceFilter, onPick: (GameSourceFilter) -> Unit) {
+    // The whole row is the vertical focus target, like the header: Up from a channel and Down from Sort stop here.
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GameSourceFilter.entries.forEach { choice ->
+            MuiPill(stringResource(choice.label), choice == selected, height = 36.dp, off = Mui.Raised, onClick = { onPick(choice) })
+        }
+    }
+}
+
 private fun LazyListScope.channelsTab(
     ev: SportsEvent,
     rows: List<List<ChannelMatch>>,
@@ -944,6 +969,9 @@ private fun LazyListScope.channelsTab(
     matching: Boolean,
     sortedBest: Boolean,
     summary: @Composable () -> Pair<String, Color>?,
+    showSourceFilter: Boolean,
+    sourceFilter: GameSourceFilter,
+    onSourceFilter: (GameSourceFilter) -> Unit,
     noneInRegion: Boolean,
     regionChoice: String,
     elsewhere: Int,
@@ -958,6 +986,7 @@ private fun LazyListScope.channelsTab(
             val count = pluralStringResource(R.plurals.iptv_settings_channel_count, rows.size, rows.size)
             val order = if (sortedBest) stringResource(R.string.msp_best_first) else stringResource(R.string.msp_your_order)
             GameChannelHeader(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", onSort)
+            if (showSourceFilter) GameSourcePills(sourceFilter, onSourceFilter)
             summary()?.let { (text, color) ->
                 Row(Modifier.padding(top = 6.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))
