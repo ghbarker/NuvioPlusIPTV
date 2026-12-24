@@ -5091,7 +5091,7 @@ class LiveTvRepository @Inject constructor(
         } finally { tmp.delete() }
     }
 
-    private suspend fun downloadXtream(pl: PlaylistSource, target: File) = withContext(Dispatchers.IO) {
+    internal suspend fun downloadXtream(pl: PlaylistSource, target: File) = withContext(Dispatchers.IO) {
         require(pl.xtreamBase().isNotBlank()) { "No server set" }
         require(pl.xtreamUsername.isNotBlank() && pl.xtreamPassword.isNotBlank()) { "Username and password are required" }
         val api = pl.xtreamApiUrl()
