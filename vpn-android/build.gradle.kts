@@ -56,7 +56,8 @@ val vpnGoCache = providers.environmentVariable("GOCACHE")
 val vpnGoModules = providers.environmentVariable("GOMODCACHE")
     .orElse(File(gradle.gradleUserHomeDir, "caches/nuvio-vpn-go/modules").path)
 val vpnNativeTasks = listOf(
-    Triple("x86_64", "amd64", "x86_64-linux-android"),
+    Triple("arm64-v8a", "arm64", "aarch64-linux-android"),
+    Triple("armeabi-v7a", "arm", "armv7a-linux-androideabi"),
 ).map { (abi, goArch, compiler) ->
     val nativeOutput = layout.buildDirectory.file("http-tunnel/jniLibs/$abi/libnuvio-http-vpn.so")
     tasks.register<Exec>("compileHttpTunnel${goArch.replaceFirstChar { it.uppercase() }}") {

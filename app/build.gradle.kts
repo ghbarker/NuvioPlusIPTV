@@ -137,7 +137,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        ndk { abiFilters += "x86_64" }
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         applicationId = "com.nuvio.tv"
         testInstrumentationRunner = providers.gradleProperty("nuvioTestInstrumentationRunner")
             .orElse("androidx.test.runner.AndroidJUnitRunner")
