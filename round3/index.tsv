@@ -1,2 +1,1 @@
-fix/tv-source-edits-during-sync	TV Live TV: don't lose playlist and guide edits made during a sync	tv-source-edits-during-sync.md
-fix/tv-dialog-display-fixes	TV Live TV: small display fixes in dialogs and lists	tv-dialog-display-fixes.md
+fix/tv-guide-rebuild-edges	TV Guide: keep listings right when the guide is rebuilt	tv-guide-rebuild-edges.md
