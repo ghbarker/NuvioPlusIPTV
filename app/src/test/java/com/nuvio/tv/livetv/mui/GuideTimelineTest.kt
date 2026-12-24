@@ -100,6 +100,42 @@ class GuideTimelineTest {
         }
     }
 
+    @Test fun aShortFirstPageEndsSixHoursAheadInsteadOfAtMidnight() {
+        val short = GuideTimeline.open(14 * hour, 24 * hour, now, today = true, daysAhead = 3, short = true)
+        assertEquals(14 * hour, short.start)
+        assertEquals(22 * hour, short.end)
+        // A date picked in the calendar still opens whole.
+        val picked = GuideTimeline.open(24 * hour, 48 * hour, now, today = false, daysAhead = 3, short = true)
+        assertEquals(48 * hour, picked.end)
+    }
+
+    @Test fun aShortFirstPageStillPagesOnToMidnightAndBeyond() {
+        var page = GuideTimeline.open(14 * hour, 24 * hour, now, today = true, daysAhead = 3, short = true)
+        repeat(3) { page = page.later(page.end) }
+        assertTrue(page.end > 30 * hour)
+    }
+
+    @Test fun aLongShowOnNowDoesNotLengthenAShortFirstPage() {
+        val short = GuideTimeline.open(14 * hour, 24 * hour, now, today = true, daysAhead = 3, short = true)
+        assertEquals(short, short.around(15 * hour, 21 * hour, onNowAt = now))
+        // A show that starts later is one the highlight moved ahead to, so the page goes on as usual.
+        assertTrue(short.around(19 * hour, 20 * hour, onNowAt = now).end > short.end)
+        // Without the short page's rule, the long show pages ahead as before.
+        assertTrue(short.around(15 * hour, 21 * hour).end > short.end)
+    }
+
+    @Test fun aShortFirstPageLeftOpenKeepsTimesAheadOfTheClock() {
+        val short = GuideTimeline.open(14 * hour, 24 * hour, now, today = true, daysAhead = 3, short = true)
+        assertEquals(short, short.keptAhead(now))
+        assertEquals(short, short.keptAhead(18 * hour))
+        val later = short.keptAhead(18 * hour + 1)
+        assertEquals(short.start, later.start)
+        assertEquals(24 * hour, later.end)
+        // A page reached by going back into catch-up is left alone.
+        val back = short.earlier(0)
+        assertEquals(back, back.keptAhead(30 * hour))
+    }
+
     @Test fun lateOpeningAndFinalPartialDayStayWithinTheRequestedHorizon() {
         val late = GuideTimeline.open(22 * hour, 24 * hour, 23 * hour, today = true, daysAhead = 1)
         assertEquals(29 * hour, late.end)

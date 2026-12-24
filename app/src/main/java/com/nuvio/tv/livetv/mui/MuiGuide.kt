@@ -225,11 +225,16 @@ internal fun MuiGuide(
     }
     val focusTime = if (day == today) now else dayStart
     // Forward paging and local weekday labels contributed by ghbarker (2026) for Nuvio + IPTV.
+    // Every row holds all the shows up to the end of the page, so a box that has to limit its work opens a shorter one.
+    val shortDay = com.nuvio.tv.livetv.data.RoomyBox.limitsWork
     val opening = remember(day, today, settings.epgFutureDays) {
         val midnight = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        GuideTimeline.open(baseStart, midnight, now, day == today, settings.epgFutureDays)
+        GuideTimeline.open(baseStart, midnight, now, day == today, settings.epgFutureDays, shortDay)
     }
     var timeline by remember(opening, groupId) { mutableStateOf(opening) }
+    // The page to come back to. A short one of today ends further on as the day goes by.
+    val rolls = shortDay && day == today
+    val firstPage = if (rolls) opening.keptAhead(now) else opening
     val windowStart = timeline.start
     val windowEnd = timeline.end
     val totalW = ppm * ((windowEnd - windowStart) / 60_000L).toInt()
@@ -467,6 +472,10 @@ internal fun MuiGuide(
         }
     }
 
+    if (rolls) LaunchedEffect(now) {
+        if (preparing == null && pendingStep == null) timeline = timeline.keptAhead(now)
+    }
+
     // A media jump may span the first page even while its adjacent cell is already visible.
     var loadedPage by remember(opening, groupId, guideGeneration, settings.epgOffsetMinutes) {
         mutableStateOf<GuideTimeline?>(null)
@@ -533,18 +542,18 @@ internal fun MuiGuide(
         // prepare the older shows without moving focus or waiting on input.
         if (leftTap && !onName && !groupsOpen && day == today && edgeShow?.isLive(now) == true && edgeChannel?.catchup != null) {
             LaunchedEffect(opening, selection) {
-                if (timeline != opening) return@LaunchedEffect
+                if (timeline != firstPage) return@LaunchedEffect
                 delay(ARCHIVE_PREFETCH_DELAY_MS)
-                if (!leftTap || timeline != opening || selected != selection || preparing != null) return@LaunchedEffect
-                val prior = opening.earlier(earliestFor(edgeChannel))
-                if (prior == opening) return@LaunchedEffect
+                if (!leftTap || timeline != firstPage || selected != selection || preparing != null) return@LaunchedEffect
+                val prior = firstPage.earlier(earliestFor(edgeChannel))
+                if (prior == firstPage) return@LaunchedEffect
                 preparing = prior
                 try {
                     kotlinx.coroutines.awaitCancellation()
                 } finally {
                     if (preparing == prior) preparing = null
                     // Release before the first repeat is still a tap.
-                    if (!holdingLeft && pendingStep == null && selected == selection && timeline == prior) moveWindow(opening)
+                    if (!holdingLeft && pendingStep == null && selected == selection && timeline == prior) moveWindow(firstPage)
                 }
             }
         }
@@ -582,7 +591,7 @@ internal fun MuiGuide(
             if (pending != null || onName || groupsOpen) return@LaunchedEffect
             val earliest = if (p.stopMs <= now && edgeChannel != null) earliestFor(edgeChannel) else baseStart
             val page = timeline
-            val next = page.around(p.startMs, p.stopMs, earliest)
+            val next = page.around(p.startMs, p.stopMs, earliest, onNowAt = now.takeIf { shortDay })
             if (next == page) return@LaunchedEffect
             // Start the read immediately. A delay here gets cancelled on every fast
             // repeat and leaves the cursor waiting at the end of the loaded page.
@@ -764,7 +773,7 @@ internal fun MuiGuide(
         scope.launch {
             val live = listings(ch).firstOrNull { it.isLive(now) }
             if (!toName) runCatching { reqFor(cellKey(ch, live)).requestFocus() }
-            timeline = opening
+            timeline = firstPage
             hScroll.scrollTo(liveScrollPx(live, baseStart))
             withFrameNanos { }
             if (toName) runCatching { reqFor(nameKey(ch)).requestFocus() } else focusNow(row, centre = false)
@@ -784,7 +793,7 @@ internal fun MuiGuide(
         pendingStep = null
         if (day != today || timeline.start > baseStart || timeline.end <= now) {
             pendingNowRow = row
-            timeline = opening
+            timeline = firstPage
             todayShown.follow(calendarToday)
             if (day != today) onBackToToday()
             return true
