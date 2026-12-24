@@ -9,6 +9,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- 24/7 channels whose guide only lists episode names ("S4.E26 · The Maid" on "24/7: My Wife and Kids") now show the show's poster instead of another title with the episode's name, and Find & Stream opens the show (Discord #281). On other channels, a title that starts with an episode number uses the guide's own picture. To test: a 24/7 show channel, a 24/7 actor or movie channel (each film keeps its own poster), and the play bar, guide, overlay and search.
+- MPEG-2 channels (HDHomeRun and other antenna tuners) on Amlogic boxes: the app no longer copies the screen to check for a frozen picture, a possible cause of the green/pink picture and box restart (Discord #226). To test on an Onn 4K Pro or Fire TV Cube 3: a 1080i and a 480i channel, in the preview and in full screen, for a few minutes each.
+- "Open Live TV On" works again: with Favorites or Default group picked, Live TV opens there every time, not on the last group (Discord #255). To test: each choice on the Guide and Channels tabs, with and without a channel playing, right after the app starts, and Back from full screen (stays on the channel you watched).
 - In Modern Guide layout, try 3 to 6 half-hour slots or keep Auto. Hide programme times in the grid to try two-line titles. Check the timeline after changing slots with channel badges off.
 - In the Modern Guide, hide the favorite star and catch-up icon separately under Live TV display → Groups & channels → Channel rows. Check that long names gain space and that turning badges off in logo-only mode widens the programme grid without enlarging logos.
 - The Modern Guide keeps ongoing programme titles visible as you scroll and leaves more room for channel names.
@@ -28,6 +31,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Rewind Anytime
 
 ## Recordings
+- Removing or changing the network folder no longer freezes the app when the computer or drive isn't answering. To test: turn the drive off while a recording is waiting to copy, then press Remove.
 - New recording schedules are saved before they are activated. Check that a scheduled recording survives an app restart and that a failed save shows a warning.
 - Two shows back to back on one channel: the second now waits for the first to finish instead of being skipped. Please try it.
 - Keep Forever recordings are never deleted automatically, and failed recordings no longer count toward Keep last.
@@ -36,6 +40,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Cancelling a recording is saved before its alarm is removed.
 
 ## Sports
+- Pick Your Teams lists every league again, including the ones without teams: Boxing, MotoGP, Darts, Snooker, WWE, AEW, Cricket, Formula E and more (Discord #254, #256). Leagues you already follow show up by themselves. Holding OK on a league in Edit League List can now follow it, and Follow a name, Exclude titles and the choice between scheduled events and TV guide listings are back. To test: Racing, Fighting, Darts and Snooker in Pick Your Teams, follow and unfollow Boxing from both pages, add and remove a name and an excluded title, and check that the highlight comes back after each pop-up.
 - In Modern All Events, press Down from Today to reach the games and Back from a game row to open the side menu.
 - A manual channel search takes priority over an automatic scan for the same game.
 - Open team selection or rearrange sports from Settings. Press Back and check that the highlight returns to the setting you opened.

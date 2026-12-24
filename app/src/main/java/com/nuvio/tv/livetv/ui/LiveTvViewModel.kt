@@ -1051,6 +1051,31 @@ class LiveTvViewModel @Inject constructor(
             ui.groups.any { it.id == ChannelGroup.FAVORITES && it.count > 0 }
         ) ChannelGroup.FAVORITES else ui.defaultGroupId
 
+    /** Whether "Open Live TV On" is Last group, once the saved settings have been read. */
+    suspend fun opensOnLastGroup(): Boolean {
+        val saved = prefs.currentSettings().openGroup
+        // [openingGroupId] reads the settings held here, which can be a moment behind the saved ones.
+        withTimeoutOrNull(2_000) { settings.first { it.openGroup == saved } }
+        return saved == OpenGroup.LAST
+    }
+
+    /**
+     * The group to open Live TV on with "Open Live TV On" set to Favorites or Default group, once the groups are in.
+     * Null when they never came, or another group was picked while they loaded (that choice stays).
+     */
+    suspend fun openingGroup(): String? {
+        val profile = activeProfileId.value
+        val requested = session.currentGroupId.value
+        // The built-in groups are listed before any channel has loaded, all at 0: Favorites isn't empty then, just not in yet.
+        val ui = withTimeoutOrNull(10_000) { uiState.first { state -> state.groups.any { it.count > 0 } } } ?: return null
+        if (profile != activeProfileId.value) return null
+        val current = session.currentGroupId.value
+        // Right after the app starts, Favorites is filled in here by the restore above: not a choice someone made.
+        val restored = requested == null && current == ChannelGroup.FAVORITES
+        if (current != requested && !restored) return null
+        return openingGroupId(ui)
+    }
+
     /** The group list, once it has loaded (for opening Live TV on the groups). */
     suspend fun awaitGroups(): LiveTvUiState? =
         withTimeoutOrNull(10_000) { uiState.first { it.groups.size > 1 } }
@@ -1814,7 +1839,13 @@ class LiveTvViewModel @Inject constructor(
     } else {
         // Details (year, cast, description) sharpen the match; fetch them if not loaded yet.
         val full = if (program != null && channel != null) details(channel.key, program) else program
-        posterResolver.posterFor(
+        val show = if (full != null && channel != null) channelShow(channel, full) else null
+        // A 24/7 channel named after a show, with only episode names in its guide: the show's poster.
+        if (show != null) show.poster
+        // "S4.E26 · The Maid": an episode's name, never looked up as a title. The channel's show if it's
+        // a 24/7 channel; otherwise none, and the guide's own image is used.
+        else if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isEpisodeTitle(programTitle)) channel?.let { channelPoster(it, urgent = urgent) }
+        else posterResolver.posterFor(
             programTitle,
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.typeHint(full, channel),
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(
@@ -1824,6 +1855,24 @@ class LiveTvViewModel @Inject constructor(
             ),
             urgent = urgent
         ) ?: channel?.let { channelPoster(it, urgent = urgent) } // 24/7 channel, episode not found: the show's poster
+    }
+
+    /**
+     * The TV show a 24/7 channel is named after ("24/7: My Wife and Kids"), when [program]'s title
+     * is only the episode's name. Null when the listing names the show itself ("Star Trek:
+     * Voyager" on a Star Trek channel), for films, and for channels named after an actor, a film
+     * series or a genre: those listings are looked up by their own title.
+     */
+    private suspend fun channelShow(channel: LiveChannel, program: EpgProgram): com.nuvio.tv.livetv.data.LiveTv247Matcher.Match? {
+        if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(channel) || com.nuvio.tv.livetv.data.LiveTvPosterResolver.looksLikeFilm(program)) return null
+        val names = showNames247(channel, null)
+        val match = matcher247.match(channel, names)?.takeIf { it.kind == "series" } ?: return null
+        if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isEpisodeTitle(program.title)) return match
+        // No episode number in the title: only when the channel has exactly the show's name.
+        val show = com.nuvio.tv.livetv.data.LiveTv247Matcher.norm(match.title)
+        if (show.isEmpty() || names.none { com.nuvio.tv.livetv.data.LiveTv247Matcher.norm(it) == show }) return null
+        val title = com.nuvio.tv.livetv.data.LiveTv247Matcher.norm(program.title)
+        return match.takeIf { !" $title ".contains(" $show ") }
     }
 
     /**
@@ -1890,7 +1939,11 @@ class LiveTvViewModel @Inject constructor(
 
     /** The names a 24/7 channel's show can be found by, best first ("24/7: Seinfeld" -> "Seinfeld"). */
     private fun showNames247(channel: LiveChannel, programTitle: String?): List<String> =
-        listOfNotNull(channel.name, programTitle?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) }, channel.tvgName)
+        listOfNotNull(
+            channel.name,
+            programTitle?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isEpisodeTitle(it) },
+            channel.tvgName
+        )
             .map { com.nuvio.tv.livetv.data.LiveTvPosterResolver.showNameOf(it) }
             // "Netflix Drama", "Horror Movies": only a genre, so no show or film to look up.
             .filter { it.length >= 2 && !com.nuvio.tv.livetv.data.LiveTvPosterResolver.isGenericName(it) }
@@ -1926,7 +1979,7 @@ class LiveTvViewModel @Inject constructor(
      * for it ([onSearch], as before). Games and other sports events always go to search.
      */
     fun findInNuvio(program: EpgProgram, channel: LiveChannel?, onTitle: (NuvioTitle) -> Unit, onSearch: (String) -> Unit) {
-        val searchTitle = com.nuvio.tv.livetv.data.LiveTvPosterResolver.searchTitleFor(program, channel)
+        var searchTitle = com.nuvio.tv.livetv.data.LiveTvPosterResolver.searchTitleFor(program, channel)
         if (LiveTvRepository.isPlaceholderTitle(program.title) ||
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.isSports(channel, program)) { onSearch(searchTitle); return }
         viewModelScope.launch {
@@ -1951,7 +2004,20 @@ class LiveTvViewModel @Inject constructor(
                     val clues = com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(
                         year = full.year, people = full.people, description = full.description
                     )
-                    runCatching { posterResolver.titleFor(program.title, hint, clues, urgent = true) }
+                    // A 24/7 channel whose guide only has episode names: the channel's show, on that
+                    // episode. The guide's year, cast and description are the episode's, so left out.
+                    val show = if (channel != null) runCatching { channelShow(channel, full) }
+                        .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() else null
+                    if (show != null) searchTitle = show.title
+                    runCatching {
+                        if (show != null) posterResolver.titleFor(
+                            show.title,
+                            com.nuvio.tv.livetv.data.LiveTvPosterResolver.TypeHint(com.nuvio.tv.livetv.data.LiveTvPosterResolver.Kind.SERIES, strong = true),
+                            com.nuvio.tv.livetv.data.LiveTvPosterResolver.Clues(year = show.year?.toIntOrNull()),
+                            urgent = true
+                        )
+                        else posterResolver.titleFor(program.title, hint, clues, urgent = true)
+                    }
                         .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
                 }
             } finally {
