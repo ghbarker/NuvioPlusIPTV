@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV në faqen kryesore Moderne</string>
+    <string name="home_live_keep">Mbaj Live TV në luajtje te Kryefaqja</string>
+    <string name="home_live_keep_hint">Parapamja e guidës qëndron djathtas ndërsa shfleton filma dhe seriale.</string>
+    <string name="home_live_rows">Parapamje e kanaleve te Kryefaqja</string>
+    <string name="home_live_rows_hint">Shtyp OK mbi një kanal për parapamje. Shtyp përsëri OK për ekran të plotë. Prapa kthehet te guida.</string>
+    <string name="home_live_mute">Hiq zërin e parapamjes te Kryefaqja</string>
+    <string name="home_live_mute_hint">Zëri kthehet kur rikthehesh në Live TV.</string>
+    <string name="home_live_timeout">Kufiri kohor i parapamjes te Kryefaqja</string>
+    <string name="home_live_timeout_hint">Ndalon transmetimin live pas kësaj kohe te Kryefaqja.</string>
+    <string name="home_live_never">Kurrë</string>
+    <string name="home_live_error">Kanali nuk është i disponueshëm. Zgjidhe përsëri për të riprovuar.</string>
+    <string name="iptv_od_err_link">Burimi ktheu HTTP %1$d. Zgjidhe përsëri burimin për të marrë një lidhje të re.</string>
+    <string name="iptv_od_err_transfer">Lidhja u ndërpre. Riprovo shkarkimin ose zgjidh një burim tjetër.</string>
+    <string name="iptv_od_err_write">Shkarkimi nuk u ruajt dot. Kontrollo hapësirën e lirë dhe rilidh diskun ose dosjen e rrjetit.</string>
+    <string name="iptv_settings_sports_only">Vetëm te qendra e Sporteve</string>
+    <string name="iptv_settings_sports_only_value">Vetëm te qendra e Sporteve: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Fshih këto kanale nga Live TV. Qendra e Sporteve mund t\'i gjejë dhe t\'i luajë ende.</string>
+    <string name="mui_disp_artwork">Figura e panelit të infos</string>
+    <string name="mui_disp_artwork_note">Çaktivizoje për një parapamje më të madhe</string>
+</resources>

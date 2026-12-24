@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV у Сучасному макеті</string>
+    <string name="home_live_keep">Не зупиняти Live TV на головному екрані</string>
+    <string name="home_live_keep_hint">Перегляд із програми залишається праворуч, поки ви вибираєте фільми та серіали.</string>
+    <string name="home_live_rows">Перегляд каналів на головному екрані</string>
+    <string name="home_live_rows_hint">Натисніть OK на каналі для попереднього перегляду. Ще раз OK — на весь екран. «Назад» повертає до програми.</string>
+    <string name="home_live_mute">Вимкнути звук перегляду на головному екрані</string>
+    <string name="home_live_mute_hint">Звук повернеться, коли ви повернетеся в Live TV.</string>
+    <string name="home_live_timeout">Час перегляду на головному екрані</string>
+    <string name="home_live_timeout_hint">Зупиняє прямий ефір через цей час на головному екрані.</string>
+    <string name="home_live_never">Ніколи</string>
+    <string name="home_live_error">Канал недоступний. Виберіть його ще раз, щоб повторити спробу.</string>
+    <string name="iptv_od_err_link">Джерело повернуло HTTP %1$d. Виберіть його ще раз, щоб отримати нове посилання.</string>
+    <string name="iptv_od_err_transfer">З’єднання перервалося. Повторіть завантаження або виберіть інше джерело.</string>
+    <string name="iptv_od_err_write">Не вдалося зберегти завантаження. Перевірте вільне місце та знову підключіть диск або мережеву папку.</string>
+    <string name="iptv_settings_sports_only">Лише Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Лише Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Приховати ці канали з Live TV. Sports Hub і далі зможе їх знаходити й відтворювати.</string>
+    <string name="mui_disp_artwork">Зображення на інформаційній панелі</string>
+    <string name="mui_disp_artwork_note">Вимкніть, щоб збільшити вікно перегляду</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV v modernom rozložení</string>
+    <string name="home_live_keep">Nechať Live TV hrať na domovskej obrazovke</string>
+    <string name="home_live_keep_hint">Náhľad z programu zostane vpravo, kým prezeráte filmy a seriály.</string>
+    <string name="home_live_rows">Náhľad kanálov na domovskej obrazovke</string>
+    <string name="home_live_rows_hint">Stlačením OK na kanáli zobrazíte náhľad. Ďalším OK prejdete na celú obrazovku. Späť vás vráti do programu.</string>
+    <string name="home_live_mute">Stlmiť náhľad na domovskej obrazovke</string>
+    <string name="home_live_mute_hint">Zvuk sa obnoví, keď sa vrátite do Live TV.</string>
+    <string name="home_live_timeout">Časový limit náhľadu na domovskej obrazovke</string>
+    <string name="home_live_timeout_hint">Zastaví živé vysielanie po tomto čase na domovskej obrazovke.</string>
+    <string name="home_live_never">Nikdy</string>
+    <string name="home_live_error">Kanál nie je dostupný. Vyberte ho znova a skúste to ešte raz.</string>
+    <string name="iptv_od_err_link">Zdroj vrátil HTTP %1$d. Vyberte ho znova a získajte nový odkaz.</string>
+    <string name="iptv_od_err_transfer">Spojenie sa prerušilo. Skúste sťahovanie znova alebo vyberte iný zdroj.</string>
+    <string name="iptv_od_err_write">Sťahovanie sa nepodarilo uložiť. Skontrolujte voľné miesto a znova pripojte disk alebo sieťový priečinok.</string>
+    <string name="iptv_settings_sports_only">Iba Športové centrum</string>
+    <string name="iptv_settings_sports_only_value">Iba Športové centrum: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skryje tieto kanály z Live TV. Športové centrum ich naďalej nájde a prehrá.</string>
+    <string name="mui_disp_artwork">Obrázok v informačnom paneli</string>
+    <string name="mui_disp_artwork_note">Vypnite pre väčší náhľad</string>
+</resources>

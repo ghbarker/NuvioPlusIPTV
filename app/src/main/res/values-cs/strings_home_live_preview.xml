@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV v Moderním domově</string>
+    <string name="home_live_keep">Nechat Live TV hrát na domovské obrazovce</string>
+    <string name="home_live_keep_hint">Náhled z programu zůstane vpravo, když procházíte filmy a seriály.</string>
+    <string name="home_live_rows">Náhled kanálů na domovské obrazovce</string>
+    <string name="home_live_rows_hint">Stiskem OK na kanálu zobrazíte náhled. Dalším OK přejdete na celou obrazovku. Zpět vás vrátí do programu.</string>
+    <string name="home_live_mute">Ztlumit náhled na domovské obrazovce</string>
+    <string name="home_live_mute_hint">Zvuk se obnoví, když se vrátíte do Live TV.</string>
+    <string name="home_live_timeout">Časový limit náhledu na domovské obrazovce</string>
+    <string name="home_live_timeout_hint">Zastaví živé vysílání po této době na domovské obrazovce.</string>
+    <string name="home_live_never">Nikdy</string>
+    <string name="home_live_error">Kanál není dostupný. Vyberte ho znovu a zkuste to ještě jednou.</string>
+    <string name="iptv_od_err_link">Zdroj vrátil HTTP %1$d. Vyberte ho znovu a získejte nový odkaz.</string>
+    <string name="iptv_od_err_transfer">Spojení bylo přerušeno. Zkuste stahování znovu nebo vyberte jiný zdroj.</string>
+    <string name="iptv_od_err_write">Stahování se nepodařilo uložit. Zkontrolujte volné místo a znovu připojte disk nebo síťovou složku.</string>
+    <string name="iptv_settings_sports_only">Jen Sportovní centrum</string>
+    <string name="iptv_settings_sports_only_value">Jen Sportovní centrum: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skryje tyto kanály z Live TV. Sportovní centrum je dál najde a přehraje.</string>
+    <string name="mui_disp_artwork">Obrázek v informačním panelu</string>
+    <string name="mui_disp_artwork_note">Vypněte pro větší náhled</string>
+</resources>

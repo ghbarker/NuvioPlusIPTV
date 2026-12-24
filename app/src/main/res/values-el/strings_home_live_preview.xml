@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV στη μοντέρνα αρχική οθόνη</string>
+    <string name="home_live_keep">Συνέχιση του Live TV στην αρχική οθόνη</string>
+    <string name="home_live_keep_hint">Η προεπισκόπηση του οδηγού μένει δεξιά όσο περιηγείστε σε ταινίες και σειρές.</string>
+    <string name="home_live_rows">Προεπισκόπηση καναλιών στην αρχική οθόνη</string>
+    <string name="home_live_rows_hint">Πατήστε OK σε ένα κανάλι για προεπισκόπηση. Πατήστε ξανά OK για πλήρη οθόνη. Το Πίσω επιστρέφει στον οδηγό.</string>
+    <string name="home_live_mute">Σίγαση προεπισκόπησης στην αρχική οθόνη</string>
+    <string name="home_live_mute_hint">Ο ήχος επανέρχεται όταν επιστρέφετε στο Live TV.</string>
+    <string name="home_live_timeout">Χρονικό όριο προεπισκόπησης στην αρχική οθόνη</string>
+    <string name="home_live_timeout_hint">Διακοπή της ζωντανής ροής μετά από αυτόν τον χρόνο στην αρχική οθόνη.</string>
+    <string name="home_live_never">Ποτέ</string>
+    <string name="home_live_error">Το κανάλι δεν είναι διαθέσιμο. Επιλέξτε το ξανά για νέα προσπάθεια.</string>
+    <string name="iptv_od_err_link">Η πηγή επέστρεψε HTTP %1$d. Επιλέξτε ξανά την πηγή για νέο σύνδεσμο.</string>
+    <string name="iptv_od_err_transfer">Η σύνδεση διακόπηκε. Δοκιμάστε ξανά τη λήψη ή επιλέξτε άλλη πηγή.</string>
+    <string name="iptv_od_err_write">Η λήψη δεν αποθηκεύτηκε. Ελέγξτε τον ελεύθερο χώρο και επανασυνδέστε τη μονάδα ή τον φάκελο δικτύου.</string>
+    <string name="iptv_settings_sports_only">Μόνο στο Sports hub</string>
+    <string name="iptv_settings_sports_only_value">Μόνο στο Sports hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Απόκρυψη αυτών των καναλιών από το Live TV. Το Sports hub μπορεί ακόμα να τα βρει και να τα παίξει.</string>
+    <string name="mui_disp_artwork">Εικόνα στον πίνακα πληροφοριών</string>
+    <string name="mui_disp_artwork_note">Απενεργοποιήστε για μεγαλύτερη προεπισκόπηση</string>
+</resources>

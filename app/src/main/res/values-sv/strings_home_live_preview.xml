@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV på den moderna startsidan</string>
+    <string name="home_live_keep">Låt Live TV spela på startsidan</string>
+    <string name="home_live_keep_hint">Förhandsvisningen från guiden ligger kvar till höger medan du bläddrar bland filmer och serier.</string>
+    <string name="home_live_rows">Förhandsvisa kanaler på startsidan</string>
+    <string name="home_live_rows_hint">Tryck OK på en kanal för att förhandsvisa den. Tryck OK igen för helskärm. Bakåt går till guiden.</string>
+    <string name="home_live_mute">Stäng av ljudet i förhandsvisningen på startsidan</string>
+    <string name="home_live_mute_hint">Ljudet kommer tillbaka när du går tillbaka till Live TV.</string>
+    <string name="home_live_timeout">Tidsgräns för förhandsvisning på startsidan</string>
+    <string name="home_live_timeout_hint">Stoppar livesändningen efter så här lång tid på startsidan.</string>
+    <string name="home_live_never">Aldrig</string>
+    <string name="home_live_error">Kanalen är inte tillgänglig. Välj den igen för att försöka på nytt.</string>
+    <string name="iptv_od_err_link">Källan svarade med HTTP %1$d. Välj källan igen för att få en ny länk.</string>
+    <string name="iptv_od_err_transfer">Anslutningen bröts. Försök ladda ner igen eller välj en annan källa.</string>
+    <string name="iptv_od_err_write">Nedladdningen kunde inte sparas. Kontrollera ledigt utrymme och återanslut enheten eller nätverksmappen.</string>
+    <string name="iptv_settings_sports_only">Endast Sporthubben</string>
+    <string name="iptv_settings_sports_only_value">Endast Sporthubben: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Dölj de här kanalerna i Live TV. Sporthubben kan fortfarande hitta och spela dem.</string>
+    <string name="mui_disp_artwork">Bild i infopanelen</string>
+    <string name="mui_disp_artwork_note">Stäng av för större förhandsvisning</string>
+</resources>

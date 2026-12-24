@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV в Modern Home</string>
+    <string name="home_live_keep">Продължавай Live TV на началния екран</string>
+    <string name="home_live_keep_hint">Прегледът от програмата остава вдясно, докато разглеждате филми и сериали.</string>
+    <string name="home_live_rows">Преглед на канали на началния екран</string>
+    <string name="home_live_rows_hint">Натиснете OK върху канал за преглед. Натиснете OK отново за цял екран. „Назад“ ви връща в програмата.</string>
+    <string name="home_live_mute">Заглуши прегледа на началния екран</string>
+    <string name="home_live_mute_hint">Звукът се връща, когато се върнете в Live TV.</string>
+    <string name="home_live_timeout">Време за прегледа на началния екран</string>
+    <string name="home_live_timeout_hint">Спира предаването на живо след толкова време на началния екран.</string>
+    <string name="home_live_never">Никога</string>
+    <string name="home_live_error">Каналът не е достъпен. Изберете го отново, за да опитате пак.</string>
+    <string name="iptv_od_err_link">Източникът върна HTTP %1$d. Изберете го отново, за да получите нова връзка.</string>
+    <string name="iptv_od_err_transfer">Връзката прекъсна. Опитайте изтеглянето отново или изберете друг източник.</string>
+    <string name="iptv_od_err_write">Изтеглянето не можа да се запази. Проверете свободното място и свържете отново диска или мрежовата папка.</string>
+    <string name="iptv_settings_sports_only">Само в Спортния център</string>
+    <string name="iptv_settings_sports_only_value">Само в Спортния център: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Скрива тези канали от Live TV. Спортният център пак може да ги намира и пуска.</string>
+    <string name="mui_disp_artwork">Картина в информационния панел</string>
+    <string name="mui_disp_artwork_note">Изключете за по-голям преглед</string>
+</resources>

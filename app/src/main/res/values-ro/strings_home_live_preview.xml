@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV în Acasă Modern</string>
+    <string name="home_live_keep">Continuă Live TV pe ecranul Acasă</string>
+    <string name="home_live_keep_hint">Previzualizarea ghidului rămâne în dreapta cât timp răsfoiești filme și seriale.</string>
+    <string name="home_live_rows">Previzualizează canale pe ecranul Acasă</string>
+    <string name="home_live_rows_hint">Apasă OK pe un canal pentru previzualizare. Apasă din nou OK pentru tot ecranul. Înapoi revine la ghid.</string>
+    <string name="home_live_mute">Oprește sunetul previzualizării din Acasă</string>
+    <string name="home_live_mute_hint">Sunetul revine când te întorci în Live TV.</string>
+    <string name="home_live_timeout">Limita de timp a previzualizării din Acasă</string>
+    <string name="home_live_timeout_hint">Oprește transmisia live după acest timp petrecut în Acasă.</string>
+    <string name="home_live_never">Niciodată</string>
+    <string name="home_live_error">Canal indisponibil. Selectează-l din nou pentru a reîncerca.</string>
+    <string name="iptv_od_err_link">Sursa a returnat HTTP %1$d. Alege din nou sursa pentru un link nou.</string>
+    <string name="iptv_od_err_transfer">Conexiunea a fost întreruptă. Reîncearcă descărcarea sau alege altă sursă.</string>
+    <string name="iptv_od_err_write">Descărcarea nu a putut fi salvată. Verifică spațiul liber și reconectează unitatea sau dosarul din rețea.</string>
+    <string name="iptv_settings_sports_only">Doar în Hubul Sport</string>
+    <string name="iptv_settings_sports_only_value">Doar în Hubul Sport: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ascunde aceste canale din Live TV. Hubul Sport le poate găsi și reda în continuare.</string>
+    <string name="mui_disp_artwork">Imaginea din panoul de informații</string>
+    <string name="mui_disp_artwork_note">Dezactivează pentru o previzualizare mai mare</string>
+</resources>

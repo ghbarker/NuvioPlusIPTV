@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV op het moderne startscherm</string>
+    <string name="home_live_keep">Live TV laten doorspelen op Start</string>
+    <string name="home_live_keep_hint">Het voorbeeld uit de gids blijft rechts staan terwijl je door films en series bladert.</string>
+    <string name="home_live_rows">Voorbeeld van zenders op Start</string>
+    <string name="home_live_rows_hint">Druk op OK op een zender voor een voorbeeld. Druk nog eens op OK voor volledig scherm. Terug gaat naar de gids.</string>
+    <string name="home_live_mute">Voorbeeld op Start dempen</string>
+    <string name="home_live_mute_hint">Het geluid komt terug als je naar Live TV teruggaat.</string>
+    <string name="home_live_timeout">Tijdslimiet voor het voorbeeld op Start</string>
+    <string name="home_live_timeout_hint">Stopt de livestream na deze tijd op Start.</string>
+    <string name="home_live_never">Nooit</string>
+    <string name="home_live_error">Zender niet beschikbaar. Kies de zender opnieuw om het nog eens te proberen.</string>
+    <string name="iptv_od_err_link">De bron gaf HTTP %1$d. Kies de bron opnieuw voor een nieuwe link.</string>
+    <string name="iptv_od_err_transfer">De verbinding is verbroken. Probeer de download opnieuw of kies een andere bron.</string>
+    <string name="iptv_od_err_write">De download kon niet worden opgeslagen. Controleer de vrije ruimte en verbind de schijf of netwerkmap opnieuw.</string>
+    <string name="iptv_settings_sports_only">Alleen Sporthub</string>
+    <string name="iptv_settings_sports_only_value">Alleen Sporthub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Verberg deze zenders in Live TV. De Sporthub kan ze nog steeds vinden en afspelen.</string>
+    <string name="mui_disp_artwork">Afbeelding in het infopaneel</string>
+    <string name="mui_disp_artwork_note">Zet uit voor een groter voorbeeld</string>
+</resources>

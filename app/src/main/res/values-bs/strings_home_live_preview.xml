@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV na Modern Home</string>
+    <string name="home_live_keep">Nastavi Live TV na početnom ekranu</string>
+    <string name="home_live_keep_hint">Pregled iz vodiča ostaje desno dok pregledate filmove i serije.</string>
+    <string name="home_live_rows">Pregled kanala na početnom ekranu</string>
+    <string name="home_live_rows_hint">Pritisnite OK na kanalu za pregled. Ponovo OK za cijeli ekran. Nazad vraća u vodič.</string>
+    <string name="home_live_mute">Isključi zvuk pregleda na početnom ekranu</string>
+    <string name="home_live_mute_hint">Zvuk se vraća kad se vratite u Live TV.</string>
+    <string name="home_live_timeout">Trajanje pregleda na početnom ekranu</string>
+    <string name="home_live_timeout_hint">Zaustavi prijenos uživo nakon ovoliko vremena na početnom ekranu.</string>
+    <string name="home_live_never">Nikad</string>
+    <string name="home_live_error">Kanal nije dostupan. Ponovo odaberite kanal da pokušate opet.</string>
+    <string name="iptv_od_err_link">Izvor je vratio HTTP %1$d. Ponovo odaberite izvor da dobijete novi link.</string>
+    <string name="iptv_od_err_transfer">Veza je prekinuta. Ponovite preuzimanje ili odaberite drugi izvor.</string>
+    <string name="iptv_od_err_write">Preuzimanje nije sačuvano. Provjerite slobodan prostor i ponovo povežite disk ili mrežni folder.</string>
+    <string name="iptv_settings_sports_only">Samo Sports hub</string>
+    <string name="iptv_settings_sports_only_value">Samo Sports hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Sakrij ove kanale iz Live TV-a. Sports hub ih i dalje može pronaći i pustiti.</string>
+    <string name="mui_disp_artwork">Slika na info panelu</string>
+    <string name="mui_disp_artwork_note">Isključite za veći pregled</string>
+</resources>

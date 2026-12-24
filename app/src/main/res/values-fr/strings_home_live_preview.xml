@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV sur l\'accueil moderne</string>
+    <string name="home_live_keep">Garder Live TV en lecture sur l\'accueil</string>
+    <string name="home_live_keep_hint">L\'aperçu du guide reste à droite pendant que vous parcourez les films et séries.</string>
+    <string name="home_live_rows">Aperçu des chaînes sur l\'accueil</string>
+    <string name="home_live_rows_hint">Appuyez sur OK sur une chaîne pour l\'aperçu. Encore OK pour le plein écran. Retour ramène au guide.</string>
+    <string name="home_live_mute">Couper le son de l\'aperçu sur l\'accueil</string>
+    <string name="home_live_mute_hint">Le son revient quand vous retournez dans Live TV.</string>
+    <string name="home_live_timeout">Durée de l\'aperçu sur l\'accueil</string>
+    <string name="home_live_timeout_hint">Arrête le direct après cette durée sur l\'accueil.</string>
+    <string name="home_live_never">Jamais</string>
+    <string name="home_live_error">Chaîne indisponible. Sélectionnez-la à nouveau pour réessayer.</string>
+    <string name="iptv_od_err_link">La source a renvoyé HTTP %1$d. Choisissez-la à nouveau pour obtenir un nouveau lien.</string>
+    <string name="iptv_od_err_transfer">La connexion a été interrompue. Réessayez le téléchargement ou choisissez une autre source.</string>
+    <string name="iptv_od_err_write">Impossible d\'enregistrer le téléchargement. Vérifiez l\'espace libre et reconnectez le disque ou le dossier réseau.</string>
+    <string name="iptv_settings_sports_only">Hub Sports uniquement</string>
+    <string name="iptv_settings_sports_only_value">Hub Sports uniquement: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Masque ces chaînes dans Live TV. Le Hub Sports peut toujours les trouver et les lire.</string>
+    <string name="mui_disp_artwork">Image du panneau d\'infos</string>
+    <string name="mui_disp_artwork_note">Désactivez pour un aperçu plus grand</string>
+</resources>

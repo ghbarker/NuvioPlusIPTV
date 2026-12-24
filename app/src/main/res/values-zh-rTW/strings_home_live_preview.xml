@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">現代首頁上的 Live TV</string>
+    <string name="home_live_keep">在首頁繼續播放 Live TV</string>
+    <string name="home_live_keep_hint">瀏覽電影和影集時，指南的預覽畫面保留在右側。</string>
+    <string name="home_live_rows">在首頁預覽頻道</string>
+    <string name="home_live_rows_hint">在頻道上按 OK 預覽，再按 OK 全螢幕觀看。按返回鍵回到節目指南。</string>
+    <string name="home_live_mute">首頁預覽靜音</string>
+    <string name="home_live_mute_hint">返回 Live TV 時恢復聲音。</string>
+    <string name="home_live_timeout">首頁預覽時限</string>
+    <string name="home_live_timeout_hint">在首頁停留這段時間後停止直播。</string>
+    <string name="home_live_never">從不</string>
+    <string name="home_live_error">頻道無法使用。請重新選擇該頻道再試一次。</string>
+    <string name="iptv_od_err_link">來源傳回 HTTP %1$d。請重新選擇來源以取得新連結。</string>
+    <string name="iptv_od_err_transfer">連線中斷。請重試下載或選擇其他來源。</string>
+    <string name="iptv_od_err_write">無法儲存下載。請檢查可用空間，並重新連接硬碟或網路資料夾。</string>
+    <string name="iptv_settings_sports_only">僅體育中心</string>
+    <string name="iptv_settings_sports_only_value">僅體育中心: %1$s</string>
+    <string name="iptv_settings_sports_only_help">在 Live TV 中隱藏這些頻道。體育中心仍可尋找並播放它們。</string>
+    <string name="mui_disp_artwork">資訊面板圖片</string>
+    <string name="mui_disp_artwork_note">關閉後預覽畫面更大</string>
+</resources>
