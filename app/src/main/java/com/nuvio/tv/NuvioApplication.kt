@@ -198,7 +198,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun newImageLoader(context: android.content.Context): ImageLoader {
         val lowRam = MemoryBudget.isLowRamTier
-        // Loading a few pictures at a time is for small boxes only; the cache is still sized by lowRam.
+        // Few pictures at a time, and the small picture cache, are for small boxes only.
         val fewAtOnce = com.nuvio.tv.livetv.data.RoomyBox.limitsWork
         val imageOkHttpClient by lazy {
             val imageDispatcher = okhttp3.Dispatcher().apply {
@@ -268,7 +268,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 )
             }
             .memoryCache {
-                if (lowRam) {
+                if (fewAtOnce) {
                     val bytes = (MemoryBudget.heapMb * 1024L * 1024L / 16).coerceAtMost(18L * 1024 * 1024)
                     return@memoryCache MemoryCache.Builder().maxSizeBytes(bytes).build().also(PlaybackImageCache::attach)
                 }
