@@ -826,6 +826,8 @@ class HomeStartupReviewFixesTest {
 
     private suspend fun cancelViewModels() {
         created.forEach { it.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
+        // CI only: always resume from another thread, as a slow collector would.
+        kotlinx.coroutines.withContext(Dispatchers.Default) { Thread.sleep(20) }
         created.clear()
     }
 
