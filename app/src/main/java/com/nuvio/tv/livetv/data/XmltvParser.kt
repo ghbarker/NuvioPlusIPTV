@@ -75,6 +75,7 @@ object XmltvParser {
         val channels = LinkedHashMap<String, XmltvChannel>()
         val programs = HashMap<String, MutableList<EpgProgram>>()
         val providerIdentities = ProgrammeIdentityPool()
+        val repeated = RepeatedText()
         var wanted: Set<String>? = null
         var wantedResolved = false
         val wantedLater = HashSet<String>()
@@ -134,7 +135,7 @@ object XmltvParser {
                             else -> true
                         }
                         if (keep) {
-                            val program = readProgramme(parser, windowStartMs, windowEndMs, providerIdentities)
+                            val program = readProgramme(parser, windowStartMs, windowEndMs, providerIdentities, repeated)
                             if (program != null) {
                                 endOpenShow(channelId!!, program.startMs)
                                 if (program.stopMs == NO_STOP) openShows[channelId] = program
@@ -221,7 +222,7 @@ object XmltvParser {
         return XmltvChannel(id, names, icon)
     }
 
-    private fun readProgramme(parser: XmlPullParser, windowStart: Long, windowEnd: Long, providerIdentities: ProgrammeIdentityPool): EpgProgram? {
+    private fun readProgramme(parser: XmlPullParser, windowStart: Long, windowEnd: Long, providerIdentities: ProgrammeIdentityPool, repeated: RepeatedText): EpgProgram? {
         val providerProgramId = parser.getAttributeValue(null, "stalker-id")
         val providerSourceIdentity = providerIdentities.share(parser.getAttributeValue(null, "stalker-source"))
         val start = parseTime(parser.getAttributeValue(null, "start"))
@@ -316,16 +317,16 @@ object XmltvParser {
             // Repeated words (titles, categories, icon links) are stored once instead of once per
             // show, and very long descriptions are cut: a big guide held several hundred thousand
             // listings in memory, which is what made huge playlists freeze.
-            title = displayTitle(title.orEmpty().ifBlank { "No information" }, newTag),
+            title = repeated.share(displayTitle(title.orEmpty().ifBlank { "No information" }, newTag)),
             description = fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it },
-            category = category?.trim()?.intern(),
-            episode = episode?.intern(),
-            icon = icon?.intern(),
+            category = category?.trim()?.let(repeated::share),
+            episode = episode?.let(repeated::share),
+            icon = icon?.let(repeated::share),
             year = year,
             people = people?.take(12) ?: emptyList(),
             providerProgramId = providerProgramId,
             providerSourceIdentity = providerSourceIdentity,
-            englishTitle = englishTitle?.let { displayTitle(it, newTag) },
+            englishTitle = englishTitle?.let { repeated.share(displayTitle(it, newTag)) },
             onlyNonEnglishTitles = onlyNonEnglishTitles
         )
     }
@@ -346,7 +347,7 @@ object XmltvParser {
 
     private fun displayTitle(title: String, newTag: Boolean): String {
         val marked = if (newTag && !saysNew(title)) "$title (New)" else title
-        return if (marked.length <= 80) marked.intern() else marked
+        return marked
     }
 
     /** A title that already says it's new (see titleMarks). */
@@ -359,11 +360,29 @@ object XmltvParser {
     private fun saysNew(title: String): Boolean =
         NEW_IN_TITLE.containsMatchIn(title) || "new" in com.nuvio.tv.livetv.ui.LiveTvSearchBridge.smallWords(title)
 
-    private val yearInParens = Regex("""\((19\d{2}|20\d{2})\)""")
-
-    /** "(1990)" in a title or description. Bare numbers are ignored: too easy to misread. */
-    private fun yearIn(text: String?): Int? =
-        text?.let { yearInParens.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+    /**
+     * "(1990)" in a title or description. Bare numbers are ignored: too easy to misread.
+     * Read by hand: a pattern run on every title and description took a good part of a big
+     * guide's reading time on a TV box.
+     */
+    private fun yearIn(text: String?): Int? {
+        if (text == null) return null
+        var at = text.indexOf('(')
+        while (at >= 0) {
+            if (at + 5 < text.length && text[at + 5] == ')') {
+                val century = when {
+                    text[at + 1] == '1' && text[at + 2] == '9' -> 1900
+                    text[at + 1] == '2' && text[at + 2] == '0' -> 2000
+                    else -> 0
+                }
+                if (century != 0 && text[at + 3].isDigit() && text[at + 4].isDigit()) {
+                    return century + text[at + 3].digitToInt() * 10 + text[at + 4].digitToInt()
+                }
+            }
+            at = text.indexOf('(', at + 1)
+        }
+        return null
+    }
 
     private fun readCredits(parser: XmlPullParser, out: MutableList<String>) {
         val depth = parser.depth
@@ -401,7 +420,6 @@ object XmltvParser {
         return cleanEpisode(text)
     }
 
-    private val episodeIdDigits = Regex("""\d{5,}""")
     private val episodeSeason = Regex("""(?i)\bS(?:eason)?\s*(\d+)""")
 
     /**
@@ -416,10 +434,23 @@ object XmltvParser {
         val digits = t.count { it.isDigit() }
         if (digits == 0) return t // "Part One", "Finale"
         if (letters == 0 && digits > 4) return null // a plain id
-        if (episodeIdDigits.containsMatchIn(t)) return null // ids with a prefix ("EP012345678")
-        // Season numbers that are years.
-        episodeSeason.find(t)?.groupValues?.get(1)?.toIntOrNull()?.let { if (it >= 100) return null }
+        // Most labels ("S4 E13") have no long number, and need no pattern run (it is asked of
+        // every show that has one).
+        val run = longestDigitRun(t)
+        if (run >= 5) return null // ids with a prefix ("EP012345678")
+        // Season numbers that are years (100 and up, so at least three digits together).
+        if (run >= 3) episodeSeason.find(t)?.groupValues?.get(1)?.toIntOrNull()?.let { if (it >= 100) return null }
         return t
+    }
+
+    private fun longestDigitRun(text: String): Int {
+        var longest = 0
+        var run = 0
+        for (c in text) {
+            run = if (c.isDigit()) run + 1 else 0
+            if (run > longest) longest = run
+        }
+        return longest
     }
 
     private fun readText(parser: XmlPullParser): String {
