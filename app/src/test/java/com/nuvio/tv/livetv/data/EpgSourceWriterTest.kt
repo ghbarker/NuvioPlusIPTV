@@ -174,7 +174,7 @@ class EpgSourceWriterTest {
         GuideClearSwitches.quick = true
         seedLive()
         database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
-        database.clearUpNow { true }
+        database.clearUpNow({ true })
         assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
         assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
     }
