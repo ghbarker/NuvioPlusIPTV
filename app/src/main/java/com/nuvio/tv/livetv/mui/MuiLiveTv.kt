@@ -127,6 +127,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
 private val SIDE = 40.dp
+/** "Today" as the guide's picked day: it stays today when midnight passes. */
+private const val GUIDE_TODAY = Long.MIN_VALUE
+/** How long a typed channel number waits for its group's list. */
+private const val FOCUS_GROUP_WAIT_MS = 2_000L
 
 /**
  * Modern Live TV (Settings > Live TV > Look > Modern Interface). Written from scratch for this
@@ -191,6 +195,9 @@ internal fun MuiLiveTvScreen(
     var archiveSurface by remember { mutableStateOf(false) }
     var archiveAttached by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Unit>?>(null) }
     LaunchedEffect(full) { if (!full) { archiveSurface = false; archiveAttached = null } }
+    // Left full screen before a past show could start: it doesn't start behind your back.
+    var wasFullForReplay by remember { mutableStateOf(false) }
+    LaunchedEffect(full) { if (wasFullForReplay && !full) vm.cancelWaitingReplay(); wasFullForReplay = full }
     suspend fun openArchiveFullScreen() {
         val attached = kotlinx.coroutines.CompletableDeferred<Unit>()
         archiveAttached = attached
@@ -253,6 +260,8 @@ internal fun MuiLiveTvScreen(
     // Set by the category list: the group whose first channel should take the focus once it has loaded.
     var jumpGroup by remember { mutableStateOf<String?>(null) }
     var focusKey by remember { mutableStateOf<String?>(null) }
+    // A channel number typed for another group: that channel, and the group whose list has to be showing first.
+    var focusInGroup by remember { mutableStateOf<Pair<String, String>?>(null) }
     var groupFocusTick by remember { mutableIntStateOf(0) }
     var groupRestoreTick by remember { mutableIntStateOf(0) }
     var focusTick by remember { mutableIntStateOf(0) }
@@ -263,8 +272,10 @@ internal fun MuiLiveTvScreen(
         numberBuffer = ""
         if (n == null) return@LaunchedEffect
         val target = ui.channels.firstOrNull { it.number == n } ?: vm.channelByNumber(n) ?: return@LaunchedEffect
-        if (ui.channels.none { it.key == target.key }) vm.selectGroup(ui.groupFor(target))
-        if (tab == 1) guideJumpKey = target.key else { focusKey = target.key; focusTick++ }
+        val group = ui.groupToReach(target)
+        if (group != null) vm.selectGroup(group)
+        if (tab == 1) guideJumpKey = target.key
+        else { focusKey = target.key; focusInGroup = group?.let { target.key to it }; focusTick++ }
     }
     LaunchedEffect(pb.channelKey, pb.catchupTitle, settings.keepLiveOnHome, settings.showPreview, full) {
         vm.playback.guidePreview = pb.channelKey?.takeIf {
@@ -348,8 +359,12 @@ internal fun MuiLiveTvScreen(
     }
 
     fun goFull(channel: LiveChannel? = null) {
-        if (channel != null && pb.channelKey != channel.key) vm.preview(channel, startFullscreen = true)
-        if (channel != null || vm.playback.playingChannel != null || pb.channelKey != null) enterFullscreen()
+        if (channel != null) {
+            // This channel, not a past show picked a moment ago that hasn't started yet.
+            vm.cancelWaitingReplay()
+            if (!pb.playsLive(channel.key)) vm.preview(channel, startFullscreen = true)
+        }
+        if (channel != null || vm.playback.playingChannel != null || pb.channelKey != null || vm.replayWaiting) enterFullscreen()
     }
 
     LaunchedEffect(settings.showPreview, full) {
@@ -596,6 +611,7 @@ internal fun MuiLiveTvScreen(
                 MuiBrowse(
                     vm = vm, ui = ui, programs = programs, now = now, use24h = settings.use24HourClock,
                     favorites = user.favorites, playing = if (origin != null) playerChannel else playing, videoHeight = pb.videoHeight, tab = tab,
+                    replayTitle = pb.catchupTitle,
                     guidePlayingKey = origin?.row ?: playing?.key,
                     qualities = if (settings.showQualityBadges) user.channelQuality else emptyMap(),
                     guessQuality = settings.showQualityBadges,
@@ -605,7 +621,8 @@ internal fun MuiLiveTvScreen(
                     keepPosition = keepListPosition,
                     fromMenu = fullEnteredOn == null,
                     opening = !openedForFull && !wasFull,
-                    focusKey = focusKey, onFocusKeyUsed = { focusKey = null },
+                    focusKey = focusKey?.let { ui.rowKey(it) }, onFocusKeyUsed = { focusKey = null },
+                    focusGroup = focusInGroup?.takeIf { it.first == focusKey }?.second,
                     jumpGroup = jumpGroup, onJumpUsed = { jumpGroup = null },
                     groupFocusTick = groupFocusTick,
                     groupRestoreTick = groupRestoreTick,
@@ -627,14 +644,14 @@ internal fun MuiLiveTvScreen(
                     settings = settings,
                     toolsFocus = toolsFocus,
                     onTools = { toolsOpen = true },
-                    onFocusRestored = { focusKey = null },
+                    onFocusRestored = { focusKey = null; focusInGroup = null },
                     onPickGroup = { g ->
                         if (g.locked) pinFor = g else { vm.selectGroup(g.id); jumpGroup = g.id }
                     },
                     onGroupMenu = { groupMenu = it },
                     onChannelOk = { ch ->
                         if (previewedBackupRow == ch.key) goFull()
-                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
+                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.playsLive(ch.key)) goFull(ch)
                         else vm.preview(ch)
                     },
                     onChannelMenu = { channelMenuShow = null; channelMenu = it },
@@ -642,10 +659,11 @@ internal fun MuiLiveTvScreen(
                     // The guide follows Show preview / open full screen on select too, as the classic guide does.
                     onGuideOk = { ch ->
                         if (previewedBackupRow == ch.key) goFull()
-                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == ch.key) goFull(ch)
+                        else if (!settings.showPreview || settings.openFullscreenOnSelect || pb.playsLive(ch.key)) goFull(ch)
                         else vm.previewGuideChannel(ch)
                     },
-                    guideJumpKey = guideJumpKey, onGuideJumpUsed = { guideJumpKey = null },
+                    // With "Group duplicate channels" on, a copy's number goes to the row it is folded into.
+                    guideJumpKey = guideJumpKey?.let { ui.rowKey(it) }, onGuideJumpUsed = { guideJumpKey = null },
                     onPlaylistMenu = { playlistMenu = it },
                     onWatchArchive = ::enterFullscreen,
                     onMounted = { onPlaying -> focusKey = if (onPlaying) origin?.row ?: playing?.key else null; groupFocusTick++ },
@@ -804,8 +822,9 @@ internal fun MuiLiveTvScreen(
                 onDismiss = { stationPicker = null },
                 onPick = { feed ->
                     stationPicker = null
-                    val fullscreen = !settings.showPreview || settings.openFullscreenOnSelect || pb.channelKey == feed.key
-                    if (pb.channelKey != feed.key) vm.previewBackup(feed, station, startFullscreen = fullscreen)
+                    val live = pb.playsLive(feed.key)
+                    val fullscreen = !settings.showPreview || settings.openFullscreenOnSelect || live
+                    if (!live) vm.previewBackup(feed, station, startFullscreen = fullscreen)
                     if (fullscreen) enterFullscreen()
                 },
             )
@@ -877,6 +896,8 @@ private fun MuiBrowse(
     use24h: Boolean,
     favorites: List<String>,
     playing: LiveChannel?,
+    /** The past show playing instead of the channel live (null: live). */
+    replayTitle: String? = null,
     guidePlayingKey: String?,
     videoHeight: Int,
     qualities: Map<String, String> = emptyMap(),
@@ -896,6 +917,8 @@ private fun MuiBrowse(
     /** Live TV was just opened: "Open Live TV On" picks the group. */
     opening: Boolean,
     focusKey: String?,
+    /** The group [focusKey] is in, when it is still loading (null: the group showing). */
+    focusGroup: String? = null,
     onFocusKeyUsed: () -> Unit,
     jumpGroup: String?,
     onJumpUsed: () -> Unit,
@@ -1084,8 +1107,10 @@ private fun MuiBrowse(
     LaunchedEffect(jumpGroup) { if (jumpGroup != null) channelState.scrollToItem(0) }
     // Focus a given channel (the playing one on arrival, the one you were on after a menu closes).
     // Falls back to the category list and then the tabs, so the focus is never left nowhere.
-    LaunchedEffect(focusKey, focusTick, ui.channels) {
+    LaunchedEffect(focusKey, focusTick, ui.channels, ui.selectedGroupId == focusGroup) {
         val key = focusKey ?: return@LaunchedEffect
+        // Still the list of the group before: the channel isn't missing, its own list is on its way.
+        if (focusGroup != null && ui.selectedGroupId != focusGroup) delay(FOCUS_GROUP_WAIT_MS)
         val idx = ui.channels.indexOfFirst { it.key == key }
         if (idx >= 0) {
             val shown = channelState.layoutInfo.visibleItemsInfo.any { it.index == idx }
@@ -1146,7 +1171,7 @@ private fun MuiBrowse(
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val firstGuideDate = Instant.ofEpochMilli(now - settings.epgPastHours.coerceAtLeast(1) * 3_600_000L).atZone(zone).toLocalDate()
     val lastGuideDate = today.plusDays(settings.epgFutureDays.coerceAtLeast(1).toLong())
-    val guideDate = guideEpochDay?.let(LocalDate::ofEpochDay)?.coerceIn(firstGuideDate, lastGuideDate)
+    val guideDate = guideEpochDay?.let { if (it == GUIDE_TODAY) today else LocalDate.ofEpochDay(it) }?.coerceIn(firstGuideDate, lastGuideDate)
     // Guide preview sizing contributed by ghbarker (2026) for Nuvio + IPTV.
     // https://github.com/homelessbrian/NuvioPlusIPTV/pull/383
     // The preview and the toolbar share the same end column. Without artwork the
@@ -1240,7 +1265,7 @@ private fun MuiBrowse(
                 searchQuery = ui.searchQuery,
                 searchingShows = ui.searchingShows,
                 onShowMenu = onShowMenu,
-                onBackToToday = { onGuideDay(today.toEpochDay()) },
+                onBackToToday = { onGuideDay(GUIDE_TODAY) },
                 onUpToTabs = { runCatching { tabReq1.requestFocus() } },
                 onChannelOk = onGuideOk, onChannelFocus = onChannelFocus,
                 jumpKey = guideJumpKey, onJumpUsed = onGuideJumpUsed,
@@ -1414,7 +1439,7 @@ private fun MuiBrowse(
             // ---- preview + info
             Box(Modifier.weight(387f).fillMaxHeight().muiCard()) {
                 PreviewInfo(
-                    playing = playing, programs = programs, now = now, use24h = use24h,
+                    playing = playing, replayTitle = replayTitle, programs = programs, now = now, use24h = use24h,
                     quality = qualityLabel(videoHeight),
                     onOptions = { playing?.let(onChannelMenu) }, onRect = onPreviewRect,
                     onPastShows = { playing?.let(onPastShows) },
@@ -1610,6 +1635,8 @@ internal fun MuiQualityBadge(text: String, emphasised: Boolean, modifier: Modifi
 @Composable
 private fun PreviewInfo(
     playing: LiveChannel?,
+    /** The past show playing in the preview, instead of the channel live. */
+    replayTitle: String?,
     programs: Map<String, List<EpgProgram>>,
     now: Long,
     use24h: Boolean,
@@ -1622,7 +1649,7 @@ private fun PreviewInfo(
         // The video sits here (the screen draws it into this box).
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
             .onGloballyPositioned { onRect(it.boundsInWindow()) }) {
-            if (playing != null) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(10.dp), dot = true, solid = true)
+            if (playing != null && replayTitle == null) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(10.dp), dot = true, solid = true)
             if (playing != null && quality != null) {
                 Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xCC000000))
                     .padding(horizontal = 9.dp, vertical = 3.dp)) { MuiText(quality, size = 14, weight = FontWeight.SemiBold) }
@@ -1639,7 +1666,13 @@ private fun PreviewInfo(
         val list = programs[playing.key]
         val cur = list?.firstOrNull { now >= it.startMs && now < it.stopMs }
         val next = list?.firstOrNull { it.startMs >= now && it !== cur }
-        if (cur == null && next == null) {
+        if (replayTitle != null) {
+            // What's on the channel now isn't what the picture shows.
+            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+                MuiText(replayTitle, size = 17, weight = FontWeight.Bold, maxLines = 2)
+                MuiText("${stringResource(R.string.iptv_guide_catch_up)} · ${playing.name}", size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 4.dp))
+            }
+        } else if (cur == null && next == null) {
             // No guide: the empty state sits at the left, straight under the picture.
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                 MuiText(playing.name, size = 17, weight = FontWeight.Bold, maxLines = 2)
@@ -1661,11 +1694,11 @@ private fun PreviewInfo(
                 MuiText(listOfNotNull(cur?.category, playing.name).joinToString(" · "), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 2.dp))
                 if (cur != null) {
                     MuiProgress(cur.progress(now), Modifier.padding(top = 10.dp), height = 4.dp)
-                    MuiText("${((cur.stopMs - now) / 60_000L).coerceAtLeast(0)} min left", size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp))
+                    MuiText(stringResource(R.string.home_hero_min_left, ((cur.stopMs - now) / 60_000L).coerceAtLeast(0).toInt()), size = 14, color = Mui.Dim, modifier = Modifier.padding(top = 6.dp))
                 }
             }
         }
-        if (next != null) {
+        if (next != null && replayTitle == null) {
             Box(Modifier.padding(top = 14.dp, bottom = 14.dp, start = 75.dp).fillMaxWidth().height(1.dp).background(Mui.Line))
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.width(75.dp)) {

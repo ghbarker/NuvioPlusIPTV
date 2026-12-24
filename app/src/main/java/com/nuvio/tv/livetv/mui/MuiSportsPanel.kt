@@ -40,6 +40,7 @@ import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.SportsFollows
 import com.nuvio.tv.livetv.sports.SportsViewModel
 import com.nuvio.tv.livetv.sports.cornerStatus
+import com.nuvio.tv.livetv.sports.displayStatus
 import com.nuvio.tv.livetv.sports.rememberScoringPlays
 import com.nuvio.tv.livetv.sports.startLabel
 import com.nuvio.tv.livetv.ui.formatClock
@@ -152,7 +153,9 @@ private fun ColumnScope.PanelHighlight(
         if (st != null) {
             SpotlightTable(ev, st, follows, Modifier.fillMaxWidth().weight(1f, fill = false))
         } else {
-            ChannelsCard(vm, ev, mine, now, use24h, Modifier.fillMaxWidth())
+            // Hidden scores hide the table too, and one can still be on its way: only a league without one says so.
+            val noTable = !hideScores && league != null && !vm.repo.mayHaveTable(league)
+            ChannelsCard(vm, ev, mine, now, use24h, noTable, Modifier.fillMaxWidth())
         }
 }
 
@@ -190,7 +193,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
         if (two) MuiTeamLogo(sides[0].team, 56.dp)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val status = when (ev.state) {
-                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), ev.status).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                GameState.LIVE -> listOf(stringResource(R.string.mpb_live).uppercase(Locale.getDefault()), displayStatus(ctx, ev, hideScores)).filter { !it.isNullOrBlank() }.joinToString(" · ")
                 GameState.PRE -> listOfNotNull(
                     startLabel(ctx, ev, use24h).takeIf { !ev.hasTime || !sameDay(ev.startMs, now) },
                     com.nuvio.tv.livetv.sports.countdownLabel(ctx, ev.startMs, now).takeIf { ev.hasTime && ev.startMs - now < 24 * 3_600_000L },
@@ -221,7 +224,7 @@ private fun sameDay(a: Long, b: Long): Boolean {
  * game at its time or has something else on now, with its quality.
  */
 @Composable
-private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, modifier: Modifier) {
+private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<ChannelMatch>, now: Long, use24h: Boolean, noTable: Boolean, modifier: Modifier) {
     if (mine.isEmpty()) return
     val shown = mine.distinctBy { it.channel.key }.take(5)
     val onNow by produceState<Map<String, EpgProgram?>>(emptyMap(), ev.id, now / 300_000L) {
@@ -248,7 +251,7 @@ private fun ChannelsCard(vm: SportsViewModel, ev: SportsEvent, mine: List<Channe
                 }
             }
         }
-        MuiText(stringResource(R.string.msp_no_table_note), size = 12, color = Mui.Dim, maxLines = 2)
+        if (noTable) MuiText(stringResource(R.string.msp_no_table_note), size = 12, color = Mui.Dim, maxLines = 2)
     }
 }
 
