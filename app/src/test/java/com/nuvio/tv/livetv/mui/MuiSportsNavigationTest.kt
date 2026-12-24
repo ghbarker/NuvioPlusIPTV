@@ -237,4 +237,11 @@ class MuiSportsNavigationTest {
         }
         assertEquals(184f, cardTagRoom(192f, 8f, 0f, 6f))
     }
+
+    @Test
+    fun aLiveCricketScoreIsShortenedForThePanel() {
+        assertEquals("191/8 – 76/1", shortScore("191/8", "76/1 (6.4/20 ov, target 192)"))
+        assertEquals("245 & 180/3 – 312", shortScore("245 & 180/3 (41 ov)", "312"))
+        assertEquals("109 – 114", shortScore("109", "114"))
+    }
 }

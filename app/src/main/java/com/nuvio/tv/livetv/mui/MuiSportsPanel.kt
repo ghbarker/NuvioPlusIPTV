@@ -254,6 +254,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
     val sport = league?.sport ?: Sport.OTHER
     val sides = ev.ordered(sport)
     val two = sides.size == 2 && sport != Sport.TENNIS
+    val score = if (two) shortScore(sides[0].score.orEmpty(), sides[1].score.orEmpty()) else ""
     val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
     val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
     Row(
@@ -275,7 +276,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
                 Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         !two -> MuiText(ev.title, size = 15, strong = true, modifier = Modifier.weight(1f, fill = false))
-                        ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 20, weight = FontWeight.Black)
+                        ev.hasScore && !hideScores -> MuiText(score, size = if (score.length > LONG_SCORE) 14 else 20, weight = FontWeight.Black)
                         ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 18, weight = FontWeight.Black)
                         else -> MuiText("vs", size = 18, weight = FontWeight.Black)
                     }
@@ -286,7 +287,7 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
             if (status.isNotBlank()) MuiText(status, size = 12, weight = FontWeight.Bold, color = statusColor)
             when {
                 !two -> MuiText(ev.title, size = 18, strong = true, maxLines = 2)
-                ev.hasScore && !hideScores -> MuiText("${sides[0].score} – ${sides[1].score}", size = 32, weight = FontWeight.Black)
+                ev.hasScore && !hideScores -> MuiText(score, size = if (score.length > LONG_SCORE) 20 else 32, weight = FontWeight.Black)
                 ev.state == GameState.PRE && ev.hasTime -> MuiText(formatClock(ev.startMs, use24h), size = 28, weight = FontWeight.Black)
                 else -> MuiText("vs", size = 24, weight = FontWeight.Black)
             }
@@ -295,6 +296,9 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
         if (two) MuiTeamLogo(sides[1].team, if (slim) 34.dp else 56.dp)
     }
 }
+
+/** Longer than this, a score such as "245 & 180/3 – 312 & 113/6" gets smaller letters in the panel. */
+private const val LONG_SCORE = 15
 
 private fun sameDay(a: Long, b: Long): Boolean {
     val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }
