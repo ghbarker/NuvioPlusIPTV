@@ -404,11 +404,12 @@ class TraktLibraryService @Inject constructor(
             null
         }
         if (isCurrent(profileId, generation)) {
-            loadedProfileId = profileId
             if (restored != null && snapshotState.value.updatedAtMs == 0L) {
                 snapshotState.value = restored
                 storedContent = restored.listTabs to restored.entriesByList
             }
+            // Last: callers read this without the lock, and must not see "loaded" before the content.
+            loadedProfileId = profileId
         }
     }
 
@@ -482,7 +483,6 @@ class TraktLibraryService @Inject constructor(
 
             refreshingState.value = true
             try {
-                val previous = snapshotState.value
                 val refreshed = try {
                     fetchSnapshot()
                 } catch (error: CancellationException) {
@@ -492,10 +492,13 @@ class TraktLibraryService @Inject constructor(
                     null
                 }
                 if (!isCurrent(profileId, generation)) return@withLock false
-                val snapshotToUse = refreshed ?: previous
-                snapshotState.value = snapshotToUse
                 lastRefreshMs = now
-                if (refreshed != null) save(profileId, generation, refreshed)
+                // A failed refresh leaves the library alone: writing back what it held when it started
+                // would undo anything restored or changed since.
+                if (refreshed != null) {
+                    snapshotState.value = refreshed
+                    save(profileId, generation, refreshed)
+                }
                 refreshed != null
             } finally {
                 refreshingState.value = false
