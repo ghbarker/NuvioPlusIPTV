@@ -1114,7 +1114,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 // Shows that already aired and the new file no longer has (many guides start at
                 // "now", or put "No information" over yesterday): kept, so the guide and catch-up
                 // still show them for as long as Past Shows Kept says.
-                if (keepFrom > 0L) runCatching { carryPastShows(old, keepFrom, System.currentTimeMillis(), movedBy, isPlaceholder) }
+                if (keepFrom > 0L) runCatching { GuideTiming.time("past shows carried over") { carryPastShows(old, keepFrom, System.currentTimeMillis(), movedBy, isPlaceholder) } }
                     .onFailure { if (it is android.database.sqlite.SQLiteFullException) throw it }
                 val move = db.compileStatement("UPDATE chan SET gid = ? WHERE gid = ?")
                 val drop = db.compileStatement("DELETE FROM chan WHERE gid = ?")
@@ -1158,7 +1158,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             stored = ok
             closeStatements()
             // The listings this file had before, a batch at a time.
-            runCatching { purgeDead() }
+            runCatching { GuideTiming.time("old listings removed") { purgeDead() } }
             return gids.keys.associateWith { xid ->
                 val m = meta[xid]
                 StagedMeta(m?.get(0)?.toInt() ?: 0, m?.get(1) ?: 0L, m?.get(2)?.toInt() ?: 0, hasRows = xid !in countedOnly)

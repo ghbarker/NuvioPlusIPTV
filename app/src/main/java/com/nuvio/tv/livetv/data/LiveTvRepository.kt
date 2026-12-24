@@ -1826,7 +1826,7 @@ class LiveTvRepository @Inject constructor(
             if (!replacing || windowedGuide) replaceGuideBase(first, visibleGuide)
             next
         }
-        _autoMatches.value = runCatching { guideDb.autoMatches() }.getOrDefault(_autoMatches.value)
+        _autoMatches.value = runCatching { GuideTiming.time("automatic matches loaded") { guideDb.autoMatches() } }.getOrDefault(_autoMatches.value)
         guideInDb = true
         storedGuideMode.value = true
         lightPrograms = true
@@ -3510,7 +3510,7 @@ class LiveTvRepository @Inject constructor(
         val t0 = System.currentTimeMillis()
         guideSkippedForMemory = false
         BackgroundWork.guideBuilding.value = true
-        try { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } finally { BackgroundWork.guideBuilding.value = false }
+        try { GuideTiming.peakHeap { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } } finally { BackgroundWork.guideBuilding.value = false }
         LIVE_REPORT.add("Guide matched and stored: ${_programs.value.size} channels in ${System.currentTimeMillis() - t0} ms")
         runCatching { if (guideSkippedForMemory) guideLeftOutFile.writeText("") else guideLeftOutFile.delete() }
         if (guideSkippedForMemory) scheduleSkippedGuideRetry()
@@ -4242,7 +4242,7 @@ class LiveTvRepository @Inject constructor(
         val storeStart = System.currentTimeMillis()
         val stored = runCatching {
             val fp = guideFingerprint(settings, targets)
-            guideDb.applyGuide(fp, links, auto, guideParts(settings, targets, fp), targets.map { it.fileId })
+            GuideTiming.time("applyGuide") { guideDb.applyGuide(fp, links, auto, guideParts(settings, targets, fp), targets.map { it.fileId }) }
         }.onFailure { Log.w(TAG, "Couldn't store the guide", it) }.isSuccess
         LIVE_REPORT.add(
             "Guide: ${links.size} channels pointed at their guide in ${System.currentTimeMillis() - storeStart} ms" +
@@ -4752,7 +4752,7 @@ class LiveTvRepository @Inject constructor(
                 tmp.delete()
                 error(statusText(R.string.iptv_repository_empty_response))
             }
-            val comparison = try { DownloadContent.compare(target, tmp, downloadedDecoded) }
+            val comparison = try { GuideTiming.time("compare") { DownloadContent.compare(target, tmp, downloadedDecoded) } }
             catch (error: Throwable) { tmp.delete(); throw error }
             fun rememberResponse() { runCatching {
                 meta.writeText(response.header("ETag").orEmpty() + "\n" + response.header("Last-Modified").orEmpty())
