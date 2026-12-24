@@ -84,7 +84,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
-| Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
+| Hold **OK** on a group | The group's menu (rename, move up/down, **Reorder groups…**, sort, copy, manage visibility, lock, hide…) |
+| **Reorder channels…** / **Reorder groups…** (from the hold **OK** menus) | Hold **OK**: tick or untick, to move several together · **OK**: pick up the ticked ones (or the highlighted one), **OK** again puts them down · **▲ / ▼** while holding: move them, **CH+ / CH−** 8 places · **◀ / ▶**: straight to the top / bottom · **Back**: save |
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
 | **Back** in the group list | Nuvio's menu (Back again goes to Home). The same from the Channels tab's categories and the top bar |
 | **OK** on the group name above the times | The group list |
@@ -128,6 +129,8 @@ A playlist or guide update that fails shows a card in the top right with a **Ret
 
 In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel on the right with three pages (**Groups & channels**, **Guide**, **Look & filters**; it opens on the page for the tab you are on). **OK** on a switch turns it on or off and on a choice steps to the next one; the change shows behind the panel at once. **Built-in groups** and **Info panel parts** open a page of their own: **Back** returns to the panel, **Back** again closes it. Look & filters holds the Channel filters (**Clear filters** resets them) and **All Live TV settings**.
 
+Also in the ⚙ menu, **Manage groups** and **Manage channels** (the group you are in) open the Manage visibility lists: **OK** shows or hides · **◀** none · **▶** all · **Back** saves and returns to the ⚙ menu.
+
 In **Live TV display → Groups & channels → Channel rows**, use **Favorite star** and **Catch-up icon** to show or hide each symbol in the Modern Guide. Both start on. **Quality badges** keeps its own setting. With names off, hiding badges gives the programme grid more room without resizing logos.
 
 In **Live TV display → Guide → Layout**, open **Visible time slots** to keep **Auto** or choose 3, 4, 5 or 6 half-hour slots. Fewer slots give each programme more room. **Two-line programme titles** starts off. Turn it on to wrap long titles when programme times are hidden in the grid.
@@ -148,7 +151,7 @@ The same remote keys and menus as the classic full screen, with these difference
 | Button | Action |
 |---|---|
 | **OK** (bar hidden or showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons, on play/pause: play/pause, **Go live** (while behind live), **TV Guide**, **Channels** (channel list over the video), **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
-| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
+| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the seek picture at that spot (or why there isn't one yet), the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing. Seeking with **◀ / ▶** or **⏪ / ⏩** shows the same card for a moment |
 | **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
 | **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
 | **▲ / ▼** on a highlight or trailer | Shows the bar on its seek line (there are no channels to change to); its buttons are play/pause, audio, **Quality** and **More** |
