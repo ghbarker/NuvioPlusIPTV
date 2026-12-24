@@ -49,6 +49,7 @@ another TV's remote. A deliberate file or Drive backup includes the layout for a
 | **◀** at the left edge of a long list | Back up to the top first · again opens the menu |
 | **Back** | Back to "now" → the group list → the side menu · from a search, back to your group |
 | **Manage visibility** (channels or groups) | **OK** shows or hides · **◀** hide all and **▶** show all (each asks first; **Cancel** is highlighted) · **Back** saves and keeps the highlight where you were |
+| **Assign EPG** | **OK** on a guide channel assigns it (the panel stays open) · **▶** in the list jumps up to **Search** and the other buttons · **▼** goes to the guide tabs, then back to the row you were on · **Back** closes |
 | **Manage visibility / Pick favorites** (Modern side lists) | **OK** ticks or unticks · **◀** none · **▶** all · **Back** saves (Save at the top saves too) |
 | Guide or channel list left alone 2 min while something plays | Goes back to full screen on it |
 
@@ -75,6 +76,7 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | Button | Guide tab |
 |---|---|
 | **Back** on a show that isn't on now (later, earlier or another day) | Back to what's on now on the same channel and the guide returns to its normal start, dropping the earlier hours that holding ◀ loaded (another day: back to today first) |
+| **OK** on the show that's on now, while a past show plays in the preview | Goes to live on that channel |
 | **Browse by channel name** on (Settings › Live TV) | **▲ / ▼** move between channel names · **▶** goes to the show on now · **◀** (tap) or **Back** from the shows goes back to the name · **OK** on a name plays the channel · Hold **OK** on a name: channel options |
 | **◀** (tap) on the show that's on now (on any channel), on the first show of a row, or **Back** on a show that's on now | The group list slides in on the left and pushes the guide over, with the highlight on the group you are in. A tap never goes back into earlier shows |
 | **▲ / ▼** in the group list | One group at a time; the guide shows each group as you pass it (an empty group, such as an empty Favorites, only shows when you press **OK** on it). **▲** from the first group reaches **Search** (above the groups, level with the times) |
@@ -82,7 +84,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
-| Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
+| Hold **OK** on a group | The group's menu (rename, move up/down, **Reorder groups…**, sort, copy, manage visibility, lock, hide…) |
+| **Reorder channels…** / **Reorder groups…** (from the hold **OK** menus) | Hold **OK**: tick or untick, to move several together · **OK**: pick up the ticked ones (or the highlighted one), **OK** again puts them down · **▲ / ▼** while holding: move them, **CH+ / CH−** 8 places · **◀ / ▶**: straight to the top / bottom · **Back**: save |
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
 | **Back** in the group list | Nuvio's menu (Back again goes to Home). The same from the Channels tab's categories and the top bar |
 | **OK** on the group name above the times | The group list |
@@ -126,6 +129,8 @@ A playlist or guide update that fails shows a card in the top right with a **Ret
 
 In the Modern Live TV's ⚙ menu (both tabs), **Live TV display** opens a panel on the right with three pages (**Groups & channels**, **Guide**, **Look & filters**; it opens on the page for the tab you are on). **OK** on a switch turns it on or off and on a choice steps to the next one; the change shows behind the panel at once. **Built-in groups** and **Info panel parts** open a page of their own: **Back** returns to the panel, **Back** again closes it. Look & filters holds the Channel filters (**Clear filters** resets them) and **All Live TV settings**.
 
+Also in the ⚙ menu, **Manage groups** and **Manage channels** (the group you are in) open the Manage visibility lists: **OK** shows or hides · **◀** none · **▶** all · **Back** saves and returns to the ⚙ menu.
+
 In **Live TV display → Groups & channels → Channel rows**, use **Favorite star** and **Catch-up icon** to show or hide each symbol in the Modern Guide. Both start on. **Quality badges** keeps its own setting. With names off, hiding badges gives the programme grid more room without resizing logos.
 
 In **Live TV display → Guide → Layout**, open **Visible time slots** to keep **Auto** or choose 3, 4, 5 or 6 half-hour slots. Fewer slots give each programme more room. **Two-line programme titles** starts off. Turn it on to wrap long titles when programme times are hidden in the grid.
@@ -146,7 +151,7 @@ The same remote keys and menus as the classic full screen, with these difference
 | Button | Action |
 |---|---|
 | **OK** (bar hidden or showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons, on play/pause: play/pause, **Go live** (while behind live), **TV Guide**, **Channels** (channel list over the video), **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
-| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
+| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the seek picture at that spot (or why there isn't one yet), the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing. Seeking with **◀ / ▶** or **⏪ / ⏩** shows the same card for a moment |
 | **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
 | **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
 | **▲ / ▼** on a highlight or trailer | Shows the bar on its seek line (there are no channels to change to); its buttons are play/pause, audio, **Quality** and **More** |
@@ -154,6 +159,8 @@ The same remote keys and menus as the classic full screen, with these difference
 | **Back** | Closes the bar, then back to the channel list |
 
 There are no 30-second skip buttons on the Modern bar; use **▲** to seek, or the remote's **⏪ / ⏩**.
+
+With **Play or pause** switched off in the play bar's **More › Play bar layout**, **OK** brings up the bar on its first button instead, and a quick second **OK** does nothing. The button comes back while the channel is paused or behind live.
 
 ### Simple Live TV
 
@@ -185,6 +192,12 @@ The same as overlay mode, with the channels and the show's details as cards over
 | **▲** or **Back** on the buttons | Back to the channels |
 
 With the **Modern Interface**, the Backups list (**▶** twice in full screen, or the play bar's **Backups** button) is a card above the play bar on the right: **▲ / ▼** move through the copies (**▲** from the first copy reaches the **Edit order** pill, which opens Channel Order; **OK** on it opens it, **Back** returns to the list), **OK** switches to the highlighted copy, hold **OK** for its options, **◀** or **Back** closes it.
+
+### Choosing a source for a movie or episode
+| Button | Action |
+|---|---|
+| **OK** on a source | Play it with the player chosen in Settings |
+| **Hold OK** on a source | Choose **Internal** or **External** player just for this one (server and protected streams always use the internal player) |
 
 ### On Demand
 | Button | Action |
@@ -286,6 +299,7 @@ When changing channel order, the remote skips unavailable arrows. Moving a row t
 | **Back** in an **All Events** game row | Open the side menu directly |
 | **◀** on the day row | Back into the past 7 days (the row opens on Today, and the day you are on stays in the middle) |
 | **Back** in full screen (a game, league channel, highlight or replay started from Sports) | Back to Sports, where you started it (Stop also stops it) |
+| **Back** while Game Autoplay looks for a channel | Stops looking |
 | **Back** elsewhere on a Sports page | Like Home: first back to the start of the row you're in (in My Sports, the game on now or next), then the side menu, then Home (a game's page, the Follow page and menus close first; a game opened from the Calendar goes back there) |
 
 ### Pick Your Teams and Edit League List with the Modern Interface
@@ -316,6 +330,7 @@ The page opens as a sheet on the right; the page behind stays where it was.
 | **◀ / ▶** on the tabs | Moving onto a tab shows it: **Channels** (**Replays** once the game is over), **Overview**, **Form**, **Table**, **Info**, and **Players** / **Win Chance** when the game has them |
 | **▼** from the tabs | Into the tab · **▲ / ▼** go through it |
 | **OK** on **Sort · Recheck** | **Channel order**, **Recheck** the channels, and other regions' channels when a region is set |
+| **OK** on **All / IPTV / Add-ons** (above the channels, when the game has both kinds) | Lists every channel, only those from your playlists, or only those from your add-ons |
 | **OK** on **Line-ups** (Overview) | Shows or hides the line-ups |
 | **OK** on **Full table** (Table) | The whole table, with both teams shaded |
 | **OK** on a replay, highlight or your recording | Plays it full screen |
@@ -349,6 +364,7 @@ With the Modern Interface every show is a picture card. **Week** and **Agenda** 
 | **OK** | Play (or resume) |
 | **Long-press OK** | The menu, without playing first: play from the beginning, stop recording, **Information**, **Fix Match**, delete |
 | **Gear** in the header | Recordings settings · **Back** returns |
+| **OK** on **Locked** (above the list, when parental controls hold recordings back) | Asks for the PIN, then shows them |
 
 With the Modern Interface the Recorded tab is a list of shows on the left and the episodes of the highlighted show on the right: **▶** or **OK** on a show moves across to its episodes, **◀** comes back to the show, **OK** on an episode plays it, and **long-press OK** on a show opens its full page (play next, mark all watched, move, delete all). While something is recording, **▲** from the top of the list goes to the Recording now strip's **Watch** / **Stop**, and **▲** from there to the tabs. The header's "Recording settings" button and everything else work as above.
 
@@ -389,6 +405,8 @@ With **Keep Lists Open When Changing Channel** on, **OK** on a channel or game p
 | **OK** on ⚙ | Opens the settings panel (NuTube: includes Send debug report; Music: includes Integrations) |
 | Hold **OK** on a Music song anywhere (Home and Explore cards, search, albums, playlists, Library, Local, Now playing's Up next) | Its menu: **Play**, **Download** (or Cancel / Retry / Remove download), **Save songs to** |
 | Hold **OK** on a Music album or playlist (Home, Explore, Search, Library) | Its menu: **Open**, **Download all** (Library also has **Play**). Artists have no menu |
+| **▲ / ▼** on Music's Now playing buttons (two rows at big interface sizes) | Between the rows · **▼** from the last row goes to the time bar |
+| Media keys while a music video is open | Control the video, not the song's audio |
 | Music **Library** tab | Chips **Playlists · Songs · Albums · Artists** (OK again shows everything), then sort, grid/list and **+** new playlist. **Liked songs** and **History** open one song list (Play, Shuffle, Download all, Search, Sort, and All / YouTube Music / This TV / Downloaded); **Back** returns. **Downloaded** opens the Local tab |
 | Downloads page **Music** tab | Albums on the left; **OK** moves onto its songs. **OK** on a saved song plays the album from it, **OK** on a grey song downloads it, hold **OK**: the song's menu. **Left** goes back to the albums |
 | Music **Local** tab | **Downloaded** comes first: an album's downloaded songs sit under one album line (**OK** opens or closes it), songs on their own as rows. The highlighted album or song shows on the right with **Play**, **Move To** and **Remove download**. Music found on this TV and USB drives follows below |
