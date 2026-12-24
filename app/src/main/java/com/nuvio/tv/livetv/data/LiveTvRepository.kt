@@ -1549,11 +1549,9 @@ class LiveTvRepository @Inject constructor(
     }
     // This is optional browsing prefetch; the full guide always remains in SQLite.
     private val guidePrefetchLimit = if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) 128 else MAX_FULL_RANGE_CHANNELS
-    private val guideRangeCache = if (com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) {
-        GuideRangeCache(maxChannels = 64, maxPrograms = 6_000)
-    } else {
-        GuideRangeCache(maxChannels = MAX_FULL_RANGE_CHANNELS, maxPrograms = 80_000)
-    }
+    private val guideRangeCache = RoomyBox.guideCacheSize(
+        com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier, RoomyBox.roomy
+    ).let { (channels, programs) -> GuideRangeCache(maxChannels = channels, maxPrograms = programs) }
     private var browseRangeJob: kotlinx.coroutines.Job? = null
     private data class GuideViewport(val keys: Set<String>, val window: GuideRangeCache.Window?)
     @Volatile private var guideViewport = GuideViewport(emptySet(), null)
@@ -2372,7 +2370,7 @@ class LiveTvRepository @Inject constructor(
     }
 
     private suspend fun readGuideAhead(watching: Boolean, select: () -> List<String>) {
-        if (!guideInDb || BackgroundWork.onDemandPlaying.value || com.nuvio.tv.ui.screens.settings.MemoryBudget.isLowRamTier) return
+        if (!guideInDb || BackgroundWork.onDemandPlaying.value || RoomyBox.limitsWork) return
         val token = guideShowing.get()
         withContext(if (watching) BackgroundWork.quiet else BackgroundWork.reads) {
             val owner = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]!!

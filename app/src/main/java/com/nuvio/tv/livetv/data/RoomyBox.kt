@@ -24,6 +24,17 @@ internal object RoomyBox {
     /** Whether loading is held to a few things at a time. */
     val limitsWork: Boolean get() = MemoryBudget.isLowRamTier && !roomy
 
+    /**
+     * How many channels' extra guide hours are kept once browsed, and how many shows in them.
+     * A roomy box in the low-memory group keeps more than a small one, still far less than a box
+     * with a large app limit.
+     */
+    internal fun guideCacheSize(lowTier: Boolean, roomy: Boolean): Pair<Int, Int> = when {
+        !lowTier -> 400 to 80_000
+        roomy -> 200 to 24_000
+        else -> 64 to 6_000
+    }
+
     fun init(context: Context) {
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         roomy = isRoomy(

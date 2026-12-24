@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +26,16 @@ class RoomyBoxTest {
 
     @Test fun `an app limit under 384 MB is not roomy`() {
         assertFalse(RoomyBox.isRoomy(false, mb(3715), mb(256)))
+    }
+
+    @Test fun `the guide keeps more on a roomy box than on a small one`() {
+        assertEquals(64 to 6_000, RoomyBox.guideCacheSize(lowTier = true, roomy = false))
+        assertEquals(200 to 24_000, RoomyBox.guideCacheSize(lowTier = true, roomy = true))
+    }
+
+    @Test fun `a box with a large app limit keeps the full guide cache`() {
+        assertEquals(400 to 80_000, RoomyBox.guideCacheSize(lowTier = false, roomy = false))
+        assertEquals(400 to 80_000, RoomyBox.guideCacheSize(lowTier = false, roomy = true))
     }
 
     @Test fun `unknown memory is not roomy`() {
