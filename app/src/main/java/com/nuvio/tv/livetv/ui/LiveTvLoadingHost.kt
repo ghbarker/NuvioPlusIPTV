@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -35,6 +38,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.data.PlaybackMemory
 import com.nuvio.tv.livetv.data.PlaybackMemory.Destination
+import com.nuvio.tv.livetv.data.RoomyBox
 import com.nuvio.tv.livetv.ondemand.OnDemandRepository
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -240,7 +244,12 @@ fun LiveTvLoadingHost(navController: NavController) {
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CircularProgressIndicator(
+                // A turning circle redraws the screen every frame for as long as the update
+                // runs, which a small box can't spare: a still icon there.
+                if (RoomyBox.limitsWork) Icon(
+                    Icons.Filled.Sync, contentDescription = null,
+                    modifier = Modifier.size(14.dp), tint = NuvioTheme.colors.Secondary
+                ) else CircularProgressIndicator(
                     modifier = Modifier.size(14.dp),
                     color = NuvioTheme.colors.Secondary,
                     strokeWidth = 2.dp
