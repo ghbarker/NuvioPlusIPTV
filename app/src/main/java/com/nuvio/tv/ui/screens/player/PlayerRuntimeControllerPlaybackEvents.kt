@@ -115,6 +115,10 @@ internal data class AudioDelayParts(
         copy(deviceMs = deviceMs.coerceIn(AUDIO_DELAY_MIN_MS, AUDIO_DELAY_MAX_MS))
 }
 
+/** The stream's delay and its language as the reuse-last-link cache stores them. */
+internal fun AudioDelayParts.streamHintToKeep(): Pair<Int?, String?> =
+    streamMs.takeIf { it != 0 } to streamLanguage
+
 /** Decides which selected tracks belong to the stream's audio source (`behaviorHints.audioDelayLanguage`). */
 internal object StreamDelayScope {
     /** Without a language every audio track gets the stream delay; unknown selection keeps it until tracks load. */
