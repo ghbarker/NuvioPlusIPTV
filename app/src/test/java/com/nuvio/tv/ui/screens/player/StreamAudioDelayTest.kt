@@ -252,4 +252,12 @@ class StreamAudioDelayTest {
         assertEquals(listOf("es", null, null), languages)
         assertNull("x".repeat(36).toStreamAudioDelayLanguage())
     }
+
+    @Test
+    fun `a rewritten reuse link keeps the stream delay without the session adjustment`() {
+        val parts = AudioDelayParts(deviceMs = 40, sessionAdjustMs = 100)
+
+        assertEquals(250 to "es", parts.withStream(250, "es").copy(sessionAdjustMs = 100).streamHintToKeep())
+        assertEquals(null to null, parts.withStream(0).streamHintToKeep())
+    }
 }

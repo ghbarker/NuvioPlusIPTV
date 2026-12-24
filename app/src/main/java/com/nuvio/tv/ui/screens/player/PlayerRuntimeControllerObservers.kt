@@ -60,6 +60,8 @@ internal suspend fun PlayerRuntimeController.fetchAddonSubtitlesNow(
             val key = streamCacheKey
             if (key != null) {
                 val state = _uiState.value
+                // The entry is written afresh here, so the stream's audio delay has to go in again.
+                val (delayMs, delayLanguage) = audioDelayParts.streamHintToKeep()
                 val torrentInfoHash = currentInfoHash
                 if (isTorrentStream && torrentInfoHash != null) {
                     streamLinkCacheDataStore.save(
@@ -76,6 +78,8 @@ internal suspend fun PlayerRuntimeController.fetchAddonSubtitlesNow(
                         bingeGroup = currentStreamBingeGroup,
                         contentLanguage = contentLanguage,
                         year = year,
+                        audioDelayMs = delayMs,
+                        audioDelayLanguage = delayLanguage,
                         addonName = currentAddonName,
                         addonLogo = currentAddonLogo,
                         streamDescription = currentStreamDescription
@@ -95,6 +99,8 @@ internal suspend fun PlayerRuntimeController.fetchAddonSubtitlesNow(
                         contentLanguage = contentLanguage,
                         year = year,
                         clearKeys = currentClearKeys,
+                        audioDelayMs = delayMs,
+                        audioDelayLanguage = delayLanguage,
                         addonName = currentAddonName,
                         addonLogo = currentAddonLogo,
                         streamDescription = currentStreamDescription
