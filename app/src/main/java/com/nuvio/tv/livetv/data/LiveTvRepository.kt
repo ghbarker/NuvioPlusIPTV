@@ -4176,6 +4176,11 @@ class LiveTvRepository @Inject constructor(
                 if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
                 val mine = early[target.fileId]
                 // One guide is read ahead at a time: this one's is finished before the next starts.
+                // Nothing more is read ahead beside this guide, so what earlier guides replaced is
+                // deleted while its own early read finishes, instead of after it.
+                if (mine != null && targets.drop(order + 1).none { needsRead(it) }) {
+                    runCatching { guideDb.clearUpNow { !somethingPlaying() } }
+                }
                 mine?.await()
                 targets.getOrNull(order + 1)?.let { next ->
                     if (mine != null || needsRead(target)) startAhead(next)?.let { early[next.fileId] = it }

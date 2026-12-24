@@ -1763,8 +1763,8 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     /** A guide update is over: what its last read replaced is deleted in the background. */
     fun clearUpSoon() = clearUpLater()
 
-    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
-    internal fun clearUpNow() = purgeDead()
+    /** The clear-up [clearUpSoon] leaves for later, done now ([hurry]: see [purgeDead]). */
+    internal fun clearUpNow(hurry: () -> Boolean = { false }) = purgeDead(hurry)
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
