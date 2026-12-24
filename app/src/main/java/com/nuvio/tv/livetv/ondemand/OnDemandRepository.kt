@@ -87,7 +87,10 @@ data class VodEpisode(
     val tech: VodTech? = null,
     val stalkerRef: com.nuvio.stalker.StalkerStreamRef? = null,
     val playlistId: String = ""
-)
+) {
+    /** One row of an episode list. A playlist can give two files the same [id], so it isn't enough alone. */
+    val listKey: String get() = "$season/$episode/$id/$url"
+}
 
 /** What the provider says about a movie or series (for the fallback detail screen). */
 data class VodInfo(
@@ -572,7 +575,7 @@ class OnDemandRepository @Inject constructor(
                 title = r.title, plot = null, image = r.image, url = r.url, playlistId = pl.id
             )
         }
-        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes)
+        return VodInfo(plot = null, cover = item.icon, backdrop = null, genre = null, releaseDate = item.year?.toString(), durationText = null, episodes = episodes.distinctBy { it.listKey })
     }
 
     private suspend fun ensureCurrentStalker(source: PlaylistSource) {
@@ -638,7 +641,7 @@ class OnDemandRepository @Inject constructor(
         // Nothing at all because the request failed: the saved catalog stays as it is.
         var saved = 0
         if (full.hasNext() || stoppedEarly == null) {
-            saved = db.replace(pl.id, kind, categories, full.asSequence())
+            saved = db.replace(pl.id, kind, categories, full.asSequence()) { stoppedEarly == null }
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
                 "On Demand \"${pl.name}\": ${"%,d".format(saved)} $what, ${categories.size} categories; " +
                     "${"%,d".format(db.lastChanges.first)} new or changed, ${"%,d".format(db.lastChanges.second)} removed"
@@ -676,11 +679,13 @@ class OnDemandRepository @Inject constructor(
         val received = parts.hasNext()
         // Neither way gave a single title: keep the saved catalog.
         if (!received && saved == 0) throw firstProblem
-        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) else 0
+        // A category that didn't answer keeps the titles saved for it.
+        val total = if (received) db.replace(pl.id, kind, categories, parts.asSequence()) { failedCategories == 0 } else 0
         if (total < saved) {
             // Category by category did worse: go back to what the full list gave.
-            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = {}, onItem = {}).iterator()
-            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence())
+            var againStopped = false
+            val again = streamItems(pl, kind, "$api&action=$listAction", onStop = { againStopped = true }, onItem = {}).iterator()
+            if (again.hasNext()) db.replace(pl.id, kind, categories, again.asSequence()) { !againStopped }
             reportStop(pl, kind, saved, firstProblem)
         } else if (failedCategories > 0) {
             lastProblem = text(
@@ -1062,7 +1067,7 @@ class OnDemandRepository @Inject constructor(
             genre = info.optString("genre").takeIf { it.isNotBlank() },
             releaseDate = (info.optString("releasedate").ifBlank { info.optString("releaseDate") }).takeIf { it.isNotBlank() },
             durationText = info.optString("duration").takeIf { it.isNotBlank() },
-            episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })),
+            episodes = episodes.distinctBy { it.listKey }.sortedWith(compareBy({ it.season }, { it.episode })),
             tech = parseTech(info)
         )
     }
@@ -1219,10 +1224,11 @@ class OnDemandRepository @Inject constructor(
         }
         if (season == null || episode == null) return null
         val episodes = runCatching { info(item)?.episodes }.getOrNull().orEmpty()
-        // Exact season and episode; if the provider lists the show as a single season
-        // (common for daily shows), match the episode number alone.
+        // Exact season and episode; if the provider lists the show as a single flat season
+        // (common for daily shows), match the episode number alone. A list that's plainly
+        // another season (only season 5, say) isn't this one.
         val ep = episodes.firstOrNull { it.season == season && it.episode == episode }
-            ?: episodes.takeIf { list -> list.map { it.season }.distinct().size == 1 }
+            ?: episodes.takeIf { list -> list.map { it.season }.distinct().singleOrNull()?.let { it !in 2..99 } == true }
                 ?.firstOrNull { it.episode == episode }
             ?: return null
         return OnDemandSource(
