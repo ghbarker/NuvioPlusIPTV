@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -37,7 +38,7 @@ import com.nuvio.tv.livetv.model.GroupSorting
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
 
-private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN }
+private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN, REORDER }
 
 /**
  * Category options (long press OK on a category): the things a channel's options offer that fit a whole
@@ -139,20 +140,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             onConfirm = { vm.deleteGroup(group.id); onClose() },
             onClose = back,
         )
-        GroupSheet.VISIBILITY -> {
-            val all = remember { vm.groupsWithHidden() }
-            val hiddenNow = vm.userState.value.hiddenGroups
-            MuiChecklist(
-                title = stringResource(R.string.mui7_manage_visibility), subtitle = stringResource(R.string.mui7_manage_visibility_hint),
-                rows = all.map { it.id to it.title },
-                // "Checked" here means shown.
-                checked0 = all.map { it.id }.filter { it !in hiddenNow }.toSet(),
-                onLabel = stringResource(R.string.mui7_shown), offLabel = stringResource(R.string.mui7_hidden),
-                onIcon = Icons.Filled.Visibility, offIcon = Icons.Filled.VisibilityOff,
-                onSave = { shown -> vm.applyGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) },
-                onClose = onClose, onBack = back,
-            )
-        }
+        GroupSheet.VISIBILITY -> MuiGroupVisibility(vm, onBack = back, onDone = onClose)
         GroupSheet.FAVORITES -> {
             val all = remember(group.id) { vm.channelsInGroup(group.id) }
             val favs = vm.userState.value.favorites
@@ -164,6 +152,21 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                 onIcon = Icons.Filled.Star, offIcon = Icons.Filled.StarBorder,
                 onSave = { chosen -> vm.saveFavorites(all, chosen) },
                 onClose = onClose, onBack = back,
+            )
+        }
+        GroupSheet.REORDER -> {
+            // Only this playlist's groups while the list has playlist headings, as with Move up / down.
+            val peers = remember { CategoryOrder(ui.groups, settings.groupPlaylistHeadings, group.id).peers }
+            val titles = remember { ui.groups.associateBy { it.id } }
+            MuiReorderPanel(
+                title = stringResource(R.string.iptv_guide_reorder_groups), subtitle = group.title,
+                rows = peers.map { id -> ReorderRow(id, titles[id]?.title ?: id) },
+                startKey = group.id, logos = false,
+                moveOneHint = stringResource(R.string.iptv_guide_hint_up_down_move_group),
+                onDone = { ids ->
+                    if (ids != null) vm.saveGroupOrder(CategoryOrder(ui.groups, settings.groupPlaylistHeadings, group.id).arrange(ids))
+                    onClose()
+                },
             )
         }
         GroupSheet.MENU -> {
@@ -189,7 +192,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                         })
                     }
                     if (!group.special) {
-                        add(MuiItem(if (fav) "Remove from favorite categories" else "Add to favorite categories", icon = Icons.Filled.Star) { vm.setGroupFavorite(group.id, !fav); onClose() })
+                        add(MuiItem(stringResource(if (fav) R.string.iptv_guide_remove_favorite_group else R.string.iptv_guide_add_favorite_group), icon = Icons.Filled.Star) { vm.setGroupFavorite(group.id, !fav); onClose() })
                     }
                     if (group.id != ChannelGroup.FAVORITES && group.id != ChannelGroup.RECENT && group.id != ChannelGroup.SEARCH) {
                         add(MuiItem(stringResource(R.string.mui7_pick_favs), hint = stringResource(R.string.mui7_pick_favs_hint), icon = Icons.Filled.StarBorder) { sheet = GroupSheet.FAVORITES })
@@ -205,6 +208,9 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                         add(MuiItem(stringResource(R.string.mui_move_to_bottom), hint = if (at == orderable.lastIndex) last else null, icon = Icons.Filled.VerticalAlignBottom) {
                             if (at < orderable.lastIndex) vm.saveGroupOrder(order.moveTo(orderable.lastIndex))
                         })
+                    }
+                    if (canMove && orderable.size > 1) {
+                        add(MuiItem(stringResource(R.string.iptv_guide_reorder_groups_menu), hint = stringResource(R.string.mui_reorder_several_hint), icon = Icons.Filled.SwapVert) { sheet = GroupSheet.REORDER })
                     }
                     add(MuiItem(stringResource(R.string.mui7_cat_sort), hint = labelOfSort(settings.groupSort), icon = Icons.Filled.Sort) { sheet = GroupSheet.SORT })
                     if (group.id != ChannelGroup.SEARCH && group.id != ChannelGroup.RECENT) {
@@ -228,6 +234,23 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
             )
         }
     }
+}
+
+/** Which groups show (the group menu's Manage visibility and the ⚙ menu's Manage groups). */
+@Composable
+internal fun MuiGroupVisibility(vm: LiveTvViewModel, onBack: () -> Unit, onDone: () -> Unit) {
+    val all = remember { vm.groupsWithHidden() }
+    val hiddenNow = vm.userState.value.hiddenGroups
+    MuiChecklist(
+        title = stringResource(R.string.mui7_manage_visibility), subtitle = stringResource(R.string.mui7_manage_visibility_hint),
+        rows = all.map { it.id to it.title },
+        // "Checked" here means shown.
+        checked0 = all.map { it.id }.filter { it !in hiddenNow }.toSet(),
+        onLabel = stringResource(R.string.mui7_shown), offLabel = stringResource(R.string.mui7_hidden),
+        onIcon = Icons.Filled.Visibility, offIcon = Icons.Filled.VisibilityOff,
+        onSave = { shown -> vm.applyGroupVisibility(all, all.map { it.id }.filter { it !in shown }.toSet()) },
+        onClose = onDone, onBack = onBack,
+    )
 }
 
 @Composable

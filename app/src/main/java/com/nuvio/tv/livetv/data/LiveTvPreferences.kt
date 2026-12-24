@@ -169,6 +169,7 @@ class LiveTvPreferences @Inject internal constructor(
         val showGroupCounts = booleanPreferencesKey("show_group_counts")
         val groupIcons = booleanPreferencesKey("group_icons")
         val openLiveTvTab = stringPreferencesKey("open_live_tv_tab")
+        val showDownloadButton = booleanPreferencesKey("show_download_button")
         val smallHeader = booleanPreferencesKey("small_header")
         val aspectMode = stringPreferencesKey("aspect_mode")
         val groupDuplicateChannels = booleanPreferencesKey("group_duplicate_channels")
@@ -707,6 +708,14 @@ class LiveTvPreferences @Inject internal constructor(
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             profileManager.activeProfileId.collect { id -> runCatching { seedProfile(id) } }
         }
+        // What was opened with the PIN locks again on another profile or after a new PIN.
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            com.nuvio.tv.livetv.parental.ParentalControls.relockOnChange(
+                kotlinx.coroutines.flow.combine(store.data, profileManager.activeProfileId) { p, id ->
+                    id to p[Keys.parentalPin].orEmpty()
+                }
+            )
+        }
         // Keeps the matched-profiles list current (it also arrives with a cloud restore).
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             runCatching { store.data.collect { groupsOf(it) } }
@@ -873,6 +882,7 @@ class LiveTvPreferences @Inject internal constructor(
             showGroupCounts = p[Keys.showGroupCounts] ?: d.showGroupCounts,
             groupIcons = p[Keys.groupIcons] ?: d.groupIcons,
             openLiveTvTab = p[Keys.openLiveTvTab] ?: d.openLiveTvTab,
+            showDownloadButton = p[Keys.showDownloadButton] ?: d.showDownloadButton,
             smallHeader = p[Keys.smallHeader] ?: d.smallHeader,
             aspectMode = p[Keys.aspectMode] ?: d.aspectMode,
             groupDuplicateChannels = p[Keys.groupDuplicateChannels] ?: d.groupDuplicateChannels,
@@ -1359,6 +1369,7 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showGroupCounts] = s.showGroupCounts
         p[Keys.groupIcons] = s.groupIcons
         p[Keys.openLiveTvTab] = s.openLiveTvTab
+        p[Keys.showDownloadButton] = s.showDownloadButton
         p[Keys.smallHeader] = s.smallHeader
         p[Keys.aspectMode] = s.aspectMode
         p[Keys.groupDuplicateChannels] = s.groupDuplicateChannels
@@ -1763,6 +1774,7 @@ class LiveTvPreferences @Inject internal constructor(
         store.edit { p ->
             val cur = p[Keys.lockedGroups] ?: emptySet()
             p[Keys.lockedGroups] = if (locked) cur + groupId else cur - groupId
+            if (locked) com.nuvio.tv.livetv.parental.ParentalControls.relock(groupId)
         }
     }
 
@@ -2235,7 +2247,7 @@ class LiveTvPreferences @Inject internal constructor(
     private val keyListMaps = setOf("channel_order", "channel_copies")
     private val keyMaps = setOf(
         "channel_names", "channel_logos", "channel_numbers", "epg_overrides",
-        "picture_shapes", "channel_audio", "channel_quality", "channel_captions"
+        "picture_shapes", "channel_audio", "channel_quality", "channel_captions", "recent_groups"
     )
 
     suspend fun renamedChannelsChecked(): Boolean = deviceStore.data.first()[Keys.renamedChannelsChecked] == true
