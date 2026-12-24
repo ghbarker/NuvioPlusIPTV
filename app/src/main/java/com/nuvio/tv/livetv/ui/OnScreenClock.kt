@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,10 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.livetv.sports.SportsScoreRoom
 import kotlinx.coroutines.delay
 
 /**
@@ -31,6 +35,7 @@ import kotlinx.coroutines.delay
 internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean) {
     if (settings.clockMode != "always" || !visible) return
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    DisposableEffect(Unit) { onDispose { SportsScoreRoom.clockBottom.value = 0 } }
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
@@ -63,6 +68,8 @@ internal fun BoxScope.OnScreenClock(settings: LiveTvSettings, visible: Boolean) 
             .align(alignment)
             .padding(horizontal = 36.dp, vertical = 28.dp)
             .offset(x = (if (left) dx else -dx).dp, y = (if (top) dy else -dy).dp)
+            // Pinned scoreboards share the top left corner: they go under the clock.
+            .onGloballyPositioned { SportsScoreRoom.clockBottom.value = if (left && top) (it.positionInWindow().y + it.size.height).toInt() else 0 }
             .alpha(settings.clockOpacity.coerceIn(10, 100) / 100f)
             .then(
                 if (settings.clockBackground) Modifier

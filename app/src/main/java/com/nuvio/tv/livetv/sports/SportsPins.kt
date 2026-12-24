@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,7 +87,10 @@ fun SportsPinsHost(navController: NavController) {
         }
     }
 
-    val show = pins.isNotEmpty() && playing && !hidden &&
+    val covered by SportsScoreRoom.playerCovered.collectAsState()
+    val clockBottom by SportsScoreRoom.clockBottom.collectAsState()
+    val top = with(LocalDensity.current) { clockBottom.toDp() }.let { if (it > 0.dp) it + 8.dp else 24.dp }
+    val show = pins.isNotEmpty() && playing && !hidden && !covered &&
         settings.showInSidebar && settings.pinnedScores && !settings.hideScores
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
         AnimatedVisibility(
@@ -95,7 +99,7 @@ fun SportsPinsHost(navController: NavController) {
             exit = slideOutHorizontally { -it } + fadeOut()
         ) {
             Column(
-                Modifier.padding(top = 24.dp, start = 28.dp),
+                Modifier.padding(top = top, start = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 pins.forEach { id ->

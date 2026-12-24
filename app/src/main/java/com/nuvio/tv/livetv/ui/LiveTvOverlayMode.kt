@@ -59,6 +59,7 @@ import com.nuvio.tv.livetv.data.CatchupUrlBuilder
 import com.nuvio.tv.livetv.model.ChannelGroup
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.tv.livetv.sports.scoringAlertsKeepClear
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -1675,7 +1676,7 @@ private fun BackupFlyoutContent(
         return
     }
     Column(
-        modifier = modifier.width(340.dp).fillMaxHeight().background(PanelDark).then(keys)
+        modifier = modifier.scoringAlertsKeepClear().width(340.dp).fillMaxHeight().background(PanelDark).then(keys)
     ) {
         PanelHeader {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -34,6 +34,7 @@ import com.nuvio.tv.livetv.sports.GuideLine
 import com.nuvio.tv.livetv.sports.guideColor
 import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatusLine
+import com.nuvio.tv.livetv.sports.scoringAlertsKeepClear
 import com.nuvio.tv.livetv.ui.backupQuality
 import com.nuvio.tv.livetv.ui.titleMarks
 
@@ -64,6 +65,7 @@ internal fun MuiBackupFlyout(
                     Modifier.align(Alignment.BottomEnd)
                         // Clear of the play bar (and of its seek line when the bar is up).
                         .padding(end = 28.dp, bottom = 150.dp)
+                        .scoringAlertsKeepClear()
                         .width(380.dp)
                         .heightIn(max = maxHeight * 0.66f)
                         .clip(RoundedCornerShape(18.dp))

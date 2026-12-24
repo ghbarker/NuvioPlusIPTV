@@ -238,6 +238,7 @@ internal fun LiveGamePanel(
 
     Box(
         modifier
+            .scoringAlertsKeepClear()
             .width(560.dp)
             .fillMaxHeight()
             .padding(vertical = 24.dp)

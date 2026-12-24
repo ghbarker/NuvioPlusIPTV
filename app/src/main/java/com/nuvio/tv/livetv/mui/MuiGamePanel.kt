@@ -30,6 +30,7 @@ import com.nuvio.tv.livetv.sports.Sport
 import com.nuvio.tv.livetv.sports.SportsEvent
 import com.nuvio.tv.livetv.sports.TeamLogo
 import com.nuvio.tv.livetv.sports.displayStatus
+import com.nuvio.tv.livetv.sports.scoringAlertsKeepClear
 
 /**
  * The live game panel over the video in the Modern look (board 8): a card on the right edge with
@@ -56,7 +57,7 @@ internal fun BoxScope.MuiGamePanelCard(
     val c2 = sides.getOrNull(1)?.team?.let { rememberTeamPaint(it) } ?: Mui.Card
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.45f to Color.Transparent, 1f to Mui.Scrim)))
     Column(
-        Modifier.align(Alignment.CenterEnd).padding(24.dp).width(470.dp).fillMaxHeight()
+        Modifier.align(Alignment.CenterEnd).padding(24.dp).scoringAlertsKeepClear().width(470.dp).fillMaxHeight()
             .clip(RoundedCornerShape(20.dp)).background(Mui.Panel.copy(alpha = 0.94f))
             .then(keys).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

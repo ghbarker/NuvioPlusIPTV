@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,10 +35,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -223,8 +229,14 @@ fun SportsHost(navController: NavController) {
         delay(7_000)
         SportsLive.done(a)
     }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+    // Beside the game card, game panel or menu that is up on that side while you watch, not on it.
+    var screenWidth by remember { mutableIntStateOf(0) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Box(Modifier.fillMaxSize().onSizeChanged { screenWidth = it.width }, contentAlignment = Alignment.TopEnd) {
         AnimatedVisibility(
+            modifier = Modifier.offset {
+                IntOffset(-SportsScoreRoom.push(SportsScoreRoom.alertSide.values, screenWidth, 332.dp.roundToPx(), rtl), 0)
+            },
             visible = alert != null && !settings.hideScores,
             enter = slideInHorizontally { it } + fadeIn(),
             exit = slideOutHorizontally { it } + fadeOut()
@@ -388,6 +400,7 @@ fun SportsCornerCard(channelKey: String?, use24h: Boolean, modifier: Modifier = 
     val now = System.currentTimeMillis()
     Row(
         modifier
+            .scoringAlertsKeepClear()
             .width(330.dp)
             .height(if (sides.size == 2) 80.dp else 64.dp)
             .sportsFrame(focused = false, accent = NuvioTheme.colors.Secondary)

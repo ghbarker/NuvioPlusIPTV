@@ -71,6 +71,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.nuvio.tv.livetv.record.CommercialBreak
+import com.nuvio.tv.livetv.sports.scoringAlertsKeepClear
 import com.nuvio.tv.livetv.record.RecordingStatus
 import com.nuvio.tv.livetv.record.RecordingAutoSkip
 import com.nuvio.tv.livetv.record.RecordingCommercials
@@ -1372,8 +1373,8 @@ fun LiveTvPlayerScreen(
         }
         // The always-on corner clock, out of the way while the panel, channel list or a menu is
         // up (the panel shows the time itself).
-        // Pinned scoreboards share the corner rules: out of the way while those are up.
-        val pinsCovered = panelFull || overlayOpen || sportsGamesOpen || dialog != PlayerDialog.NONE
+        // Pinned scoreboards share the corner rules: out of the way while those, or "Paused" in their own corner, are up.
+        val pinsCovered = panelFull || pausedNow || overlayOpen || sportsGamesOpen || gamePanelOpen || dialog != PlayerDialog.NONE
         DisposableEffect(pinsCovered) {
             com.nuvio.tv.livetv.sports.SportsLive.pinsHidden.value = pinsCovered
             onDispose { com.nuvio.tv.livetv.sports.SportsLive.pinsHidden.value = false }
@@ -1784,6 +1785,7 @@ fun LiveTvPlayerScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(28.dp)
+                    .scoringAlertsKeepClear()
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color.Black.copy(alpha = 0.7f))
                     .padding(horizontal = 22.dp, vertical = 10.dp),
@@ -1925,7 +1927,7 @@ fun LiveTvPlayerScreen(
             }
         }
         AnimatedVisibility(
-            visible = recordingThisChannel && recMarkVisible,
+            visible = recordingThisChannel && recMarkVisible && !panelFull,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.TopEnd)

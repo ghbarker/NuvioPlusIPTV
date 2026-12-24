@@ -1434,6 +1434,12 @@ fun PlayerScreen(
             )
         }
 
+        // Live TV fork: pinned scoreboards share the top-left corner with these.
+        com.nuvio.tv.livetv.sports.HidePinnedScores(
+            uiState.showPauseOverlay || uiState.showLoadingOverlay || uiState.showParentalGuide || uiState.showStreamInfoOverlay ||
+                (uiState.playerStatsHudEnabled && uiState.playerStatsHudButtonAvailable)
+        )
+
         // Torrent stats overlay (top-right corner)
         TorrentOverlay(
             visible = uiState.isTorrentStream && uiState.showTorrentStats &&

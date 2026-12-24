@@ -68,6 +68,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 import com.nuvio.tv.livetv.model.PanelRowList
 import com.nuvio.tv.livetv.model.PanelRowLists
+import com.nuvio.tv.livetv.sports.scoringAlertsKeepClear
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -189,6 +190,7 @@ internal fun GearPanel(
                 // (no dimming, so Screen size can be judged; as dark as the play bar).
                 Modifier
                     .align(Alignment.CenterEnd)
+                    .scoringAlertsKeepClear()
                     .fillMaxHeight()
                     .width(470.dp)
                     .background(muiSheetColor(background))
@@ -197,6 +199,7 @@ internal fun GearPanel(
             } else Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 36.dp, bottom = bottom)
+                .scoringAlertsKeepClear()
                 .width(470.dp)
                 .glass(glassColor(background), RoundedCornerShape(20.dp))
                 .padding(12.dp)
