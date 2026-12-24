@@ -1201,10 +1201,9 @@ class SportsRepository @Inject constructor(
      */
     private suspend fun awaitSportsWanted() {
         if (!RoomyBox.limitsWork) return
-        // Already on the launcher's home screen (Google TV and the like): keep it up to date.
-        if (com.nuvio.tv.livetv.home.LiveTvLauncherRows.showsSportsRow(context)) return
+        val launcherRow = com.nuvio.tv.livetv.home.LiveTvLauncherRows.showsSportsRow(context)
         combine(viewers, otherLeaguesWanted, settings, follows, SportsLive.pins) { viewing, homeRow, s, f, pins ->
-            sportsWanted(viewing > 0, homeRow, s.showInSidebar, f, pins.isNotEmpty())
+            sportsWanted(viewing > 0, homeRow, launcherRow, s.showInSidebar, f, pins.isNotEmpty())
         }.first { it }
     }
 
