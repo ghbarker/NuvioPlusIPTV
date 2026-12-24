@@ -1286,7 +1286,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }
     }
 
-    fun startSource(src: String): SourceWriter = SourceWriter(src)
+    fun startSource(src: String, only: Set<String>? = null): SourceWriter = SourceWriter(src)
 
     /** Guide channel rows a read of [src] wrote but never finished: marked for deleting. */
     private fun markUnfinishedDead(db: SQLiteDatabase, src: String) {
