@@ -93,12 +93,16 @@ class TraktLibraryService @Inject constructor(
         scope.launch {
             profileManager.activeProfileId
                 .collectLatest { profileId ->
-                    if (loadedProfileId != profileId) {
-                        profileGeneration += 1L
-                        loadedProfileId = null
-                        storedContent = null
-                        snapshotState.value = Snapshot()
-                        lastRefreshMs = 0L
+                    // Under the load lock: an observer's first load must not land halfway through the
+                    // reset, or the restored library is wiped and then never read again.
+                    loadMutex.withLock {
+                        if (loadedProfileId != profileId) {
+                            profileGeneration += 1L
+                            loadedProfileId = null
+                            storedContent = null
+                            snapshotState.value = Snapshot()
+                            lastRefreshMs = 0L
+                        }
                     }
                     loadProfile(profileId)
                     refresh(force = true)
