@@ -271,12 +271,12 @@ internal fun MuiGamePage(
     val matches = matchesAll[ev.id].orEmpty()
     val ownChannels = remember(matches) { matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
     // All / IPTV / Add-ons, when the game has both: applied before anything else is worked out from the list.
-    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id)) }
+    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id, vm.profile.value)) }
     val showSourceFilter = remember(matches) { matches.hasMixedSources() }
     val activeSourceFilter = remember(matches, sourceFilter) { matches.effectiveSourceFilter(sourceFilter) }
     val sourceMatches = remember(matches, activeSourceFilter) { matches.filterBySource(activeSourceFilter) }
     fun pickSource(choice: GameSourceFilter) {
-        GameSourceChoice.set(ev.id, choice)
+        GameSourceChoice.set(ev.id, choice, vm.profile.value)
         sourceFilter = choice
     }
     val regionChoice = settings.channelRegion
@@ -910,6 +910,16 @@ internal fun GameChannelHeader(title: String, onSort: () -> Unit) {
     }
 }
 
+@Composable
+internal fun GameSourcePills(selected: GameSourceFilter, onPick: (GameSourceFilter) -> Unit) {
+    // The whole row is the vertical focus target, like the header: Up from a channel and Down from Sort stop here.
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GameSourceFilter.entries.forEach { choice ->
+            MuiPill(stringResource(choice.label), choice == selected, height = 36.dp, off = Mui.Raised, onClick = { onPick(choice) })
+        }
+    }
+}
+
 private fun LazyListScope.channelsTab(
     ev: SportsEvent,
     rows: List<List<ChannelMatch>>,
@@ -940,15 +950,7 @@ private fun LazyListScope.channelsTab(
             val count = pluralStringResource(R.plurals.iptv_settings_channel_count, rows.size, rows.size)
             val order = if (sortedBest) stringResource(R.string.msp_best_first) else stringResource(R.string.msp_your_order)
             GameChannelHeader(if (rows.isEmpty()) stringResource(R.string.mpb_channels) else "$count · $order", onSort)
-            if (showSourceFilter) Row(
-                Modifier.padding(top = 8.dp).muiGlowRoom().focusGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                GameSourceFilter.entries.forEach { choice ->
-                    MuiPill(stringResource(choice.label), choice == sourceFilter, height = 36.dp, off = Mui.Raised,
-                        onClick = { onSourceFilter(choice) })
-                }
-            }
+            if (showSourceFilter) GameSourcePills(sourceFilter, onSourceFilter)
             summary()?.let { (text, color) ->
                 Row(Modifier.padding(top = 6.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(color))
