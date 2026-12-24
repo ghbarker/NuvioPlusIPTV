@@ -242,6 +242,7 @@ internal fun settingsSearchCatalogue(
         if (com.nuvio.tv.mediaextras.VIDEOS_AVAILABLE) row(R.string.dls_video_quality, R.string.dls_video_quality_hint)
         row(R.string.dls_song_quality, R.string.dls_song_quality_hint)
         row(R.string.dls_drive, R.string.dls_drive_hint)
+        row(R.string.dls_show_button, R.string.dls_show_button_hint)
     }
     group(SettingsCategory.MUSIC) {
         row(R.string.media_music_enabled, R.string.media_music_hint)

@@ -169,6 +169,7 @@ class LiveTvPreferences @Inject internal constructor(
         val showGroupCounts = booleanPreferencesKey("show_group_counts")
         val groupIcons = booleanPreferencesKey("group_icons")
         val openLiveTvTab = stringPreferencesKey("open_live_tv_tab")
+        val showDownloadButton = booleanPreferencesKey("show_download_button")
         val smallHeader = booleanPreferencesKey("small_header")
         val aspectMode = stringPreferencesKey("aspect_mode")
         val groupDuplicateChannels = booleanPreferencesKey("group_duplicate_channels")
@@ -881,6 +882,7 @@ class LiveTvPreferences @Inject internal constructor(
             showGroupCounts = p[Keys.showGroupCounts] ?: d.showGroupCounts,
             groupIcons = p[Keys.groupIcons] ?: d.groupIcons,
             openLiveTvTab = p[Keys.openLiveTvTab] ?: d.openLiveTvTab,
+            showDownloadButton = p[Keys.showDownloadButton] ?: d.showDownloadButton,
             smallHeader = p[Keys.smallHeader] ?: d.smallHeader,
             aspectMode = p[Keys.aspectMode] ?: d.aspectMode,
             groupDuplicateChannels = p[Keys.groupDuplicateChannels] ?: d.groupDuplicateChannels,
@@ -1367,6 +1369,7 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.showGroupCounts] = s.showGroupCounts
         p[Keys.groupIcons] = s.groupIcons
         p[Keys.openLiveTvTab] = s.openLiveTvTab
+        p[Keys.showDownloadButton] = s.showDownloadButton
         p[Keys.smallHeader] = s.smallHeader
         p[Keys.aspectMode] = s.aspectMode
         p[Keys.groupDuplicateChannels] = s.groupDuplicateChannels

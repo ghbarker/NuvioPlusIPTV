@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dls_show_button">डाउनलोड बटन दिखाएँ</string>
+    <string name="dls_show_button_hint">फ़िल्म के पेज पर। इसे बंद करें ताकि कोई गलती से डाउनलोड शुरू न करे</string>
+</resources>
