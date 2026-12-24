@@ -1,0 +1,63 @@
+name: Fix check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: fix-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - name: More swap
+        run: |
+          sudo fallocate -l 12G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
+          free -m; df -h / /mnt
+      - name: Compile
+        run: |
+          set -o pipefail
+          touch local.properties
+          bash gradlew :app:compileFullDebugJavaWithJavac :app:dexBuilderFullDebug -PlivetvTestBuild=true --build-cache --console=plain 2>&1 | grep -v '^w: '
+      # The compiler's own process keeps its memory, and packaging needs it.
+      - name: Free the compiler's memory
+        run: |
+          bash gradlew --stop || true
+          pkill -f KotlinCompileDaemon || true
+          sleep 5; free -m
+      - name: Package
+        run: |
+          set -o pipefail
+          bash gradlew :app:assembleFullDebug -PlivetvTestBuild=true --build-cache --max-workers=2 --console=plain "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" 2>&1 | grep -v '^w: '
+      - name: Check the app id and processor code
+        run: |
+          set -euo pipefail
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
+          mapfile -t apks < <(find app/build/outputs/apk -name '*.apk')
+          test "${#apks[@]}" -gt 0
+          for apk in "${apks[@]}"; do
+            id="$("$aapt2" dump packagename "$apk")"
+            abis="$(unzip -Z1 "$apk" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')"
+            echo "::notice::$(basename "$apk") id=$id abis=$abis"
+            test "$id" = "com.nuvio.livetv.guiderows4"
+            for abi in armeabi-v7a arm64-v8a; do unzip -Z1 "$apk" | grep -qx "lib/$abi/libnuvio-http-vpn.so"; done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guide-rows-app
+          path: app/build/outputs/apk/**/*.apk
+          retention-days: 1
+          compression-level: 0
