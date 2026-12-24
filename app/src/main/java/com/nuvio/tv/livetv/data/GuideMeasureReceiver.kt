@@ -24,6 +24,11 @@ class GuideMeasureReceiver : BroadcastReceiver() {
         val step = intent.getStringExtra("step")
         LiveTvLoadReport.add("Measure: $step")
         when (step) {
+            "trial" -> {
+                val base = intent.getStringExtra("base")!!
+                val dir = context.cacheDir
+                Thread({ ParserTrial.run(base, dir) }, "nuvio-parser-trial").start()
+            }
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
             "parts" -> parts.repository().measureParts()
