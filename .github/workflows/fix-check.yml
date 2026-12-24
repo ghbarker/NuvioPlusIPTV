@@ -1,0 +1,61 @@
+name: Fix check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: fix-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - run: |
+          set -o pipefail
+          touch local.properties
+          bash gradlew :app:testFullDebugUnitTest --tests '*MainSettingsSearchTest' --tests '*SearchViewModelConcurrencyTest' --tests '*LinkLoginTest' --continue --build-cache 2>&1 | tee gradle.log
+      - if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, re, xml.etree.ElementTree as E
+          def out(level, title, text):
+              print(f"::{level} title={title}::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          total, failed, classes = 0, [], {}
+          for p in glob.glob("app/build/test-results/**/*.xml", recursive=True):
+              for t in E.parse(p).getroot().iter("testcase"):
+                  total += 1
+                  c = t.get("classname").split(".")[-1]
+                  n = classes.setdefault(c, [0, 0]); n[0] += 1
+                  x = t.find("failure") if t.find("failure") is not None else t.find("error")
+                  if x is not None:
+                      n[1] += 1
+                      at = [l.strip() for l in (x.text or "").splitlines() if "com.nuvio" in l and ".kt:" in l][:2]
+                      failed.append(f"{c} | {t.get('name')} | {(x.get('message') or x.text or '')[:260]} | {' '.join(at)}")
+          log = open("gradle.log", errors="replace").read()
+          errors = [l for l in log.splitlines() if l.startswith("e: ")]
+          want = "Guide|Epg|Xmltv|Sync|LiveTv|LatestSource"
+          ran = " ".join(f"{c}={n[0]}/{n[1]}" for c, n in sorted(classes.items()) if re.search(want, c))
+          out("notice", "totals", f"{total} tests, {len(failed)} failed, {len(errors)} compile errors")
+          for i in range(0, min(len(ran), 9000), 3000): out("notice", "classes", ran[i:i+3000])
+          text = "\n".join(errors[:40] or failed)
+          for i in range(0, min(len(text), 27000), 3000): out("error", "failures", text[i:i+3000])
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: app/build/test-results/
+          retention-days: 7
