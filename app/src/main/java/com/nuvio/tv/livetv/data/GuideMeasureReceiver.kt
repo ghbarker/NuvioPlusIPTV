@@ -29,7 +29,9 @@ class GuideMeasureReceiver : BroadcastReceiver() {
             "setup" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
                 parts.preferences().updatePlaylists { listOf(PlaylistSource("measure", "Measure", "$base/list.m3u", useEmbeddedEpg = false)) }
-                parts.preferences().updateEpgSources { (1..3).map { EpgSource("measure$it", "Guide $it", "$base/guide$it.xml.gz") } }
+                // base3: the same files under another address, so the third counts as another server.
+                val base3 = intent.getStringExtra("base3") ?: base
+                parts.preferences().updateEpgSources { (1..3).map { EpgSource("measure$it", "Guide $it", "${if (it == 3) base3 else base}/guide$it.xml.gz") } }
                 LiveTvLoadReport.add("Measure: sources saved")
             }
         }
