@@ -188,7 +188,7 @@ object LiveTvLauncherRows {
         fun nowOn(key: String): EpgProgram? = listings[key]
             ?.firstOrNull { it.isLive(now - shift) }
             ?.let { p -> if (shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift) }
-        val recording = runCatching { entry.liveTvRecorder().recordings.value.filter { it.isRecording }.mapTo(HashSet()) { it.channelKey } }
+        val recording = runCatching { entry.liveTvRecorder().recordings.value.filter { it.isRecording }.mapTo(HashSet()) { ChannelPlacement.baseKeyOf(it.channelKey) } }
             .getOrDefault(emptySet<String>())
         val timeFmt = java.text.SimpleDateFormat(if (settings.use24HourClock) "HH:mm" else "h:mm a", java.util.Locale.getDefault())
 
@@ -292,6 +292,12 @@ object LiveTvLauncherRows {
         if (sportsLive) next = minOf(next, now + 5 * 60_000L)
         schedule(context, next.coerceAtLeast(now + 2 * 60_000L))
     }
+
+    /** A favorite can be saved for a copy in one of your own groups: the card is the channel itself. */
+    internal fun savedKeys(keys: List<String>): List<String> = keys.map(ChannelPlacement::baseKeyOf).distinct()
+
+    private fun isAdult(ch: LiveChannel): Boolean =
+        ParentalControls.isAdult(ch.group) || ParentalControls.isAdult(ch.name)
 
     /** Wakes the app for the next update. Not the TV from standby: it runs once the TV is on. */
     private fun schedule(context: Context, at: Long) {
@@ -467,7 +473,7 @@ object LiveTvLauncherRows {
                     navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 } else {
                     sportsEntry.sportsPlayback().play(ch)
-                    runCatching { entry.liveTvPreferences().recordWatched(ch.key) }
+                    runCatching { entry.liveTvPreferences().recordWatched(ch.key, addToRecent = !isAdult(ch)) }
                     openLiveTvFullscreen(navController)
                 }
             }
@@ -478,7 +484,7 @@ object LiveTvLauncherRows {
                     else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull { !locked(it.channel) }
                 if (m != null) {
                     sportsEntry.sportsPlayback().play(m.channel)
-                    runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }
+                    runCatching { entry.liveTvPreferences().recordWatched(m.channel.key, addToRecent = !isAdult(m.channel)) }
                     openLiveTvFullscreen(navController)
                 } else {
                     SportsLaunch.openEvent(arg)
