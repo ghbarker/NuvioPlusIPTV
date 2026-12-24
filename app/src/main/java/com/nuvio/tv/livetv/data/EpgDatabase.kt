@@ -1246,8 +1246,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     // under it would make it skip some).
                     val moves = ArrayList<LongArray>()
                     db.rawQuery(
-                        "SELECT gid, rowid, start, stop, title FROM listings WHERE gid IN (${part.joinToString(",") { it.first.toString() }}) AND stop > ? AND stop <= ? ORDER BY gid, start",
-                        arrayOf((from - movedBy).toString(), (until - movedBy).toString())
+                        "SELECT gid, rowid, start, stop, title FROM listings WHERE gid IN (${part.joinToString(",") { it.first.toString() }}) AND start < ? AND stop > ? AND stop <= ? ORDER BY gid, start",
+                        // (The start is only there for the index: it skips the shows still to come.)
+                        arrayOf((until - movedBy).toString(), (from - movedBy).toString(), (until - movedBy).toString())
                     ).use { c ->
                         while (c.moveToNext()) {
                             if (isPlaceholder(c.getString(4))) continue
