@@ -76,7 +76,10 @@ object XmltvParser {
          */
         selectLater: ((XmltvChannel) -> Boolean)? = null,
         selectChannels: (Map<String, XmltvChannel>) -> Set<String>?
-    ): XmltvResult = read(input, windowStartMs, windowEndMs, keepUnlisted, onPrograms, selectLater, selectChannels = selectChannels)
+    ): XmltvResult = read(input, windowStartMs, windowEndMs, keepUnlisted, onPrograms, selectLater, byBytes = quickReading, selectChannels = selectChannels)
+
+    /** Measuring build only: false reads every guide the careful way, to compare whole updates. */
+    @Volatile internal var quickReading = true
 
     /** [parse], with the choices the tests need: which way to read, and a count of what was read how. */
     internal fun read(
