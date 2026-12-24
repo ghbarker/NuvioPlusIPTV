@@ -3,16 +3,19 @@ package com.nuvio.tv.livetv.ondemand
 import android.content.Context
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.livetv.model.SourceLookupReport
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
@@ -35,6 +38,10 @@ object OnDemandStreams {
     /** The label for the provider's copies in Nuvio's stream list. */
     const val GROUP_NAME = "📡 On Demand"
 
+    /** The group label as the stream picker shows it, in the app's language. */
+    fun groupDisplayName(context: Context): String =
+        context.withAppLocale().getString(com.nuvio.tv.R.string.iptv_od_streams_group)
+
     /** Binge group for every provider copy: the next episode is picked from your provider too. */
     const val BINGE_GROUP = "nuvio-iptv-on-demand"
 
@@ -49,6 +56,22 @@ object OnDemandStreams {
     /** Auto-play may pick your provider's copy (set on, and its tab is first). */
     @Volatile
     var autoPlayAllowed: Boolean = false
+
+    /**
+     * Which On Demand title each provider copy in the stream list is, so the download list can hand
+     * it to the On Demand downloader (it rechecks visibility, parental locks and the provider login).
+     * Memory only, newest few hundred: a copy's link can hold the provider login.
+     */
+    private val copies = object : LinkedHashMap<String, PlaylistDownloadPick>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, PlaylistDownloadPick>?) = size > 300
+    }
+
+    /** The On Demand title to download for one of your provider's copies, or null for any other stream. */
+    internal fun downloadPick(stream: Stream): PlaylistDownloadPick? {
+        if (stream.addonName != GROUP_NAME) return null
+        val url = stream.url ?: return null
+        return synchronized(copies) { copies[url] }
+    }
 
     /** Where the On Demand tab goes ("FIRST", "AFTER_FIRST" or "LAST"), kept up to date from settings. */
     @Volatile
@@ -78,23 +101,44 @@ object OnDemandStreams {
             EntryPointAccessors.fromApplication(context.applicationContext, OnDemandEntryPoint::class.java)
         }.getOrNull() ?: return source
         // Your provider's copies, and where they go in the list (their tab, left to right): set
-        // in Live TV settings, last by default.
+        // in Live TV settings, last by default. The picker shows the translated group name;
+        // the stable key stays GROUP_NAME for the comparisons.
+        val displayName = groupDisplayName(context)
         val onDemand = flow {
             emit(emptyList<Stream>() to "LAST")
             val position = runCatching { entry.liveTvPreferences().settings.first().onDemandStreamsPosition }.getOrDefault("LAST")
-            val found = runCatching { lookup(entry, type, videoId, season, episode, title, year) }.getOrDefault(emptyList())
+            val found = runCatching { lookup(entry, type, videoId, season, episode, title, year, displayName) }.getOrDefault(emptyList())
             if (found.isNotEmpty()) emit(found to position)
         }
-        return combine(source, onDemand) { result, (extra, position) ->
+        val label = SourceLookupReport.label(type, season, episode)
+        return combineResults(source, onDemand, displayName) { reason ->
+            SourceLookupReport.record(label, "On Demand only: $reason")
+        }
+    }
+
+    internal fun combineResults(
+        source: Flow<NetworkResult<List<AddonStreams>>>,
+        onDemand: Flow<Pair<List<Stream>, String>>,
+        groupDisplayName: String = GROUP_NAME,
+        reportOnDemandOnly: (String) -> Unit
+    ): Flow<NetworkResult<List<AddonStreams>>> = flow {
+        var previousReason: String? = null
+        emitAll(combine(source, onDemand) { result, (extra, position) ->
+            val reason = when {
+                extra.isEmpty() -> null
+                result is NetworkResult.Error -> "source search returned an error"
+                result is NetworkResult.Success && result.data.all { it.streams.isEmpty() } -> "source search returned no streams"
+                else -> null
+            }
+            if (reason != null && reason != previousReason) reportOnDemandOnly(reason)
+            previousReason = reason
             when {
                 extra.isEmpty() -> result
-                result is NetworkResult.Success -> NetworkResult.Success(place(result.data, AddonStreams(GROUP_NAME, null, extra), position))
-                // No addon found anything (or they failed): your provider's copy is still offered,
-                // instead of "playback unavailable".
-                result is NetworkResult.Error -> NetworkResult.Success(listOf(AddonStreams(GROUP_NAME, null, extra)))
+                result is NetworkResult.Success -> NetworkResult.Success(place(result.data, AddonStreams(groupDisplayName, null, extra), position))
+                result is NetworkResult.Error -> NetworkResult.Success(listOf(AddonStreams(groupDisplayName, null, extra)))
                 else -> result
             }
-        }
+        })
     }
 
     private suspend fun lookup(
@@ -104,13 +148,15 @@ object OnDemandStreams {
         season: Int?,
         episode: Int?,
         title: String,
-        year: String?
+        year: String?,
+        groupDisplayName: String = GROUP_NAME
     ): List<Stream> {
         val show = runCatching { entry.liveTvPreferences().settings.first().let { it.onDemandInStreams && it.onDemandEnabled } }.getOrDefault(true)
         if (!show) return emptyList()
         val repo = entry.onDemandRepository()
         repo.start()
-        if (!repo.hasContent.value) return emptyList()
+        // Looked up now if the start-up check hasn't got to it yet (it used to mean "none").
+        if (!repo.contentReady()) return emptyList()
         val base = videoId.substringBefore(':')
         val tmdbId = when {
             base.startsWith("tmdb", ignoreCase = true) -> videoId.substringAfter("tmdb:").substringBefore(':').takeIf { it.all(Char::isDigit) }
@@ -120,12 +166,17 @@ object OnDemandStreams {
             else -> null
         }
         val sources = repo.sourcesFor(type, tmdbId, title, year?.take(4)?.toIntOrNull(), season, episode)
+        synchronized(copies) {
+            sources.filter { it.uid.isNotEmpty() }.forEach { s ->
+                copies[s.url] = PlaylistDownloadPick(s.uid, s.season, s.episode, s.episodeId)
+            }
+        }
         return sources.map { s ->
             val t = s.tech
             // The provider's file info when it sends it, otherwise the quality written in the title.
             val quality = t?.quality ?: nameQuality(s.title)
             Stream(
-                name = listOfNotNull(GROUP_NAME, quality).joinToString("\n"),
+                name = listOfNotNull(groupDisplayName, quality).joinToString("\n"),
                 title = s.label,
                 description = describe(s, quality),
                 url = s.url,

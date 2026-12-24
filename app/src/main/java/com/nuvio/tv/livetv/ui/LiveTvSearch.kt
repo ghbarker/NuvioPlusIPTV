@@ -19,6 +19,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,8 +73,46 @@ class LiveTvSearchResults(
     val preview: (LiveSearchHit) -> Unit = {}
 )
 
-private const val MAX_HITS = 40
+private const val MAX_HITS = 200
 private const val UPCOMING_WINDOW_MS = 6L * 60 * 60 * 1000
+
+/** Words after a channel's name that only say which copy it is (its quality). */
+private val QUALITY_WORDS = setOf("hd", "fhd", "uhd", "sd", "4k", "hevc", "h265", "backup", "1080p", "720p")
+
+/** The channel's name without its region prefix and quality tags: "US: TNT HD" -> "tnt". */
+private fun cleanChannelName(name: String): String =
+    name.substringAfterLast(':').substringAfterLast('|').trim().lowercase()
+        .split(' ', '-', '_').filter { it.isNotEmpty() && it !in QUALITY_WORDS }.joinToString(" ")
+
+/** How good this copy is, best first: 4K, then FHD, HD, no tag, SD, and backups last. */
+private fun qualityRank(name: String): Int {
+    val words = name.lowercase().split(' ', '-', '_', '|', ':', '(', ')', '[', ']').filter { it.isNotEmpty() }.toSet()
+    return when {
+        "backup" in words -> 5
+        words.any { it == "4k" || it == "uhd" || it == "2160p" } -> 0
+        words.any { it == "fhd" || it == "1080p" } -> 1
+        words.any { it == "hd" || it == "720p" || it == "hevc" || it == "h265" } -> 2
+        "sd" in words -> 4
+        else -> 3
+    }
+}
+
+/** 0 = the channel's name is exactly [q], 1 = starts with it, 2 = a word in it starts with it, 3 = contains it. */
+private fun nameMatchTier(name: String, q: String): Int {
+    // "US: CNN HD" / "UK | TNT Sports 1" -> "cnn" / "tnt sports 1": no region prefix, no quality tags.
+    val words = name.substringAfterLast(':').substringAfterLast('|').trim().lowercase()
+        .split(' ', '-', '_').filter { it.isNotEmpty() && it !in QUALITY_WORDS }
+    val clean = words.joinToString(" ")
+    // Quality words typed in the search ("tnt hd") are dropped like the ones in channel names.
+    val query = q.lowercase().split(' ').filter { it.isNotEmpty() && it !in QUALITY_WORDS }.joinToString(" ")
+        .ifEmpty { q.lowercase() }
+    return when {
+        clean == query -> 0
+        clean.startsWith(query) -> 1
+        words.any { it.startsWith(query) } -> 2
+        else -> 3
+    }
+}
 
 /**
  * Live TV matches for Nuvio's search screen: channels whose name matches, then channels
@@ -95,18 +135,28 @@ fun rememberLiveTvSearchResults(
         ).liveTvPreferences()
     }
     val liveSettings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    // Whose channels come first in the results: the "Channels from" pick in Sports settings, else
+    // the TV's own region (its language/region setting). "" = no preference.
+    val sportsJson by prefs.sportsSettingsJson.collectAsStateWithLifecycle(initialValue = null)
+    val preferredRegion = remember(sportsJson) {
+        val st = com.nuvio.tv.livetv.sports.SportsSettings.fromJson(sportsJson)
+        st.channelRegion.ifBlank {
+            com.nuvio.tv.livetv.sports.SportsCatalog.regionOf(st).takeIf { it != "OTHER" }.orEmpty()
+        }
+    }
     val s = liveSettings
     // What this search shows (by where it was opened from; see rememberSearchScope).
     if (s == null || !enabled) {
         return remember { LiveTvSearchResults(emptyList(), false, {}, { null }) }
     }
-    return rememberLiveTvSearchResultsEnabled(query, onOpened)
+    return rememberLiveTvSearchResultsEnabled(query, onOpened, preferredRegion)
 }
 
 @Composable
 private fun rememberLiveTvSearchResultsEnabled(
     query: String,
     onOpened: () -> Unit,
+    preferredRegion: String,
     viewModel: LiveTvViewModel = hiltViewModel()
 ): LiveTvSearchResults {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
@@ -125,27 +175,44 @@ private fun rememberLiveTvSearchResultsEnabled(
         value = q
     }
     val searchLive = true
-    val hits by produceState(initialValue = emptyList<LiveSearchHit>(), settled, ui.allVisibleChannels, programs, now, searchLive) {
+    val generation by viewModel.guideGeneration.collectAsStateWithLifecycle()
+    var searchRevision by remember(settled) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val candidates by produceState(initialValue = emptyList<LiveSearchHit>(), generation, settled, ui.allVisibleChannels, searchLive, preferredRegion, searchRevision) {
+        val searchNow = System.currentTimeMillis()
         val q = settled
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (!searchLive || q.length < 2) return@withContext emptyList()
             val out = ArrayList<LiveSearchHit>()
             val seen = HashSet<String>()
-            for (c in ui.allVisibleChannels) {
-                if (out.size >= MAX_HITS) break
-                if (c.name.contains(q, ignoreCase = true) || c.number.toString() == q) {
-                    val current = programs[c.key]?.firstOrNull { now >= it.startMs && now < it.stopMs }
-                    out += LiveSearchHit(c, current, matchedProgram = false)
-                    seen += c.key
+            // Every channel whose name matches, best match first (the exact name, then names that
+            // start with it, then the rest); at the same match, your region's channels first, then
+            // channels with no region in their name, then other regions'. Playlist order otherwise.
+            val matched = ui.allVisibleChannels.filter { c ->
+                c.name.contains(q, ignoreCase = true) || c.number.toString() == q
+            }
+            val ranked = if (matched.size < 2) matched else {
+                val tiers = HashMap<String, Int>(matched.size)
+                for (c in matched) {
+                    tiers[c.key] = if (c.number.toString() == q) 0 else nameMatchTier(c.name, q)
                 }
+                // Same match: names A to Z, and each name's copies best quality first.
+                matched.sortedWith(
+                    compareBy<LiveChannel>({ tiers[it.key] ?: 3 }, { cleanChannelName(it.name) }, { qualityRank(it.name) })
+                )
+            }
+            viewModel.requestSearchChannels(ranked.take(MAX_HITS).map { it.key })
+            for (c in ranked) {
+                if (out.size >= MAX_HITS) break
+                out += LiveSearchHit(c, null, matchedProgram = false)
+                seen += c.key
             }
             if (out.size < MAX_HITS) {
+                val matches = viewModel.searchUpcomingGuide(q,
+                    ui.allVisibleChannels.asSequence().filter { it.key !in seen }.map { it.key }.toList(), searchNow, UPCOMING_WINDOW_MS)
                 for (c in ui.allVisibleChannels) {
                     if (out.size >= MAX_HITS) break
                     if (c.key in seen) continue
-                    val match = programs[c.key]?.firstOrNull {
-                        it.stopMs > now && it.startMs < now + UPCOMING_WINDOW_MS && it.title.contains(q, ignoreCase = true)
-                    } ?: continue
+                    val match = matches[c.key] ?: continue
                     out += LiveSearchHit(c, match, matchedProgram = true)
                 }
             }
@@ -153,6 +220,21 @@ private fun rememberLiveTvSearchResultsEnabled(
         }
     }
 
+    LaunchedEffect(candidates) {
+        val nextEnd = candidates.asSequence().filter { it.matchedProgram }
+            .mapNotNull { it.program?.stopMs }.filter { it > System.currentTimeMillis() }.minOrNull()
+        if (nextEnd != null) {
+            delay((nextEnd - System.currentTimeMillis()).coerceAtLeast(1L))
+            searchRevision++
+        }
+    }
+    val hits = remember(candidates, programs, now) {
+        candidates.map { hit ->
+            if (hit.matchedProgram) hit else hit.copy(program = programs[hit.channel.key]?.firstOrNull {
+                now >= it.startMs && now < it.stopMs
+            })
+        }
+    }
     return LiveTvSearchResults(
         hits = hits,
         use24h = settings.use24HourClock,
@@ -207,26 +289,131 @@ fun LiveTvSearchRow(
     menuFor?.let { hit ->
         results.viewModel?.let { vm -> ChannelQuickMenu(hit.channel, vm, program = hit.program, onDismiss = { menuFor = null }) }
     }
-    val previewOn = results.viewModel?.settings?.collectAsStateWithLifecycle()?.value?.searchPreview ?: false
-    SearchResultsRow(title = "Live TV", modifier = modifier) {
-        itemsIndexed(results.hits, key = { _, h -> h.channel.key }) { index, hit ->
-            LiveSearchCard(
-                hit = hit,
-                playlistName = results.playlistNames[hit.channel.sourceId],
-                posterFor = results.posterFor,
-                posterCardStyle = posterCardStyle,
-                playing = hit.channel.key == results.previewKey,
-                modifier = Modifier
-                    .then(if (index == 0 && entryFocusRequester != null) Modifier.focusRequester(entryFocusRequester) else Modifier)
-                    .focusProperties { if (upFocusRequester != null) up = upFocusRequester },
-                onClick = {
-                    if (previewOn && hit.channel.key != results.previewKey) results.preview(hit) else results.open(hit)
-                },
-                onLongClick = { menuFor = hit }
+    val settingsNow = results.viewModel?.settings?.collectAsStateWithLifecycle()?.value
+    val previewOn = settingsNow?.searchPreview ?: false
+    val view = settingsNow?.searchResultsView?.takeIf { it == "posters" || it == "list" } ?: "cards"
+    // Channel names are long, so there are three ways to see the results (the button next to the
+    // heading changes it, and it's remembered): the original poster row, wide cards in a grid, or a list.
+    // The cards and the list start with a dozen results, then "Show more".
+    var shown by remember(results.hits) { mutableStateOf(WIDE_FIRST) }
+    val count = minOf(shown, results.hits.size)
+    val chipFocus = remember { FocusRequester() }
+    val nextView = when (view) { "posters" -> "cards"; "cards" -> "list"; else -> "posters" }
+    val viewName = when (view) {
+        "posters" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_posters)
+        "list" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_list)
+        else -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view_cards)
+    }
+    fun cardFor(index: Int, style: String, upToChip: Boolean, modifier: Modifier = Modifier): @Composable () -> Unit = {
+        val hit = results.hits[index]
+        LiveSearchCard(
+            hit = hit,
+            playlistName = results.playlistNames[hit.channel.sourceId],
+            posterFor = results.posterFor,
+            posterCardStyle = posterCardStyle,
+            playing = hit.channel.key == results.previewKey,
+            style = style,
+            modifier = modifier
+                .then(if (index == 0 && entryFocusRequester != null) Modifier.focusRequester(entryFocusRequester) else Modifier)
+                .focusProperties { if (upToChip) up = chipFocus },
+            onClick = {
+                if (previewOn && hit.channel.key != results.previewKey) results.preview(hit) else results.open(hit)
+            },
+            onLongClick = { menuFor = hit }
+        )
+    }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            androidx.tv.material3.Text(
+                text = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_live_tv),
+                style = androidx.tv.material3.MaterialTheme.typography.headlineMedium,
+                color = NuvioTheme.colors.TextPrimary,
+                maxLines = 1
             )
+            Spacer(Modifier.width(18.dp))
+            ViewChip(
+                label = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_view, viewName),
+                modifier = Modifier
+                    .focusRequester(chipFocus)
+                    .focusProperties { if (upFocusRequester != null) up = upFocusRequester },
+                onClick = { results.viewModel?.updateSettings { it.copy(searchResultsView = nextView) } }
+            )
+        }
+        if (view == "posters") {
+            LazyRow(
+                contentPadding = PaddingValues(start = NuvioTheme.spacing.xxxl, end = 200.dp),
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
+            ) {
+                itemsIndexed(results.hits, key = { _, h -> h.channel.key }) { index, _ -> cardFor(index, "posters", index < 1)() }
+            }
+        } else {
+            val cols = if (view == "list") 1 else WIDE_COLUMNS
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                (0 until count).chunked(cols).forEach { rowIdx ->
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                        rowIdx.forEach { index ->
+                            Box(Modifier.weight(1f).fillMaxHeight()) { cardFor(index, view, index < cols)() }
+                        }
+                        repeat(cols - rowIdx.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                if (count < results.hits.size) {
+                    val more = minOf(WIDE_MORE, results.hits.size - count)
+                    Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                        Box(Modifier.weight(1f)) {
+                            SearchResultWideCard(
+                                title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_show_more, more),
+                                lines = listOf(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_more_channels_match, results.hits.size - count)),
+                                poster = null, logo = null, thumbText = "+$more",
+                                posterCardStyle = posterCardStyle,
+                                onClick = { shown = count + more }
+                            )
+                        }
+                        repeat(cols - 1) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
     }
 }
+
+/** The small button by the heading that changes how the results look (OK: the next view). */
+@Composable
+private fun ViewChip(label: String, modifier: Modifier, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    LiveText(
+        label,
+        modifier = modifier
+            .clip(shape)
+            .background(if (focused) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.06f))
+            .border(
+                if (focused) NuvioTheme.focusRing.border(2.dp) else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
+                shape
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        color = Color.White,
+        size = 12.sp,
+        weight = FontWeight.Bold
+    )
+}
+
+private const val WIDE_COLUMNS = 3
+private const val WIDE_FIRST = 12
+private const val WIDE_MORE = 24
+
+private fun channelInitials(name: String): String =
+    name.substringAfterLast(':').substringAfterLast('|').trim()
+        .split(' ', '-', '_').filter { it.firstOrNull()?.isLetterOrDigit() == true }
+        .take(2).joinToString("") { it.first().uppercase() }
 
 /**
  * The channel picked in search, playing full size behind the results under a dark veil so the
@@ -241,6 +428,7 @@ fun LiveTvSearchPreview(results: LiveTvSearchResults, modifier: Modifier = Modif
         onDispose { vm.playback.detach() }
     }
     val playback by vm.playback.state.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
     // Back on search after a details page (the player was let go meanwhile): start it again.
     LaunchedEffect(results.previewKey) {
         val key = results.previewKey ?: return@LaunchedEffect
@@ -251,6 +439,7 @@ fun LiveTvSearchPreview(results: LiveTvSearchResults, modifier: Modifier = Modif
     Box(modifier = modifier) {
         LivePlayerSurface(
             player = vm.playback.player,
+            subtitleAppearance = settings.subtitleAppearance,
             modifier = Modifier.fillMaxSize(),
             useSurfaceView = false,
             onAttached = { vm.playback.onSurfaceAttached() }
@@ -258,7 +447,7 @@ fun LiveTvSearchPreview(results: LiveTvSearchResults, modifier: Modifier = Modif
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f)))
         playback.error?.let {
             PlayerStatusMessage(
-                "Reconnecting…", it,
+                androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_reconnecting), it,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
                 compact = true
             )
@@ -277,6 +466,7 @@ private fun LiveSearchCard(
     posterFor: suspend (LiveSearchHit) -> String?,
     posterCardStyle: com.nuvio.tv.ui.components.PosterCardStyle,
     playing: Boolean,
+    style: String,
     modifier: Modifier,
     onClick: () -> Unit,
     onLongClick: () -> Unit
@@ -292,50 +482,79 @@ private fun LiveSearchCard(
         kotlinx.coroutines.delay(2_500)
         posterFor(hit)?.let { value = it }
     }
-    val title = p?.title?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) } ?: hit.channel.name
-    SearchResultCard(
-        title = title,
-        lines = listOfNotNull("CH: ${hit.channel.name}", playlistName),
-        poster = poster,
-        logo = hit.channel.logo,
-        posterCardStyle = posterCardStyle,
-        modifier = modifier,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        badge = {
-            val tag = when {
-                playing -> "PLAYING"
-                live -> "LIVE"
-                upcoming -> "UPCOMING"
-                else -> null
-            }
-            tag?.let {
-                LiveText(
-                    it,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (live || playing) NuvioTheme.colors.Error else Color.Black.copy(alpha = 0.75f))
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                    color = Color.White,
-                    size = 10.sp,
-                    weight = FontWeight.Bold
-                )
-            }
-            if (live) {
-                ProgressBar(p!!.progress(now), Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(6.dp))
-            }
+    val title = p?.title?.takeIf { !LiveTvRepository.isPlaceholderTitle(it) }?.let { titleMarks(it).title } ?: hit.channel.name
+    val channelLine = if (title != hit.channel.name) androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name) else null
+    val tagBadge: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
+        val tag = when {
+            playing -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_tag_playing)
+            live -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_hero_live)
+            upcoming -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.calendar_upcoming).uppercase()
+            else -> null
         }
-    )
+        tag?.let {
+            LiveText(
+                it,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (live || playing) NuvioTheme.colors.Error else Color.Black.copy(alpha = 0.75f))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                color = Color.White,
+                size = 10.sp,
+                weight = FontWeight.Bold
+            )
+        }
+        if (live) {
+            ProgressBar(p!!.progress(now), Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(6.dp))
+        }
+    }
+    when (style) {
+        "posters" -> SearchResultCard(
+            title = title,
+            lines = listOfNotNull(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_search_channel_line, hit.channel.name), playlistName),
+            poster = poster,
+            logo = hit.channel.logo,
+            posterCardStyle = posterCardStyle,
+            modifier = modifier,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            badge = tagBadge
+        )
+        "list" -> SearchResultListRow(
+            title = title,
+            channel = channelLine,
+            playlist = playlistName,
+            poster = poster,
+            logo = hit.channel.logo,
+            thumbText = channelInitials(hit.channel.name),
+            posterCardStyle = posterCardStyle,
+            modifier = modifier,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            badge = tagBadge
+        )
+        else -> SearchResultWideCard(
+            title = title,
+            lines = listOfNotNull(channelLine, playlistName),
+            poster = poster,
+            logo = hit.channel.logo,
+            thumbText = channelInitials(hit.channel.name),
+            posterCardStyle = posterCardStyle,
+            modifier = modifier,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            badge = tagBadge
+        )
+    }
 }
 
-private fun startsInLabel(ms: Long): String {
+private fun startsInLabel(context: android.content.Context, ms: Long): String {
     val min = (ms / 60_000L).coerceAtLeast(1)
     return when {
-        min < 60 -> "in $min min"
-        min < 24 * 60 -> "in ${min / 60}h ${min % 60}m"
-        else -> "in ${min / (24 * 60)} days"
+        min < 60 -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_min, min)
+        min < 24 * 60 -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_hours, min / 60, min % 60)
+        else -> context.getString(com.nuvio.tv.R.string.iptv_search_starts_in_days, min / (24 * 60))
     }
 }
 
@@ -423,35 +642,36 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
     val first = remember { FocusRequester() }
     when (step) {
         "rename" -> TextInputDialog(
-            title = "Rename channel",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel),
             initial = channel.name,
-            hint = "Leave empty to use the playlist name",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             onDismiss = onDismiss,
             onConfirm = { viewModel.renameChannel(channel, it); onDismiss() }
         )
         "number" -> TextInputDialog(
-            title = "Channel number",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.home_rows_sort_number),
             initial = channel.number.toString(),
-            hint = "Leave empty to use the playlist number",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_number_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             numeric = true,
             onDismiss = onDismiss,
             onConfirm = { viewModel.setChannelNumber(channel, it.trim().toIntOrNull()); onDismiss() }
         )
         "newgroup" -> TextInputDialog(
-            title = "New group",
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group),
             initial = "",
-            hint = "Group name",
-            confirmLabel = "Save",
+            hint = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_group_name_hint),
+            confirmLabel = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_save),
             onDismiss = onDismiss,
             onConfirm = { name -> viewModel.createGroupWith(name, channel); onDismiss() }
         )
         "group" -> GroupPickerDialog(
             channel = channel,
-            groups = viewModel.uiState.value.customGroups,
+            groups = viewModel.copyTargets(channel),
+            title = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_title, channel.name),
             onDismiss = onDismiss,
-            onPick = { g -> viewModel.addToGroup(g.id, channel); onDismiss() },
+            onPick = { g -> viewModel.copyToGroup(g.id, channel); onDismiss() },
             onNewGroup = { step = "newgroup" }
         )
         else -> {
@@ -459,11 +679,11 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
             // The Calendar's bell for the show in this result (follow the show / put the movie on the Calendar).
             val bell = com.nuvio.tv.livetv.calendar.rememberLiveBell(program, channel)
             LiveDialog(onDismiss = onDismiss, width = 440.dp) {
-                LiveText("${channel.number}  ${channel.name}", size = 20.sp, weight = FontWeight.Bold)
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_channel_title, channel.number, channel.name), size = 20.sp, weight = FontWeight.Bold)
                 LiveText(channel.group, color = NuvioTheme.colors.TextSecondary, size = 13.sp)
                 Spacer(Modifier.height(14.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MenuItem(if (isFavorite) "Remove from favorites" else "Add to favorites", Modifier.focusRequester(first)) {
+                    MenuItem(androidx.compose.ui.res.stringResource(if (isFavorite) com.nuvio.tv.R.string.livetv_backups_remove_favorite else com.nuvio.tv.R.string.livetv_backups_add_favorite), Modifier.focusRequester(first)) {
                         viewModel.toggleFavorite(channel)
                         onDismiss()
                     }
@@ -471,10 +691,10 @@ private fun ChannelQuickMenu(channel: LiveChannel, viewModel: LiveTvViewModel, p
                         bell.toggle()
                         onDismiss()
                     }
-                    MenuItem("Add to group…") { step = "group" }
-                    MenuItem("Rename channel") { step = "rename" }
-                    MenuItem("Change channel number") { step = "number" }
-                    MenuItem("Hide channel") {
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_copy_to_group)) { step = "group" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_rename_channel_menu)) { step = "rename" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_change_number)) { step = "number" }
+                    MenuItem(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_hide_channel)) {
                         viewModel.hideChannel(channel)
                         onDismiss()
                     }

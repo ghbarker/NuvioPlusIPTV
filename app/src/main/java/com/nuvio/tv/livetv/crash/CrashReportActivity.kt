@@ -13,6 +13,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.nuvio.tv.R
 
 /**
  * Plain Android views only (no Compose, no Hilt), so it still works when the crash came from the
@@ -32,20 +33,22 @@ class CrashReportActivity : Activity() {
         super.onCreate(savedInstanceState)
         val report = intent.getStringExtra(CrashCatcher.EXTRA_REPORT)
             ?: CrashCatcher.lastReport(this)
-            ?: "No crash details were saved."
+            ?: getString(R.string.iptv_crash_no_details)
 
         fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
         val title = TextView(this).apply {
-            text = "Nuvio + IPTV stopped"
+            text = when {
+                report.startsWith(CrashCatcher.RECOVERED_HEADING) -> getString(R.string.iptv_crash_title_freeze_recovered)
+                report.startsWith(CrashCatcher.SLOW_START_HEADING) -> getString(R.string.iptv_crash_title_slow_start)
+                else -> getString(R.string.iptv_crash_title_stopped)
+            }
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
             typeface = Typeface.DEFAULT_BOLD
         }
         val hint = TextView(this).apply {
-            text = "To send this report: put your phone on the same Wi-Fi as this TV, scan the code with " +
-                "your phone's camera, tap Copy short report and paste it in your message. No Wi-Fi? Take a " +
-                "photo of this screen instead. Use up/down to scroll."
+            text = getString(R.string.iptv_crash_hint_send_report)
             setTextColor(Color.parseColor("#B0B0B8"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, dp(6), dp(16), dp(12))
@@ -54,7 +57,10 @@ class CrashReportActivity : Activity() {
         // 2,000 characters comfortably, so the full trace stays on screen only.
         // The whole report is a web page on the home network (opened from a phone on the same
         // Wi-Fi); the code holds its address. Without a network, the start of the report instead.
-        server = ReportServer.start("Nuvio + IPTV crash report", short = { shortCrash(report) }) { report }
+        server = ReportServer.start(
+            getString(R.string.iptv_crash_page_title), short = { shortCrash(report) },
+            text = { report }, context = this
+        )
         val summary = report.substringBefore("FULL TRACE:").trim().take(1_800)
         val qr = runCatching {
             com.nuvio.tv.core.qr.QrCodeGenerator.generate(server?.url ?: summary, dp(200))
@@ -103,7 +109,7 @@ class CrashReportActivity : Activity() {
         }
         // Only offered after a crash, when this screen is all that's left of the app.
         val restart = Button(this).apply {
-            text = "Restart app"
+            text = getString(R.string.iptv_crash_restart_app)
             visibility = if (isTaskRoot) View.VISIBLE else View.GONE
             setOnClickListener {
                 packageManager.getLaunchIntentForPackage(packageName)?.let {
@@ -113,7 +119,7 @@ class CrashReportActivity : Activity() {
             }
         }
         val close = Button(this).apply {
-            text = "Close"
+            text = getString(R.string.action_close)
             setOnClickListener { finish() }
         }
         val buttons = LinearLayout(this).apply {
@@ -172,6 +178,21 @@ internal fun shortCrash(report: String, limit: Int = 1_900): String {
     }
     flushFold()
     var text = out.joinToString("\n").trim()
-    if (text.length > limit) text = text.take(limit - 3) + "..."
+    if (text.length > limit) {
+        val cutoff = limit - 3
+        // If the cutoff falls inside the movie timeline, keep the last observed milestone as
+        // well as the start. This is often where the spinner stopped making progress.
+        val lineStart = text.lastIndexOf('\n', cutoff) + 1
+        if (text.startsWith("+0 start · ", lineStart)) {
+            val lineEnd = text.indexOf('\n', cutoff).let { if (it < 0) text.length else it }
+            val lastStep = text.lastIndexOf(" · ", lineEnd - 1)
+            if (lastStep in lineStart until lineEnd) {
+                val tail = " …" + text.substring(lastStep, lineEnd)
+                val keepThrough = text.lastIndexOf(" · ", cutoff - tail.length)
+                if (keepThrough > lineStart) return text.take(keepThrough) + tail + "..."
+            }
+        }
+        text = text.take(cutoff) + "..."
+    }
     return text
 }

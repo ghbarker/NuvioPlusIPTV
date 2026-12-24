@@ -33,6 +33,8 @@ import com.nuvio.tv.domain.repository.CatalogRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,7 +78,7 @@ class SearchViewModel @Inject constructor(
     val watchedSeriesIds: StateFlow<Set<String>> = watchedSeriesStateHolder.fullyWatchedSeriesIds
 
     private val catalogsMap = linkedMapOf<String, CatalogRow>()
-    private val catalogOrder = mutableListOf<String>()
+    private val catalogOrder = linkedSetOf<String>()
 
     private var activeSearchJobs: List<Job> = emptyList()
 
@@ -92,6 +94,7 @@ class SearchViewModel @Inject constructor(
     private var discoverJob: Job? = null
     private var catalogRowsUpdateJob: Job? = null
     private var suggestionJob: Job? = null
+    private val firstPageRequests = mutableMapOf<Triple<String, Addon, CatalogDescriptor>, Deferred<NetworkResult<CatalogRow>>>()
     private var liveSearchJob: Job? = null
     private var lastRequestKey: String? = null
     private var lastCompletedRequestKey: String? = null
@@ -142,7 +145,7 @@ class SearchViewModel @Inject constructor(
                             discoverResults = emptyList(),
                             pendingDiscoverResults = emptyList(),
                             discoverHasMore = true,
-                            discoverPage = 1
+                            discoverNextSkip = 0
                         )
                     }
                 }
@@ -196,8 +199,35 @@ class SearchViewModel @Inject constructor(
         val cornerRadiusDp: Int
     )
 
+    /**
+     * Live TV fork: false when this search leaves out movies & series (search opened from the
+     * guide or On Demand, as set in Live TV settings). Then the addons aren't searched, no addon
+     * titles are suggested and Discover isn't loaded, since none of it would be shown.
+     */
+    private var addonSearchEnabled = true
+
+    fun setAddonSearchEnabled(enabled: Boolean) {
+        if (addonSearchEnabled == enabled) return
+        addonSearchEnabled = enabled
+        clearFirstPageRequests()
+        lastRequestKey = null
+        lastCompletedRequestKey = null
+        val state = _uiState.value
+        if (enabled) {
+            performSearch(state.submittedQuery.ifBlank { state.query }, keepSuggestions = true)
+            fetchSuggestions(state.query.trim())
+        } else {
+            suggestionJob?.cancel()
+            cancelSearchRun()
+            catalogRowsUpdateJob?.cancel()
+            resetCatalogAccumulator()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList(), suggestions = emptyList()) }
+        }
+    }
+
     fun ensureDiscoverLoaded() {
         val state = _uiState.value
+        if (!addonSearchEnabled) return
         if (state.discoverLocation == DiscoverLocation.OFF) return
         if (state.discoverInitialized || state.discoverLoading) return
         viewModelScope.launch { loadDiscoverCatalogs() }
@@ -234,6 +264,7 @@ class SearchViewModel @Inject constructor(
     fun onEvent(event: SearchEvent) {
         when (event) {
             is SearchEvent.QueryChanged -> onQueryChanged(event.query)
+            SearchEvent.ClearQuery -> onQueryChanged("")
             SearchEvent.SubmitSearch -> submitSearch()
             SearchEvent.RememberSearchFromTextInput -> rememberSearchFromTextInput()
             SearchEvent.ClearRecentSearches -> clearRecentSearches()
@@ -251,6 +282,7 @@ class SearchViewModel @Inject constructor(
                 // An explicit retry must refetch even though nothing about the request changed.
                 lastRequestKey = null
                 lastCompletedRequestKey = null
+                clearFirstPageRequests()
                 cancelSearchRun()
                 performSearch(uiState.value.submittedQuery.ifBlank { uiState.value.query })
             }
@@ -258,6 +290,12 @@ class SearchViewModel @Inject constructor(
     }
 
     private fun onQueryChanged(query: String) {
+        if (query == _uiState.value.query) {
+            return
+        }
+
+        if (query.trim() != _uiState.value.query.trim()) clearFirstPageRequests()
+
         _uiState.update {
             val trimmedInput = query.trim()
             // Narrow the strip to what still matches before anything is fetched, so a letter
@@ -350,7 +388,7 @@ class SearchViewModel @Inject constructor(
     private fun fetchSuggestions(query: String) {
         suggestionJob?.cancel()
 
-        if (query.length < MIN_SEARCH_QUERY_LENGTH) {
+        if (query.length < MIN_SEARCH_QUERY_LENGTH || !addonSearchEnabled) {
             _uiState.update { it.copy(suggestions = emptyList()) }
             return
         }
@@ -384,45 +422,15 @@ class SearchViewModel @Inject constructor(
             val queryLower = query.lowercase()
             val suggestionJobs = searchTargets.mapIndexed { catalogIndex, (addon, catalog) ->
                 launch {
-                    try {
-                        catalogRepository.getCatalog(
-                            addonBaseUrl = addon.baseUrl,
-                            addonId = addon.id,
-                            addonName = addon.displayName,
-                            catalogId = catalog.id,
-                            catalogName = catalog.name,
-                            type = catalog.apiType,
-                            skip = 0,
-                            skipStep = 100,
-                            extraArgs = mapOf("search" to query),
-                            supportsSkip = false,
-                            posterScreen = com.nuvio.tv.core.poster.CustomPosterScreen.SEARCH
-                        ).collect { result ->
-                            if (result is NetworkResult.Success && _uiState.value.query.trim() == query) {
-                                val names = result.data.items.map { it.name }
-                                val previous = namesByCatalog.put(catalogIndex, names)
-                                // Catalog results arrive independently and are merged, so a batch
-                                // whose titles all fail the filter ranks to nothing while the batch
-                                // holding the match is still in flight. Only the settle below may
-                                // empty the strip: an empty push tells the keyboard there are no
-                                // completions, and it does not always take them back when the next
-                                // batch lands.
-                                if (names != previous) {
-                                    val ranked = rankedSuggestions(
-                                        mergedCatalogNames(namesByCatalog, searchTargets.size),
-                                        queryLower
-                                    )
-                                    if (ranked.isNotEmpty()) {
-                                        _uiState.update { it.copy(suggestions = ranked) }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (e: CancellationException) {
-                        // The settle below treats joinAll() as "collection is over".
-                        throw e
-                    } catch (_: Exception) {
-                        // Ignore per-catalog errors for suggestions
+                    val result = searchFirstPage(addon, catalog, query)
+                    if (result is NetworkResult.Success && _uiState.value.query.trim() == query) {
+                        namesByCatalog[catalogIndex] = result.data.items.map { it.name }
+                        val ranked = rankedSuggestions(
+                            mergedCatalogNames(namesByCatalog, searchTargets.size),
+                            queryLower
+                        )
+                        // Wait until every catalog settles before clearing the strip.
+                        if (ranked.isNotEmpty()) _uiState.update { it.copy(suggestions = ranked) }
                     }
                 }
             }
@@ -554,6 +562,13 @@ class SearchViewModel @Inject constructor(
                 )
             }
             ensureDiscoverLoaded()
+            return
+        }
+
+        // Live TV fork: movies & series left out of this search; the screen shows only its own rows.
+        if (!addonSearchEnabled) {
+            cancelSearchRun()
+            _uiState.update { it.copy(isSearching = false, error = null, catalogRows = emptyList()) }
             return
         }
 
@@ -721,54 +736,67 @@ class SearchViewModel @Inject constructor(
         searchRunJob = job
     }
 
+    private fun clearFirstPageRequests() {
+        firstPageRequests.values.forEach { it.cancel() }
+        firstPageRequests.clear()
+    }
+
+    private suspend fun searchFirstPage(addon: Addon, catalog: CatalogDescriptor, query: String): NetworkResult<CatalogRow> {
+        // The suggestions debounce starts first. Keep its result for the live search even when
+        // the add-on responds before the results debounce, and let Submit join either request.
+        return firstPageRequests.getOrPut(Triple(query, addon, catalog)) {
+            viewModelScope.async {
+                try {
+                    catalogRepository.getCatalog(
+                        addonBaseUrl = addon.baseUrl,
+                        addonId = addon.id,
+                        addonName = addon.displayName,
+                        catalogId = catalog.id,
+                        catalogName = catalog.name,
+                        type = catalog.apiType,
+                        skip = 0,
+                        skipStep = catalog.skipStep(),
+                        extraArgs = mapOf("search" to query),
+                        supportsSkip = catalog.supportsExtra("skip"),
+                        posterScreen = com.nuvio.tv.core.poster.CustomPosterScreen.SEARCH
+                    ).first { it !is NetworkResult.Loading }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    NetworkResult.Error(error.message ?: context.getString(R.string.search_error_failed))
+                }
+            }
+        }.await()
+    }
+
     private suspend fun loadCatalog(
         addon: Addon,
         catalog: CatalogDescriptor,
         query: String,
         generation: Long
     ) {
-        val supportsSkip = catalog.supportsExtra("skip")
-        val skipStep = catalog.skipStep()
-        catalogRepository.getCatalog(
-            addonBaseUrl = addon.baseUrl,
-            addonId = addon.id,
-            addonName = addon.displayName,
-            catalogId = catalog.id,
-            catalogName = catalog.name,
-            type = catalog.apiType,
-            skip = 0,
-            skipStep = skipStep,
-            extraArgs = mapOf("search" to query),
-            supportsSkip = supportsSkip,
-            posterScreen = com.nuvio.tv.core.poster.CustomPosterScreen.SEARCH
-        ).collect { result ->
-            when (result) {
-                is NetworkResult.Success -> {
-                    if (!isCurrentSearch(generation, query)) return@collect
-                    val key = catalogKey(
-                        addonId = addon.id,
-                        addonBaseUrl = addon.baseUrl,
-                        type = catalog.apiType,
-                        catalogId = catalog.id
-                    )
-                    catalogsMap[key] = result.data
-                    pendingCatalogResponses = (pendingCatalogResponses - 1).coerceAtLeast(0)
-                    scheduleCatalogRowsUpdate()
-                }
-                is NetworkResult.Error -> {
-                    if (!isCurrentSearch(generation, query)) return@collect
-                    pendingCatalogResponses = (pendingCatalogResponses - 1).coerceAtLeast(0)
-                    // Ignore per-catalog errors unless we have nothing to show.
-                    if (catalogsMap.isEmpty()) {
-                        _uiState.update { it.copy(error = result.message ?: context.getString(com.nuvio.tv.R.string.search_error_failed)) }
-                    }
-                    scheduleCatalogRowsUpdate()
-                }
-                NetworkResult.Loading -> {
-                    // No-op; screen shows global loading when empty.
+        val result = searchFirstPage(addon, catalog, query)
+        if (!isCurrentSearch(generation, query)) return
+        pendingCatalogResponses = (pendingCatalogResponses - 1).coerceAtLeast(0)
+        when (result) {
+            is NetworkResult.Success -> {
+                val key = catalogKey(
+                    addonId = addon.id,
+                    addonBaseUrl = addon.baseUrl,
+                    type = catalog.apiType,
+                    catalogId = catalog.id
+                )
+                catalogsMap[key] = result.data
+            }
+            is NetworkResult.Error -> {
+                // Ignore per-catalog errors unless we have nothing to show.
+                if (catalogsMap.isEmpty()) {
+                    _uiState.update { it.copy(error = result.message) }
                 }
             }
+            NetworkResult.Loading -> return
         }
+        scheduleCatalogRowsUpdate()
     }
 
     private fun isCurrentSearch(generation: Long, query: String): Boolean =
@@ -866,12 +894,13 @@ class SearchViewModel @Inject constructor(
 
     private fun updateCatalogRowsNow() {
         _uiState.update { state ->
-            val orderedRows = catalogOrder.map { key ->
-                catalogsMap[key]
-                    ?: state.catalogRows.find {
-                        it.stableKey() == key
-                    }
-            }.filterNotNull().filter { row ->
+            val query = state.submittedQuery
+            val previous = state.catalogRows.filter {
+                state.catalogResultsQuery == query || it.items.firstOrNull()?.id?.startsWith("__placeholder_") == true
+            }.associateBy { it.stableKey() }
+            val orderedRows = catalogOrder.mapNotNull { key ->
+                catalogsMap[key] ?: previous[key]
+            }.filter { row ->
                 // Keep placeholder rows (shimmer) and rows with real items.
                 // Drop rows that came back empty from the API.
                 val isPlaceholder = row.isLoading &&
@@ -891,7 +920,8 @@ class SearchViewModel @Inject constructor(
                 orderedRows
             }
             state.copy(
-                catalogRows = filteredRows
+                catalogRows = filteredRows,
+                catalogResultsQuery = query
             )
         }
     }
@@ -955,7 +985,7 @@ class SearchViewModel @Inject constructor(
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
                 discoverHasMore = true,
-                discoverPage = 1
+                discoverNextSkip = 0
             )
         }
         selectedCatalog?.let { catalog ->
@@ -981,7 +1011,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = selectedGenre,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1002,7 +1032,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = null,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1018,7 +1048,7 @@ class SearchViewModel @Inject constructor(
                 selectedDiscoverGenre = genre,
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }
@@ -1067,18 +1097,19 @@ class SearchViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         discoverLoading = true,
+                        discoverLoadingMore = false,
+                        discoverMoreFailed = false,
                         discoverResults = emptyList(),
                         pendingDiscoverResults = emptyList(),
-                        discoverPage = 1,
+                        discoverNextSkip = 0,
                         discoverHasMore = true
                     )
                 }
             } else {
-                _uiState.update { it.copy(discoverLoadingMore = true) }
+                _uiState.update { it.copy(discoverLoadingMore = true, discoverMoreFailed = false) }
             }
 
-            val currentPage = if (reset) 1 else state.discoverPage + 1
-            val skip = if (currentPage <= 1) 0 else (currentPage - 1) * selectedCatalog.skipStep
+            val skip = if (reset) 0 else state.discoverNextSkip
             val visibleCountBeforeRequest = state.discoverResults.size
             val extraArgs = buildMap<String, String> {
                 state.selectedDiscoverGenre?.takeIf { it.isNotBlank() }?.let { put("genre", it) }
@@ -1139,7 +1170,7 @@ class SearchViewModel @Inject constructor(
                                 discoverResults = visible,
                                 pendingDiscoverResults = pending,
                                 discoverHasMore = if (shouldStopPagination) false else result.data.hasMore,
-                                discoverPage = if (shouldStopPagination) it.discoverPage else currentPage
+                                discoverNextSkip = if (shouldStopPagination) it.discoverNextSkip else result.data.nextCatalogSkip()
                             )
                         }
                         revealBatchAfterNextDiscoverFetch = false
@@ -1150,7 +1181,8 @@ class SearchViewModel @Inject constructor(
                             it.copy(
                                 discoverLoading = false,
                                 discoverLoadingMore = false,
-                                discoverHasMore = false
+                                discoverHasMore = !reset,
+                                discoverMoreFailed = !reset
                             )
                         }
                     }

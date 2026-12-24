@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.ui.navigation.Screen
 import dagger.hilt.android.EntryPointAccessors
@@ -55,7 +57,9 @@ fun SportsPinsHost(navController: NavController) {
     val events by repo.events.collectAsState()
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val playing = route == Screen.LiveTvPlayer.route || route?.startsWith("player/") == true
+    // Live TV full screen is the guide itself grown to fill the screen, so it has its own flag.
+    val liveFullscreen by com.nuvio.tv.livetv.ui.LiveTvFullscreen.active.collectAsState()
+    val playing = route == Screen.LiveTvPlayer.route || route?.startsWith("player/") == true || liveFullscreen
 
     // Housekeeping: a finished game goes after two minutes; one that vanished from the lists after ten.
     val over = remember { HashMap<String, Long>() }
@@ -106,6 +110,7 @@ fun SportsPinsHost(navController: NavController) {
 /** One pinned game: each team on its colour with the score, the clock or "Final" underneath. */
 @Composable
 private fun PinStrip(ev: SportsEvent) {
+    val context = LocalContext.current
     val league = SportsCatalog.league(ev.leagueId) ?: return
     val sides = ev.ordered(league.sport)
     if (sides.size != 2) return
@@ -132,11 +137,11 @@ private fun PinStrip(ev: SportsEvent) {
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Spacer(Modifier.width(4.dp))
-                    ScoreLabel(s.score.orEmpty(), dim = false, size = 12.sp)
+                    ScoreLabel(ev.id, s.score.orEmpty(), dim = false, size = 12.sp, teamId = s.team.id)
                 }
             }
         }
-        val status = if (ev.state == GameState.POST) "Final" else ev.status
+        val status = if (ev.state == GameState.POST) stringResource(R.string.iptv_sports_status_final) else displayStatus(context, ev)
         if (!status.isNullOrBlank()) {
             LiveText(
                 status,

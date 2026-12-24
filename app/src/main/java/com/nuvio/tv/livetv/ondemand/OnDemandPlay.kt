@@ -13,9 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.ui.LiveDialog
 import com.nuvio.tv.livetv.ui.LiveText
 import com.nuvio.tv.livetv.ui.MenuItem
@@ -45,11 +47,19 @@ object OnDemandPlay {
     suspend fun versions(context: Context, uid: String): List<OnDemandRepository.Version> {
         val repo = onDemandRepository(context)
         val item = repo.itemByUid(uid) ?: return emptyList()
-        return repo.versions(item)
+        return repo.versions(item, VodTwins.of(uid).mapNotNull { repo.itemByUid(it) })
     }
 
-    /** The provider link for [uid] (and, for series, the chosen episode), or null. */
-    suspend fun resolve(context: Context, uid: String, season: Int?, episode: Int?): Resolved? {
+    /**
+     * The provider link for [uid] (and, for series, the chosen episode), or null. [preferDownload]:
+     * a finished download of it plays from the saved file instead (Continue Watching).
+     */
+    suspend fun resolve(context: Context, uid: String, season: Int?, episode: Int?, preferDownload: Boolean = false): Resolved? {
+        if (preferDownload) {
+            runCatching { vodDownloads(context).savedCopy(uid, season, episode) }.getOrNull()?.let {
+                return Resolved(it.uri.toString(), it.title, it.poster)
+            }
+        }
         val repo = onDemandRepository(context)
         val item = repo.itemByUid(uid) ?: return null
         val name = OnDemandDatabase.displayTitle(item.name)
@@ -74,10 +84,24 @@ fun OnDemandVersionPicker(
     onPick: (OnDemandRepository.Version) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // Modern Interface: the copies as a right-hand list (the board's "Choose a copy" menu).
+    if (com.nuvio.tv.livetv.ui.ModernLook.on) {
+        com.nuvio.tv.livetv.mui.MuiTheme {
+            com.nuvio.tv.livetv.mui.MuiMenu(
+                title = stringResource(R.string.iptv_od_choose_version),
+                subtitle = stringResource(R.string.iptv_od_provider_more_than_once),
+                items = versions.map { v ->
+                    com.nuvio.tv.livetv.mui.MuiItem(v.label, hint = v.detail.takeIf { it.isNotBlank() }) { onPick(v) }
+                },
+                onClose = onDismiss,
+            )
+        }
+        return
+    }
     val first = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss, width = 560.dp) {
-        LiveText("Choose a version", size = 20.sp, weight = FontWeight.Bold)
-        LiveText("Your provider has this title more than once.", color = NuvioTheme.colors.TextSecondary, size = 13.sp)
+        LiveText(stringResource(R.string.iptv_od_choose_version), size = 20.sp, weight = FontWeight.Bold)
+        LiveText(stringResource(R.string.iptv_od_provider_more_than_once), color = NuvioTheme.colors.TextSecondary, size = 13.sp)
         Spacer(Modifier.height(12.dp))
         LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             items(versions, key = { it.item.uid }) { v ->
@@ -89,4 +113,23 @@ fun OnDemandVersionPicker(
         }
     }
     LaunchedEffect(Unit) { delay(80); runCatching { first.requestFocus() } }
+}
+
+/**
+ * Copies of one title that On Demand shows as a single card because both matched the same title
+ * in Nuvio (their names or TMDB ids didn't say so). Play offers all of them.
+ */
+object VodTwins {
+    private val twins = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
+    fun note(a: String, b: String) {
+        if (a == b) return
+        if (twins.size > 5_000) twins.clear()
+        val group = (twins[a].orEmpty() + twins[b].orEmpty() + a + b).toMutableSet()
+        val shared = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>()).apply { addAll(group) }
+        group.forEach { twins[it] = shared }
+    }
+
+    /** The other copies of [uid] found this way. */
+    fun of(uid: String): Set<String> = twins[uid]?.minus(uid).orEmpty()
 }

@@ -7,6 +7,11 @@ import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.flow.Flow
 
 interface StreamRepository {
+    /** Actual network/VPN recovery; settings edits and traffic polls do not imply readiness. */
+    val sourceNetworkRecovery: Flow<Long> get() = kotlinx.coroutines.flow.emptyFlow()
+
+    suspend fun needsSourceRecovery(type: String, videoId: String, season: Int?, episode: Int?, priorityBingeGroup: String?): Boolean = false
+
     /** Suspends local plugin work while playback owns the device, then resumes the same search. */
     fun setLocalPluginSearchPaused(paused: Boolean)
 
@@ -16,6 +21,8 @@ interface StreamRepository {
      * @param videoId The video ID (for movies: IMDB ID, for series: IMDB_ID:season:episode)
      * @param season Optional season number for TV shows (used by local plugins)
      * @param episode Optional episode number for TV shows (used by local plugins)
+     * @param contentId The title's own id (its meta's), when known; built-in Usenet reads it when
+     * the video id is an anime catalog's
      * @return Flow of AddonStreams grouped by addon
      */
     fun getStreamsFromAllAddons(
@@ -23,12 +30,16 @@ interface StreamRepository {
         videoId: String,
         season: Int? = null,
         episode: Int? = null,
-        forceRefresh: Boolean = false
+        forceRefresh: Boolean = false,
+        priorityBingeGroup: String? = null,
+        preferredPluginOnly: Boolean = false,
+        continuePluginOnly: Boolean = false,
+        contentId: String? = null
     ): Flow<NetworkResult<List<AddonStreams>>>
 
     /**
-     * Returns the streams a recent [getStreamsFromAllAddons] search already holds for this video,
-     * or null when none is cached. Never starts a search.
+     * Returns streams a recent search already holds for this video, including a plugin
+     * continuation stored under a different search mode. Never starts a search.
      */
     suspend fun getCachedStreamsFromAllAddons(
         type: String,

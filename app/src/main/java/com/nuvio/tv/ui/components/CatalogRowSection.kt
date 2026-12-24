@@ -97,6 +97,7 @@ fun CatalogRowSection(
     focusedPosterBackdropExpandDelaySeconds: Int = 3,
     focusedPosterBackdropTrailerEnabled: Boolean = false,
     focusedPosterBackdropTrailerMuted: Boolean = true,
+    descriptionAutoScrollEnabled: Boolean = false,
     trailerPreviewUrls: Map<String, String> = emptyMap(),
     trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
     onRequestTrailerPreview: (MetaPreview) -> Unit = {},
@@ -361,6 +362,7 @@ fun CatalogRowSection(
         }
 
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
+        val focusIndices = rememberVisibleFocusIndices(listState)
         LazyRow(
             state = listState,
             modifier = Modifier
@@ -369,8 +371,7 @@ fun CatalogRowSection(
                 .focusRequester(resolvedRowFocusRequester)
                 .focusRestorer {
                     if (enableRowFocusRestorer) {
-                        val visibleIndices = listState.layoutInfo.visibleItemsInfo
-                            .map { it.index }
+                        val visibleIndices = focusIndices.value
                             .filter { it in catalogRow.items.indices }
                         val preferredIndex = if (lastFocusedItemIndex.intValue >= 0) {
                             lastFocusedItemIndex.intValue
@@ -398,7 +399,7 @@ fun CatalogRowSection(
                 key = { index, item ->
                     rowItemFocusKey(index, item)
                 },
-                contentType = { _, item -> item.apiType } // Group items by apiType for better recycling
+                contentType = { _, _ -> "catalog_card" } // All cards share the same composable tree for reuse
             ) { index, item ->
                 val isEntryTarget by remember(entryFocusRequester, index) {
                     derivedStateOf {
@@ -430,6 +431,21 @@ fun CatalogRowSection(
                     }
                 }
 
+                val trailerPreviewUrl = if (focusedPosterBackdropTrailerEnabled) {
+                    remember(item.id, trailerPreviewUrls) {
+                        derivedStateOf { trailerPreviewUrls[item.id] }
+                    }.value
+                } else {
+                    null
+                }
+                val trailerPreviewAudioUrl = if (focusedPosterBackdropTrailerEnabled) {
+                    remember(item.id, trailerPreviewAudioUrls) {
+                        derivedStateOf { trailerPreviewAudioUrls[item.id] }
+                    }.value
+                } else {
+                    null
+                }
+
                 ContentCard(
                     item = item,
                     posterCardStyle = posterCardStyle,
@@ -440,8 +456,9 @@ fun CatalogRowSection(
                     focusedPosterBackdropExpandDelaySeconds = focusedPosterBackdropExpandDelaySeconds,
                     focusedPosterBackdropTrailerEnabled = focusedPosterBackdropTrailerEnabled,
                     focusedPosterBackdropTrailerMuted = focusedPosterBackdropTrailerMuted,
-                    trailerPreviewUrl = trailerPreviewUrls[item.id],
-                    trailerPreviewAudioUrl = trailerPreviewAudioUrls[item.id],
+                    descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+                    trailerPreviewUrl = trailerPreviewUrl,
+                    trailerPreviewAudioUrl = trailerPreviewAudioUrl,
                     onRequestTrailerPreview = latestOnRequestTrailerPreview,
                     isWatched = latestIsItemWatched(item),
                     onFocus = onFocusStable,

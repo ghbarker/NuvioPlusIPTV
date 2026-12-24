@@ -24,9 +24,9 @@ object SportsCatalog {
             schoolNames = true, espnQuery = "&groups=80", color = 0xFF1E3A5F),
         // ---- Basketball
         League("basketball/nba", Sport.BASKETBALL, "NBA", "NBA", "basketball/nba", guideWords = listOf("NBA"),
-            regions = NA, minutes = 150, color = 0xFF1D428A),
+            regions = EVERYWHERE, minutes = 150, color = 0xFF1D428A),
         League("basketball/wnba", Sport.BASKETBALL, "WNBA", "WNBA", "basketball/wnba", guideWords = listOf("WNBA"),
-            regions = NA, minutes = 120, color = 0xFFC8102E),
+            regions = EVERYWHERE, minutes = 120, color = 0xFFC8102E),
         League("basketball/mens-college-basketball", Sport.BASKETBALL, "Men's College Basketball", "NCAAM",
             "basketball/mens-college-basketball", guideWords = listOf("College Basketball", "NCAA Basketball", "NCAAM"),
             regions = US, minutes = 125, schoolNames = true, espnQuery = "&groups=50", color = 0xFF2B4C7E),
@@ -189,13 +189,15 @@ object SportsCatalog {
         soc("aus.1", "A-League Men", "ALM", listOf("A-League"), setOf("AU"), 0xFF0E2D5A),
         soc("aus.w.1", "A-League Women", "ALW", listOf("A-League Women"), setOf("AU"), 0xFF0E2D5A),
         soc("afc.champions", "AFC Champions League Elite", "ACL", listOf("AFC Champions League"), color = 0xFF003876),
-        soc("caf.champions", "CAF Champions League", "CAF CL", listOf("CAF Champions League"), color = 0xFF006233),
+        soc("caf.champions", "CAF Champions League", "CAF CL", listOf("CAF Champions League"), setOf("OTHER"), 0xFF006233),
+        soc("alg.1", "Algerian Ligue 1", "DZ L1", listOf("Ligue 1 Mobilis", "Algerian Ligue 1", "Algerian League", "Championnat d'Algérie", "Ligue Professionnelle 1"), setOf("OTHER"), 0xFF006233),
         soc("rsa.1", "South African Premiership", "PSL", listOf("Betway Premiership", "South African Premiership"), color = 0xFF007A4D),
         // Women's internationals: their own countries list (the Lionesses, the USWNT…)
         soc("fifa.wwc", "Women's World Cup", "WWC", listOf("Women's World Cup"), color = 0xFF56042C, women = true, national = true),
         soc("uefa.weuro", "Women's Euro", "WEURO", listOf("Women's Euro", "Women's European Championship"), color = 0xFF143CDB, women = true, national = true),
         soc("uefa.w.nations", "Women's Nations League", "WUNL", listOf("Women's Nations League"), color = 0xFF0E1B4D, women = true, national = true),
         soc("fifa.friendly.w", "Women's International Friendlies", "W FRIEND", listOf("Women's International", "Women's Friendly"), color = 0xFF33415C, women = true, national = true),
+        soc("concacaf.womens.championship", "CONCACAF W Championship", "W CHAMP", listOf("Concacaf W Championship", "CONCACAF Women's Championship"), color = 0xFF7A1F5C, women = true, national = true),
         // More from ESPN: Brazil's state leagues, the other World Cup qualifiers and continental
         // cups, US college soccer. (Ireland, Northern Ireland, Wales, Scottish League One and Two
         // and Switzerland aren't on ESPN any more: they come from TheSportsDB's files.)
@@ -207,7 +209,8 @@ object SportsCatalog {
         soc("fifa.worldq.afc", "World Cup Qualifying (Asia)", "WCQ AS", listOf("World Cup Qualifier", "World Cup Qualifying"), color = 0xFF1A3C6E, national = true),
         soc("fifa.worldq.caf", "World Cup Qualifying (Africa)", "WCQ AF", listOf("World Cup Qualifier", "World Cup Qualifying"), color = 0xFF006233, national = true),
         soc("fifa.worldq.ofc", "World Cup Qualifying (Oceania)", "WCQ OC", listOf("World Cup Qualifier", "World Cup Qualifying"), color = 0xFF1B4F72, national = true),
-        soc("caf.nations", "Africa Cup of Nations", "AFCON", listOf("Africa Cup of Nations", "AFCON"), color = 0xFF006233, national = true),
+        soc("caf.nations", "Africa Cup of Nations", "AFCON", listOf("Africa Cup of Nations", "AFCON", "Coupe d'Afrique des Nations", "CAN 2025"), setOf("OTHER"), 0xFF006233, national = true),
+        soc("caf.nations_qual", "AFCON Qualifying", "AFCON Q", listOf("AFCON Qualifier", "AFCON Qualifying", "Africa Cup of Nations Qualifier", "Africa Cup of Nations Qualifying"), color = 0xFF006233, national = true),
         soc("afc.asian.cup", "AFC Asian Cup", "ASIAN", listOf("Asian Cup"), color = 0xFF1A3C6E, national = true),
         soc("fifa.olympics", "Olympic Football", "OLY", listOf("Olympic Football", "Olympics Football"), color = 0xFF0081C8),
         soc("club.friendly", "Club Friendlies", "FRIENDLY", listOf("Club Friendly", "Pre-Season Friendly", "Friendly"), color = 0xFF33415C),
@@ -371,7 +374,7 @@ object SportsCatalog {
             regions = EVERYWHERE, minutes = 360, color = 0xFF003865),
         League("golf/eur", Sport.GOLF, "DP World Tour", "DPWT", "golf/eur", LeagueKind.EVENT, guideWords = listOf("DP World Tour", "Golf"),
             regions = setOf("UK", "IE", "OTHER"), minutes = 360, color = 0xFF0A1F44),
-        League("golf/lpga", Sport.GOLF, "LPGA Tour", "LPGA", "golf/lpga", LeagueKind.EVENT, guideWords = listOf("LPGA"),
+        League("golf/lpga", Sport.GOLF, "LPGA Tour", "LPGA", "golf/lpga", LeagueKind.EVENT, guideWords = listOf("LPGA", "Golf"),
             regions = US, minutes = 300, color = 0xFF00205B),
         League("tennis/atp", Sport.TENNIS, "ATP Tour", "ATP", "tennis/atp", LeagueKind.EVENT, guideWords = listOf("ATP", "Tennis"),
             regions = EVERYWHERE, minutes = 600, color = 0xFF003A70),
@@ -507,6 +510,17 @@ object SportsCatalog {
 
     fun regionName(code: String): String = regions.firstOrNull { it.first == code }?.second ?: code
 
+    /** [regionName] as a resource (the codes are closed: [deviceRegion] maps the rest to OTHER). */
+    @androidx.annotation.StringRes
+    fun regionNameRes(code: String): Int = when (code) {
+        "US" -> com.nuvio.tv.R.string.iptv_sports_region_us
+        "UK" -> com.nuvio.tv.R.string.iptv_sports_region_uk
+        "IE" -> com.nuvio.tv.R.string.iptv_sports_region_ie
+        "CA" -> com.nuvio.tv.R.string.iptv_sports_region_ca
+        "AU" -> com.nuvio.tv.R.string.iptv_sports_region_au
+        else -> com.nuvio.tv.R.string.iptv_sports_region_other
+    }
+
     /**
      * In All Events: the region's leagues, with your own choices from the Leagues dialog applied
      * on top (anything you follow is added separately, see SportsRepository.activeLeagues).
@@ -539,6 +553,16 @@ object SportsCatalog {
         return s.copy(hiddenLeagues = set)
     }
 
+    /**
+     * Turns every one of [leagues] on or off for All Events in one go. Leagues you follow are left
+     * as they are (they always show, see [shown]).
+     */
+    fun setShown(leagues: Collection<League>, on: Boolean, followed: Set<String>, s: SportsSettings): SportsSettings {
+        var out = s
+        for (l in leagues) if (l.id !in followed && shown(l, out) != on) out = toggleShown(l, out)
+        return out
+    }
+
     /** Leagues in the order the region cares about them. */
     fun ordered(s: SportsSettings): List<League> {
         val region = regionOf(s)
@@ -548,7 +572,26 @@ object SportsCatalog {
             "CA" -> listOf(Sport.HOCKEY, Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL)
             else -> listOf(Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL, Sport.HOCKEY, Sport.FOOTBALL)
         }
-        return all.sortedBy { l -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } }
+        // Inside each sport, the leagues you moved (Edit League List) come in your order; the rest keep theirs after them.
+        val mine = s.leagueOrder.withIndex().associate { (i, id) -> id to i }
+        return all.sortedWith(compareBy(
+            { l: League -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } },
+            { l: League -> mine[l.id] ?: Int.MAX_VALUE },
+        ))
+    }
+
+    /**
+     * Moves [league] one place up ([by] -1) or down (+1) among [list] (its sport's leagues as shown in Edit League List),
+     * saving that sport's whole order so the move sticks. Leagues of other sports keep their saved places.
+     */
+    fun moveLeague(league: League, by: Int, list: List<League>, s: SportsSettings): SportsSettings {
+        val ids = list.map { it.id }.toMutableList()
+        val i = ids.indexOf(league.id)
+        val j = i + by
+        if (i < 0 || j !in ids.indices) return s
+        ids.add(j, ids.removeAt(i))
+        val sport = list.map { it.id }.toSet()
+        return s.copy(leagueOrder = s.leagueOrder.filter { it !in sport } + ids)
     }
 
     /** The sports in the region's order. */
@@ -585,9 +628,144 @@ object SportsCatalog {
         else s.replace(SMALL_RUN) { m -> if (plainOf(m.value).split(' ').filter { it.isNotBlank() }.all { it in SMALL_MARKS }) " " else m.value }
             .replace(Regex("\\s+"), " ").trim()
 
-    fun norm(s: String): String {
+    fun norm(raw: String): String {
+        val s = joinInitials(raw)
+        // Plain English text (nearly every guide title and description): the same result in one
+        // quick pass. The full way below, for letters with accents and the like, is much slower,
+        // and Sports runs this for every show in the guide.
+        if (s.all { it.code < 128 }) return asciiNorm(s)
+        return foldNorm(s) ?: fullNorm(s)
+    }
+
+    private fun fullNorm(s: String): String {
         val plain = Normalizer.normalize(plainSmall(s), Normalizer.Form.NFD).replace(MARKS, "")
         return " " + plain.lowercase(Locale.ROOT).replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+    }
+
+    /**
+     * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
+     * "USA"), so they match the plain spelling. Only runs of two or more single letters, each with a
+     * dot after it (the last dot may be left off); "St. Louis" or "A. Smith" stay as they are.
+     * The native guide-text scan (sports_text.c) does the same: keep the two alike.
+     */
+    internal fun joinInitials(s: String): String {
+        if ('.' !in s) return s
+        val n = s.length
+        var sb: StringBuilder? = null
+        var i = 0
+        while (i < n) {
+            val c = s[i]
+            if (c.isLetter() && (i == 0 || !s[i - 1].isLetterOrDigit())) {
+                var j = i
+                var last = i
+                var count = 0
+                while (j < n && s[j].isLetter() && (j + 1 == n || !s[j + 1].isLetterOrDigit())) {
+                    count++
+                    last = j
+                    if (j + 2 < n && s[j + 1] == '.' && s[j + 2].isLetter()) j += 2 else break
+                }
+                j = last
+                if (count >= 2) {
+                    val out = sb ?: StringBuilder(n).append(s, 0, i).also { sb = it }
+                    var k = i
+                    while (k <= j) { out.append(s[k]); k += 2 }
+                    i = j + 1
+                    continue
+                }
+            }
+            sb?.append(c)
+            i++
+        }
+        return sb?.toString() ?: s
+    }
+
+    /**
+     * What [norm] makes of each character, for the native guide-text scan (sports_text.c), so it cleans up
+     * accented and foreign text exactly like [norm] without its slow steps. The low byte is the letter or digit
+     * it becomes, a space for anything that only separates words, '&', or 0 for an accent that just goes away.
+     * Above it: what kind of character it is. [FOLD_ASK] is one that only [norm] itself can judge.
+     */
+    @get:JvmName("folds")
+    internal val folds: CharArray by lazy {
+        // Every character on a line of its own, taken apart in one go.
+        val all = StringBuilder(2 * 65_536)
+        for (code in 0..0xFFFF) {
+            val c = code.toChar()
+            all.append(if (c == '\n' || c.isSurrogate() || c in SMALL) ' ' else c).append('\n')
+        }
+        val lines = Normalizer.normalize(all, Normalizer.Form.NFD)
+        val out = CharArray(65_536)
+        var at = 0
+        for (code in 0..0xFFFF) {
+            val c = code.toChar()
+            var to = 0.toChar()
+            var several = false
+            while (lines[at] != '\n') {
+                val part = lines[at++].lowercaseChar()
+                val means = part in 'a'..'z' || part in '0'..'9' || part == '&'
+                when (part.category) {
+                    CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK -> Unit
+                    else -> if (means && to != 0.toChar() && to != ' ') several = true
+                        else if (means) to = part else if (to == 0.toChar()) to = ' '
+                }
+            }
+            at++
+            val small = SMALL.indexOf(c)
+            if (small >= 0) to = PLAIN[small].takeIf { it != '+' } ?: ' '
+            var value = if (several || c.isSurrogate()) FOLD_ASK else to.code
+            if (c.isLetter()) value = value or FOLD_LETTER
+            if (c.isLetterOrDigit()) value = value or FOLD_WORD
+            if (small >= 0) value = value or FOLD_SMALL
+            out[code] = value.toChar()
+        }
+        out.also { foldsReady = it }
+    }
+    /** [folds] once something in the background has made them: too much work for the screen to wait on. */
+    @Volatile private var foldsReady: CharArray? = null
+    private const val FOLD_LETTER = 0x100
+    private const val FOLD_WORD = 0x200
+    private const val FOLD_SMALL = 0x400
+    private const val FOLD_ASK = 0x800
+
+    /** [norm] for accented and foreign text, a character at a time from [folds]; null when they aren't made yet or can't tell. */
+    private fun foldNorm(s: String): String? {
+        val folds = foldsReady ?: return null
+        val sb = StringBuilder(s.length + 8).append(' ')
+        var space = true
+        var small = false
+        for (c in s) {
+            val fold = folds[c.code].code
+            if (fold and FOLD_ASK != 0) return null
+            // Small raised letters are a word of their own.
+            if ((fold and FOLD_SMALL != 0) != small) {
+                small = !small
+                if (!space) { sb.append(' '); space = true }
+            }
+            when (val to = (fold and 0xFF).toChar()) {
+                0.toChar() -> Unit
+                ' ' -> if (!space) { sb.append(' '); space = true }
+                '&' -> { if (!space) sb.append(' '); sb.append("and "); space = true }
+                else -> { sb.append(to); space = false }
+            }
+        }
+        if (!space || sb.length == 1) sb.append(' ')
+        return sb.toString()
+    }
+
+    /** [norm] for text with no letters outside plain ASCII: the same result, without the slow steps. */
+    private fun asciiNorm(s: String): String {
+        val sb = StringBuilder(s.length + 8).append(' ')
+        var space = true
+        for (c0 in s) {
+            val c = if (c0 in 'A'..'Z') c0 + 32 else c0
+            when {
+                c in 'a'..'z' || c in '0'..'9' -> { sb.append(c); space = false }
+                c == '&' -> { if (!space) sb.append(' '); sb.append("and "); space = true }
+                !space -> { sb.append(' '); space = true }
+            }
+        }
+        if (!space || sb.length == 1) sb.append(' ')
+        return sb.toString()
     }
 
     /**
@@ -614,11 +792,56 @@ object SportsCatalog {
     )
 
     /** [term] (already normalized, no padding) as whole words in [normText] (from [norm]). */
-    fun hasWord(normText: String, term: String): Boolean = term.isNotBlank() && normText.contains(" $term ")
+    fun hasWord(normText: String, term: String): Boolean {
+        if (term.isBlank()) return false
+        // Check the same literal space boundaries without allocating a padded term on every lookup.
+        var at = normText.indexOf(term)
+        while (at >= 0) {
+            val end = at + term.length
+            if (at > 0 && end < normText.length && normText[at - 1] == ' ' && normText[end] == ' ') return true
+            // A later whole-word match must begin after an ASCII space.
+            val boundary = normText.indexOf(' ', at)
+            if (boundary < 0) return false
+            at = normText.indexOf(term, boundary + 1)
+        }
+        return false
+    }
 
     private val MARKS = Regex("\\p{M}+")
     private val NOT_WORD = Regex("[^a-z0-9]+")
     private val SPACES = Regex(" +")
+
+    /**
+     * Wrestling's real live programmes and big events. A WWE or AEW show the guide doesn't call
+     * live only counts as a live event when its title names one of these (so "WWE's Greatest
+     * Moments" or a talk show with a wrestler on it isn't one).
+     */
+    val WRESTLING_SHOWS = listOf(
+        "raw", "smackdown", "nxt", "evolution", "dynamite", "collision", "rampage", "battle of the belts",
+        "impact", "tna", "njpw"
+    )
+
+    /** Big wrestling events (WrestleMania, All In…): live shows, and the Premium Live Event label. */
+    val PREMIUM_EVENTS = listOf(
+        "wrestlemania", "royal rumble", "summerslam", "survivor series", "elimination chamber", "money in the bank",
+        "saturday night's main event", "saturday nights main event", "night of champions", "crown jewel", "backlash",
+        "bad blood", "clash in paris", "wrestlepalooza", "all in", "all out", "full gear", "revolution", "double or nothing",
+        "worlds end", "forbidden door", "grand slam", "bound for glory", "slammiversary", "hard to kill", "rebellion",
+        "halloween havoc", "wargames", "dynasty", "great american bash", "stand and deliver", "vengeance day"
+    )
+
+    /** Wrestling titles that are looks back, documentaries or talk shows, never the show itself. */
+    val WRESTLING_NOT_LIVE = listOf(
+        "greatest moments", "moments", "documentary", "countdown", "top 10", "top 25", "top 50", "story of",
+        "the deal with", "legends", "icons", "rivals", "chronicle", "most wanted", "in the 70s", "in the 80s",
+        "in the 90s", "in the 2000s", "ruthless aggression", "table for 3", "broken skull", "break it down",
+        "wwe 24", "behind the", "inside the", "retrospective", "anthology", "unreleased"
+    )
+
+    /** A wrestling title that's a real live show or big event, not a look back or a talk show. */
+    fun wrestlingLiveShow(normTitle: String): Boolean =
+        WRESTLING_NOT_LIVE.none { hasWord(normTitle, norm(it).trim()) } &&
+            (WRESTLING_SHOWS + PREMIUM_EVENTS).any { hasWord(normTitle, norm(it).trim()) }
 
     /** Words that make a show a replay or a highlights show rather than the game itself. */
     val NOT_LIVE_WORDS = listOf(
@@ -670,9 +893,12 @@ object SportsCatalog {
     /** "FC", "AFC" and similar on the end or start of names: guides often leave them off. */
     private val CLUB_BITS = Regex("""^(fc|afc|cf|sc|ac|ss|ssc|as|rc|cd|ca|sv|vfb|vfl|tsg|1 fc) | (fc|afc|cf|sc)$""")
 
+    /** Handball club letters and words that guides leave off ("THW", "SG", "HSG", "Handball", "HB"). */
+    private val HANDBALL_BITS = Regex("""^(thw|sg|hsg|tbv|tvb|tsv|mt|sc|hc|hb|hbc|rk|ks|kc|vfl|fc|tus|sv|bsv|gwd|ehv|usam|pauc) |\b(handball club|handball|hbc|hb|hc)\b""")
+
     /**
      * How a guide might name [team]: strong names (enough on their own, with the other team) and
-     * weak ones (a city: Detroit plays four sports). College teams go by their school.
+     * weak ones (a city: Detroit plays four sports). College teams go by their school, however it's written.
      */
     fun teamNames(team: TeamInfo, league: League): Pair<List<String>, List<String>> {
         val strong = LinkedHashSet<String>()
@@ -683,10 +909,20 @@ object SportsCatalog {
         val nick = n(team.name)
         val loc = n(team.location)
         if (league.schoolNames) {
-            loc?.let { strong += it }
-            nick?.let { if (loc == null || nick != loc) weak += it }
+            strong += SportsSchools.names(team)
+            nick?.let { weak += it }
         } else if (league.sport == Sport.FOOTBALL) {
             nick?.let { strong += it; strong += it.replace(CLUB_BITS, "").trim() }
+            loc?.let { if (loc != nick) weak += it }
+        } else if (league.sport == Sport.HANDBALL) {
+            // "Fenix Toulouse Handball", "SG Flensburg-Handewitt", "THW Kiel": guides usually
+            // drop the club letters and "Handball" ("Toulouse v Montpellier", "Flensburg-Handewitt").
+            nick?.let { n ->
+                strong += n
+                val core = n.replace(HANDBALL_BITS, " ").trim().replace(Regex(" +"), " ")
+                if (core.length >= 4) strong += core
+                core.split(' ').filter { it.length >= 4 && it != core }.forEach { weak += it }
+            }
             loc?.let { if (loc != nick) weak += it }
         } else {
             nick?.let { if (it != loc) strong += it }
@@ -724,7 +960,7 @@ internal fun withoutAirDate(title: String): String {
  * -> "Fright Night Collision", "RAW #1743" -> "RAW", "WWE Friday Night SmackDown" -> "Friday Night SmackDown".
  */
 internal fun wrestlingHeadline(title: String): String {
-    val t = withoutAirDate(title).replace(Regex("""(?i)^\s*(wwe|aew|tna|njpw)\s*[:\-–]?\s*"""), "").trim()
+    val t = withoutAirDate(title).replace(Regex("""(?i)^\s*(wwe|aew|tna|njpw)(?![\w'’])\s*[:\-–]?\s*"""), "").trim()
     val m = Regex("""^(.*?)\s*#\s*\d+\s*(.*)$""").find(t)
     val out = if (m != null) m.groupValues[2].trim().ifBlank { m.groupValues[1].trim() } else t
     return out.ifBlank { title }

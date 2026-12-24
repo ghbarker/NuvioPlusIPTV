@@ -2,222 +2,229 @@
 
 # Nuvio + IPTV
 
-**Everything in Nuvio, plus everything IPTV: a TiviMate-style Live TV guide, a Sports hub that finds every game on your own channels, a Calendar of your shows, movies and games, catch-up, recordings, and your provider's movies and series, all in one app for Google TV, Android TV and Fire TV. Your setup follows your Nuvio account, and there's a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) too.**
+### Live TV, Sports, On Demand, Music and videos, all in one app for your TV
 
-[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV?include_prereleases&label=latest&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
+**Everything in Nuvio, plus everything IPTV.** A TiviMate-style guide, a Sports hub that finds every game on your own channels, Multiview, catch-up, recordings, your provider's movies and series, NuTube for YouTube, a full Music player, downloads and a built-in VPN. For Google TV, Android TV and Fire TV, with a [phone app](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) that shares the same setup.
+
+[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV?label=stable&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Based on Nuvio](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioTV-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioTV)
+[![Discord](https://img.shields.io/badge/chat-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/QjrhNt3pK5)
 [![Support on Ko-fi](https://img.shields.io/badge/support-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/homelessbrian)
 
-**Downloader code: 6532491**
+## Downloader code: 6532491
 
-[Sports hub](#-sports-hub) · [Calendar](#-calendar) · [Sync](#-your-setup-everywhere) · [Phone app](#-on-your-phone-too) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [Remote controls](CONTROLS.md) · [Report a bug](#-reporting-bugs-and-requesting-features) · [Support](#-support-the-project)
+[What's new](#-the-biggest-update-yet) · [Live TV](#-live-tv) · [Sports](#-sports-hub) · [NuTube](#-nutube) · [Music](#-music) · [On Demand](#-on-demand) · [Recordings](#-recordings) · [Downloads](#-downloads) · [Multiview](#-multiview) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-your-setup-everywhere)
+
+[Install](#-installation) · [Getting started](#-getting-started) · [Remote controls](CONTROLS.md) · [Report a bug](#-bug-reports-feature-requests--league-requests) · [FAQ](#-faq)
 
 </div>
 
 ---
 
+## 🎉 The biggest update yet
+
+- **✨ A completely new look:** Live TV, Sports, On Demand, Recordings, Downloads, the Calendar, Search and the player are all redesigned to feel like one app, in your theme's colors.
+- **📹 NuTube:** YouTube inside Nuvio, with your subscriptions, Shorts, live streams, SponsorBlock and downloads.
+- **🎵 Music:** a full music player with your library, mixes, lyrics, music videos, downloads and your own files.
+- **⚡ Faster and more stable everywhere:** the app and big playlists open faster, channels tune quicker, scrolling is smoother, and it all uses less memory, especially on low-memory boxes.
+- **📥 One Downloads page:** movies, shows, NuTube videos and songs in one place, with one settings page.
+- **🏆 A new Sports hub:** new game pages, two rows of games on screen, and a **Pick Your Teams** page.
+- **🗓️ A Calendar with pictures:** Agenda, Week and Month.
+- **Built on Nuvio 1.2.0-beta.9.**
+
+NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV/releases).
+
+---
+
+## 📺 Live TV
+
+### The guide
+- **TiviMate-style:** channels down the side, a timeline across, and a line marking now. Tap **Left** for your groups, hold **Left** on a catch-up channel to go back through earlier shows.
+- **Guide and Channels tabs:** the full guide, or a simple channel list with a preview. Choose which one Live TV opens on, and on which group.
+- **Info panel:** poster, description, time left and a live preview, with **NEW** and **LIVE** tags. Turn any part of it off.
+- **Make it yours:** **Interface size** makes everything bigger or smaller. Show logos, names or numbers, two-line names, detailed rows for event channels, and pick a background.
+- **Quality badges, catch-up marks and favorites** beside each channel.
+- **Fix match:** if a poster is wrong, hold OK on the show and pick the right one.
+- **Search** finds channels by name, or by what's on now and in the next day.
+- **Filters:** show one language, or hide channels with no listings.
+
+### While watching
+- **Play bar:** Channels, TV Guide, Backups, Favorite, Record, Multiview and more, one press away. **Down** opens Quick Channels, **Up** selects the seek bar with a picture preview.
+- **Overlay mode:** press **Left** in full screen for a see-through guide over the video.
+- **Pause and rewind live TV,** even on channels without catch-up.
+- **Catch-up:** watch past shows or restart what's on now. It carries on into the next show.
+- **Backup channels:** every other copy of the channel you're watching, with its quality. A channel that keeps freezing moves to one by itself.
+- **Remembered for each channel:** audio language, audio sync and picture shape.
+- **Also here:** subtitles and closed captions with their own size and position, sleep timer, reminders, match frame rate, audio passthrough and an on-screen clock.
+- **Simple Live TV:** big Recent Channels rows and an easy-to-read guide.
+
+### Your sources
+- **M3U playlists, Xtream logins and Stalker / Ministra portals,** as many as you like, in one guide.
+- **Several XMLTV guides,** matched to your channels automatically. Fix any channel with **Assign EPG**.
+- **Channels from add-ons,** like Pengu Play or CNCVerse Bridge, with their own guide when they have one.
+- **Backup servers** for Xtream logins, used when the main address is down.
+- **Channel lineup:** use a tidier channel list from an M3U link while still playing through Xtream.
+- **Sports Hub Only:** keep a playlist out of the guide, but let Sports use its channels.
+- **Set up from your phone** with a QR code.
+- **For each playlist:** stream format, catch-up format, time shifts, which guides it uses and which profiles see it.
+- **DNS choices** for when your internet company blocks IPTV.
+
+### Organize your channels
+- **Hide, reorder, rename, renumber and copy** channels and groups, or make your own groups.
+- **Favorites and favorite groups,** with A–Z sorting.
+- **Group duplicate channels:** one row for each station, playing the best copy. **Choose stream** picks another.
+- **Channel Order:** one place to decide which copies come first, for backups, Sports and Quick Channels.
+- **Channel name cleanup** strips "USA:", "HD", "24/7" and similar.
+- **Change logo** from your playlists, guides, logo libraries, TMDB or your phone.
+
+---
+
 ## 🏆 Sports hub
 
-Sports in the side menu shows scores and schedules, and works out **which of your own channels are showing each game**. No more scrolling through sports channels to find the match.
+Scores and schedules for **200+ leagues**, and **which of your own channels are showing each game**.
 
-### Your teams, front and center
-- **My Sports:**
-  - **The big card:** your next games in your teams' colors. Left and Right flip through them.
-  - **Live & Upcoming,** then a row for every team, country, league and name you follow.
-  - **Your order:** arrange the rows how you like.
-- **All Events:** every game in your region's leagues plus every league and team you follow (scores for every league, wherever you are), with a live count. **Day tabs** run from a week back to a week ahead.
-- **Follow anything:**
-  - **Teams, countries, whole leagues,** or a **name** (a player, driver or fighter) to catch any show that mentions it.
-  - **One search** finds teams and leagues alike.
-  - **Following a club includes its cups** and European games.
-- **Where they stand:** each team's row on My Sports says where it is in its league ("2nd in Premier League").
+- **My Sports:** a big card for the game you're on with its league table, then rows for your teams, leagues and favorite names. Each row opens on the game that's on now or next.
+- **All Events:** every game in your region's leagues plus everything you follow, from a week back to a week ahead.
+- **Pick Your Teams:** follow teams, countries, whole leagues, or a name (a player, driver or fighter). **Edit League List** puts leagues in your order and hides the rest.
+- **Game pages:** channels, stats, line-ups, top players, form, table, win chance and head to head. Fight cards and leaderboards too.
+- **The right channel:** channels showing the game come first, with quality badges and optional stream checks. If one fails during a live game, the next one takes over. **Fix channel** remembers your pick.
+- **Video window:** hold OK on a game to watch it on the page while you keep browsing.
+- **Live game panel:** the table, events, stats and line-ups over the video while you watch.
+- **Game Autoplay:** pick a game and it plays right away, if you want that.
+- **Replays and highlights:** official highlights and condensed games, your sports addons (like HighFly, StremVerse or Nuvio Live Sports), catch-up and your own recording.
+- **League Networks:** NFL Network, NBA TV, Golf Channel and more, found in your own playlists.
+- **Tables:** form, place changes, playoff lines and Champions League places.
+- **Never miss it:** reminders, automatic switching, scoring alerts, pinned scores and recording with extra time.
+- **Spoiler-free:** **Hide Scores** keeps results off the screen.
 
-### 🏆 Tables
-- **🏆 Tables** in the Sports top bar: your leagues across the top, the table below, opened on your team. The video keeps playing beside it.
-- **Football:** played, won, drawn, lost, goal difference and points, the **last five** as coloured squares, **▲ / ▼ place changes** since the last round, and coloured edges for **Champions League, Europa League and relegation** places.
-- **US sports:** **Division / Conference / League** views, clinched marks (x, y, z, e) and **playoff lines** (Play-In too for the NBA).
-- **Racing:** F1, NASCAR and IndyCar drivers' standings, with points behind the leader.
-- **Team colours** on every row, and your team outlined in gold.
-- **Team cards:** OK on a team for its record, home and away form, last three results, next game, **Watch now** (or Remind me), **Follow**, and **all its games**.
-- **From a game:** OK on a game's Table panel opens the whole table with both teams marked.
+**What's covered:** NFL, NBA, NHL, MLB, WNBA, MLS and college sports. The Premier League down to the National League, European and South American football, and national teams. Rugby, AFL, cricket, handball, minor-league hockey and baseball. UFC, PFL, boxing, WWE and AEW. F1, NASCAR, IndyCar, golf and tennis. Darts, snooker, horse racing and cycling come from your own TV guide.
 
-### 📡 League Networks
-- **Each league's own channel in one place:** NFL Network, NFL RedZone, NBA TV, MLB Network, MLB Strike Zone, NHL Network, Golf Channel, Tennis Channel, LaLiga TV and more, found in your own playlists.
-- **What's on now and next** on each one, with HD, FHD and SD copies combined.
-- **Pick a different channel by hand** (hold OK) if the app chose the wrong one, or go back to automatic. A network the app couldn't find still has its tile: press OK on it to choose the channel yourself.
+---
 
-### 200+ leagues and competitions
-- **Your region first:** each region gets its own leagues by default (NFL and NBA show by default in the US and Canada). Follow any league to add it.
-- **US sports:** NFL, NBA, NHL, MLB, WNBA, MLS, college football, basketball, hockey and baseball, plus CFL, UFL and G League.
-- **More hockey and baseball:** AHL, ECHL, PWHL, OHL, WHL, QMJHL, USHL and Minor League Baseball, with scores, tables and game pages. Also the World Baseball Classic, the Little League World Series and Caribbean winter baseball.
-- **College:** lacrosse, soccer, softball, volleyball and field hockey too.
-- **Football (soccer):**
-  - **The UK:** Premier League down to the National League, the FA Cup, Carabao Cup, Scottish leagues and cups, and the WSL.
-  - **Europe:** the Champions League, Europa League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga, and their cups.
-  - **Further afield:** the Libertadores, Brazil, Argentina and leagues across South and Central America, the Saudi Pro League, J1, the A-League and more.
-- **National teams:** follow England, France, USA and others for every game, from friendlies to the World Cup. Women's internationals have their own list.
-- **Rugby:** the Six Nations, Nations Championship, Rugby Championship, World Cup, Premiership, URC, Champions Cup, Top 14 and Super Rugby. **AFL** too.
-- **Cricket:** IPL, Big Bash, SA20, Major League Cricket and international Tests, ODIs and T20s.
-- **Events:** UFC, PFL, F1, NASCAR, IndyCar, PGA Tour, DP World Tour, LPGA, LIV, and ATP and WTA tennis, with leaderboards, results and full fight cards. Fights are matched to your channels by both fighters' names.
-- **Beyond ESPN:** from TheSportsDB, with scores about every 15 minutes on match days:
-  - **non-league football:** the National League and the step below
-  - **rugby league:** Super League, NRL and State of Origin
-  - **cricket:** the T20 Blast
-  - **ice hockey:** the Elite Ice Hockey League
-  - **Gaelic games:** the National Football League
-  - **netball:** the UK Netball Superleague and Super Netball
-- **Wrestling and boxing schedules.** WWE and AEW shows are matched to your channels by show name.
-- **Your TV guide fills the gaps:** darts, snooker, horse racing, cycling and cricket internationals are found in your own guide.
+## 📹 NuTube
 
-### Watching
-- **Watch on your channels:**
-  - **Every channel showing the game,** best match first, with the playlist it comes from. HD, FHD and SD copies of a channel share one row.
-  - **Labels:** each channel is marked **SHOWING IT** or **MAYBE**.
-  - **Channels from:** show only one region's or language's channels (UK, US, Ireland, Canada, Australia, English, or a language), with the rest one click away. Game reminders and Watch now use them first too.
-- **Switch when a channel fails:** during a live game, if a channel won't start, drops or keeps freezing, the next channel showing it takes over.
-- **Fix Channel:** pick the right channel once, for one game, every game on that network, or every game for a team. It's remembered.
-- **Video window:** hold OK on a game to watch it on the Sports page while you keep browsing. Hold Back for full screen.
-- **Watch from the start** on channels with catch-up.
-- **Game pages:**
-  - the score by period, and the latest scoring as it happens
-  - **before it starts:** form, the last meetings, match info, win chance and the table
-  - **once it's on:** team stats, top performers or line-ups, and win chance as it changes
-  - race and golf leaderboards, tennis matches and fight cards
-  - **Up to a team** and OK for its team card
-- **Scores everywhere:**
-  - the score shows on Live TV's info bar when you're watching a game
-  - **scoring alerts** pop up in the corner when your team scores, wherever you are in the app
-- **Spoiler-free:** **Hide Scores** keeps results off the screen until you're ready.
+YouTube inside Nuvio, made for the remote. Off until you turn it on in **Settings → Menu & Features**.
 
-### Never miss it
-- **Remind me** on any game, and automatic reminders for your teams.
-- **Switch automatically:** a minute before kick-off, with 10 seconds to cancel.
-- **Record a game:** pick the channel and how long to record (1 to 6 hours, for overtime and extra time). Games set to record show **REC**.
-- **On every TV and phone:** your teams, leagues and Sports settings follow your Nuvio account.
+- **Home, search and playlists.** Signing in is optional.
+- **Subscriptions like YouTube's:** your channels down the side, then most relevant, Shorts and the newest videos.
+- **Search** with All, Videos, Shorts, Channels and Live filters.
+- **Shorts** in their own full-screen player. Up and Down move between them.
+- **Live streams** with live chat.
+- **A proper player:** quality, speed, captions, audio languages, chapters, comments, loop and picture previews on the seek bar.
+- **SponsorBlock and DeArrow** support, both optional.
+- **Downloads** in the quality you pick.
+- **Continue Watching on Home,** if you want it.
+
+---
+
+## 🎵 Music
+
+A full music player on your TV. Off until you turn it on in **Settings → Menu & Features**.
+
+- **Home, Explore and Search:** Quick picks, daily mixes, moods, genres and new releases.
+- **Library:** playlists, songs, albums and artists together, with Liked songs, Downloaded and History at the top. Sign in to bring your YouTube Music library.
+- **Now Playing** with lyrics, queue and music videos.
+- **Your own music:** files on the TV or a USB drive, plus **WebDAV** and **Navidrome** servers.
+- **Downloads** saved as normal music files, with a folder for each album. Hold OK on a song, album or playlist.
+- **Party Mode, Last.fm, equalizer and sleep timer.**
+- **Keeps playing** while you browse, and after you leave the app if you turn on **Background play**.
+
+---
+
+## 🍿 On Demand
+
+Movies and series from your Xtream logins, Stalker portals and M3U playlists.
+
+- **Tidy View:** turns your provider's long lists into Trending, Popular and Top Rated rows, genres and directors. Copies from several playlists show once.
+- **Adult titles** stay in a PIN-locked folder and out of Continue Watching.
+- **Your posters and details,** from your own addons, with Nuvio's normal details page.
+- **In the source list:** your provider's copy shows beside your addons' sources, with quality badges.
+- **Best quality first:** set your own quality rules for sorting and auto-play.
+
+---
+
+## 🔴 Recordings
+
+- **Record a show, a whole series, or anything with a keyword** like "college football". Repeats are skipped.
+- **Save to the TV, a USB drive or a network folder** (NAS or computer). Every TV on the same folder shares one library, with a second **Away** address for when you're not home.
+- **Backup Channels:** if catch-up fails for an episode, it's saved from the same channel in another playlist.
+- **Skip commercials (BETA):** ad breaks are found while the TV is idle, and a **Skip ad** button shows during a break. The original is always kept.
+- **Show and film pages** with artwork, descriptions, what you've watched and minutes left.
+- **Carries on** with the app closed or the box in standby, and you can watch while it records.
+- **Save space:** shrink finished recordings to HEVC, or delete old ones automatically.
+- **Your place follows you** to your other TVs and phones.
+
+---
+
+## 📥 Downloads
+
+- **One page** for movies, shows, NuTube videos and songs.
+- **From anywhere:** On Demand, a title's page, a poster on Home, NuTube or Music. Cached debrid torrents too.
+- **Picks up where it stopped** if a movie download gets cut off.
+- **Move To** another folder, USB drive or the network folder.
+- **Settings → Downloads** sets where each kind is saved and in what quality.
+
+---
+
+## 🔲 Multiview
+
+- **Up to four channels or games at once,** in several layouts.
+- **Starts from what you're watching** without restarting it, and leaving keeps the pane with the sound playing full screen.
+- **Pick from your groups or from live games.** The sound follows the pane you're on.
+- **One pane full screen:** hold OK, then Back to see them all again, still playing.
+- **Keeps itself going:** a pane that drops reconnects, or moves to a backup copy.
 
 ---
 
 ## 📅 Calendar
 
-**Calendar** in the side menu shows what's coming for the things you care about.
-
-- **What's on it:** new episodes of the shows you follow, when your movies come out in theaters and at home, and games for the teams you follow in Sports.
-- **Works with Trakt and Simkl:** shows in your Trakt or Simkl library and shows you're watching are added automatically, no bells needed. MDBList works too.
-- **Your Country:** sets which country's TV schedule Airing Today shows, and the movie release dates you see.
-- **Views:** List, Week or Month. Choose the one it opens on under **Settings → Calendar → Opens In**.
-- **Filters:** All, Shows, Movies, Sports and **On my TV**.
-- **Airing today** (news and talk shows can be left out) and **Recently aired** (with **Unwatched only**).
-- **Following:** a poster wall of everything you follow, with an info bar. Hold OK for Watch live, Record and Remind, on games too.
-- **Follow a show:** ring the bell on its page, in Live TV or in Search. New episodes get a card in Continue Watching (with **Not today** to put it away until tomorrow), and Home's **Upcoming** row shows what's coming this week.
-- **Hide Spoilers:** episodes past the next one you'd watch don't show their titles or pictures.
-- **On my TV:** episodes that are in your Live TV guide. Watch live, record one, record every new episode, or get a reminder, even before it's in your guide.
-- **The right channel:** choose the channel for a show or a whole network once. Change or forget them in **Settings → Calendar → Saved Channels**.
+- **Agenda, Week and Month,** with pictures, channel logos and a banner for the show you're on.
+- **Your shows, movies and games,** with Trakt, Simkl and MDBList.
+- **On your channels:** episodes found in your guide, ready to watch, record or get a reminder for.
+- **Hide Spoilers** and a **Your Country** setting for the right schedules and release dates.
+- **On Home:** an Upcoming row and new-episode cards.
 
 ---
 
-## ☁️ Your setup, everywhere
+## 🔐 Built-in VPN
 
-- **Nuvio Account Sync:** sign in to Nuvio and your Live TV setup (playlists, guides, favorites, hidden and renamed channels, reminders, Sports and Calendar follows, and settings) is restored and kept in sync on every TV and phone with that account.
-- **A new TV in minutes:** sign in with the QR code and everything comes back by itself.
-- **Encrypted:** your saved setup, including your IPTV logins, is encrypted before it's stored. Nothing is written to Nuvio's own servers.
-- **In your control:** **Settings → Live TV → Nuvio Account Sync** has Sync Now, Restore Earlier Copy, Turn Off and Delete Saved Setup.
-- **Coming from Google Drive sync?** **Import from Google Drive** moves your Drive backup over in one step. Drive sync keeps working too.
+**Settings → VPN** imports a **WireGuard** or **OpenVPN** profile from your VPN provider. No separate app needed.
 
----
+- **Protect** HTTP streams only, all streams, or the full app.
+- **Allow LAN access** keeps local add-ons and devices working.
+- **Follows you:** your profiles come with Setup Sync and are encrypted on each device.
 
-## 📱 On your phone too
-
-**[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile)** brings Live TV, the guide, Sports, catch-up, recordings and On Demand to Android phones and tablets. Sign in to the same Nuvio account and it uses the same setup as your TV.
+> Built by [ghbarker](https://github.com/ghbarker), who contributed it to Nuvio + IPTV. Thank you!
 
 ---
 
-## ✨ Features
+## 🔄 Your setup, everywhere
 
-### 📺 A proper TV guide
-- **TiviMate-style guide:** channels down the side, a timeline across, and a line marking "now" (which you can hide). It fits **8 or more channels** on screen.
-- **Guide Size:** Compact, Standard, Large or Extra Large. It sets the size of overlay mode too.
-- **Group list:**
-  - **Opening it:** it slides out with a tap of Left.
-  - **Grouping:** optionally grouped by playlist.
-  - **Browse by channel name** (satellite-box style).
-- **Open on Last Group:** Live TV opens on the group you were last watching.
-- **Info panel** with the show's poster (or just the channel logo, if you prefer), time left, the description (as much as fits), the playlist it comes from, and a live preview window.
-- **Make room for more channels:** a smaller info panel, and hiding numbers, logos, names or episode numbers.
-- **Badges:** catch-up icons on channels that support it, and 4K / FHD / HD / SD badges on channels you've watched.
-- **Change Logo:** pick a channel's logo from your playlists, your guides, logo libraries or TMDB, search for one, or send a link from your phone.
-- **Playing channel:** a red outline marks the channel you're watching (you can turn it off).
+- **Setup Sync:** sign in to Nuvio and your playlists, guides, favorites, groups, Sports and Calendar follows, VPN profiles and settings come back by themselves on every TV and phone.
+- **Encrypted,** including your IPTV logins. Nothing is written to Nuvio's own servers.
+- **Profiles & Sync:** **Settings → Account → Profiles & Sync** has profiles, sync and backups in one place. Choose, setting by setting, what's shared and what syncs.
+- **Safe:** a missing list never wipes your groups or favorites, and a backup is made before a risky sync.
+- **Backup file:** save your whole setup as one .nptv file and restore it any time.
 
-### 🎬 Overlay mode (while watching)
-- Press **Left** in full screen for a see-through guide over the video: the group's channels, the highlighted channel's schedule, and the show's details.
-- **Left again** switches groups. **Right** opens the channel's full schedule, with a date picker.
-- **Grouped by playlist** (when you have more than one), with headings you can fold, as in the guide.
+**On your phone:** [Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile) for Android phones and tablets uses the same setup. **On iPhone or iPad:** get [Corey's iOS version](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest) (installed by sideloading).
 
-### 📡 Your sources, your way
-- **Multiple M3U playlists** and **multiple XMLTV guides,** merged into one guide.
-- **Xtream Codes logins:**
-  - **Pick what to include:** TV channels, movies & series, or both.
-  - **Stream format:** Auto, TS or HLS.
-  - **Account details:** expiry date, status and connections in use, with a warning before it runs out.
-- **Smart guide matching:** real listings always beat "Programming" placeholders. Fine-tune any channel with **Assign EPG**.
-- **Catch-up:**
-  - **Watch past shows** with a seek bar, or **restart what's on now**. Skips land where you aimed, even with providers that are slow to jump.
-  - **Follow-on playback:** carries straight on into the next show.
-  - **Guide time shift** and **Catch-up time shift** for providers that are off by an hour or more.
-- **Channel name editor** (like TiviMate): strip "USA:", "HD", "24/7" and similar from channel names. Prefixes followed by just a space ("USA ESPN") are removed too when a playlist uses them on lots of channels.
+---
 
-### ⏺️ Recordings
-- **Record a show, or a whole series,** from the guide. Series recordings skip repeats of episodes already recorded. Shows on catch-up channels are saved from catch-up after they end, which is the most reliable way.
-- **Save to this device or a USB drive.** Choose what happens when space runs low: stop recording, or delete the oldest.
-- **Choose the padding:** how early recordings start and how long they keep going after the show.
-- **Recordings carry on with the app closed or the box in standby**, and catch-up saves wait for the connection to come back.
-- **Watch while it records,** with skipping back and forward.
-- **Recordings button (●)** next to the guide's ⚙.
-- **Size and details** for every recording: channel, air time, length, size and where it's saved.
+## 🏠 Part of Nuvio
 
-### 🗂️ Channel management
-- **Manage visibility** and **reorder** for channels *and* groups. Move several groups at once.
-- **Copy, rename and renumber** channels, **create your own groups,** and **number channels 1, 2, 3…** in each group.
-- **Channel numbers from your playlist** are used when it has them.
-- **Favorites** and **Recently watched,** with sorting that works everywhere. **Pick favorites** ticks many channels in a group at once.
-
-### 🎞️ On Demand
-- **What it is:** movies and series from your Xtream providers, with **categories or genres**, **Recently added**, **Search** and **Sort by**.
-- **Your posters, not the provider's:** posters and details come from your own addons. Matched titles open on Nuvio's normal details page, with watched marks and the usual long-press menu.
-- **📡 On Demand** in Nuvio's stream list, with quality, codec and audio badges. Choose where its tab goes, and whether auto-play may pick it.
-- **Each title once:** duplicates are merged, and a picker lets you choose the version when there are several. Your provider's copies are listed best quality first, with quality tags.
-- **Play Straight from My Provider:** Play skips the source list for titles you opened from On Demand.
-
-### 🔔 Watching
-- **Start in Full Screen:** open the app straight into the last channel you watched.
-- **Zap** with Up/Down, type a channel number, or jump to the **last channel**.
-- **Pause and rewind live TV**, even on channels without catch-up.
-- **Reminders:** "Remind me" on any upcoming show, with a pop-up and a Watch button.
-- **Player menu:** audio, **closed captions**, screen size, **picture shape**, stream info, **sleep timer**, record, find & stream, and watch from the beginning.
-- **Your audio choice is remembered for each channel** (a second language, or 5.1 over stereo).
-- **⏪ / ⏩ on the remote** skip 30 seconds in catch-up and paused live TV; hold to go faster.
-- **On-screen clock** in any corner, if you want one.
-- **Smooth playback:**
-  - **Keeps the TV awake** while you watch (no screen saver).
-  - **Match frame rate** (Off, On start, or On start/stop, as in Nuvio's player) and **audio passthrough** settings.
-  - **Auto-reconnect,** plus automatic recovery from frozen or stuck streams, with the reason shown when a stream fails.
-
-### 🔒 Parental controls
-- **PIN locks:** a PIN that locks any group or category. Adult content locks automatically.
-
-### 🔎 Part of Nuvio, not bolted on
-- **In the side menu:** Live TV, Sports, On Demand, Recordings and the Calendar sit in Nuvio's side menu, with their settings inside Nuvio's own Settings.
-- **Menu & Features:** turn pages on or off for each profile (including Live TV, Sports, On Demand and Recordings), put the side menu in your order, and put Discover in the menu or inside Search. **How the Menu Looks** adds a line above Live TV and **Shrink the Menu to Fit**.
-- **Open the App On:** start straight on Home, Live TV, Sports, the Calendar, On Demand and more.
-- **Home screen row:** your favorite channels and what's on now, next to Continue watching.
-- **Rows on your TV's home screen:** Live Now in Sports, Favorite Channels and Recently Watched Channels for Google TV, Projectivy and similar launchers, with Wide, Tall or Square cards.
-- **One search** for movies, shows, channels and On Demand.
-- **Live TV in Nuvio search:**
-  - **Your order:** choose which results come first.
-  - **Preview behind search:** live channels play in the background while you search.
-- **Find & stream in Nuvio:** see a movie in the guide, and stream it through your own addons and debrid.
-- **Nuvio Account Sync** (or Google Drive sync): your setup on every TV and phone, combined correctly when you use more than one.
+- **Everything in Nuvio is still here:** your addons, library, Continue Watching, Trakt, Simkl, MDBList, subtitles and the player.
+- **Rows on Home:** favorite channels, a group, games on now, On Demand categories, downloads or recordings.
+- **Live TV on Home:** keep your channel playing on the right while you browse (off by default).
+- **Rows on your TV's own home screen,** for Google TV, Projectivy and similar launchers.
+- **Menu & Features:** choose which pages are in the menu, their order, and what the app opens on.
+- **Remote buttons:** choose what each button does, for a press or a hold, on every screen.
+- **Set up for this TV:** checks your box, screen and sound, and suggests the best playback settings.
+- **Search Settings** finds any setting and jumps to it.
+- **Parental controls:** PIN locks for groups and playlist logins. Adult content locks automatically.
+- **Playback webhooks:** tell Home Assistant when a movie starts, pauses or reaches the credits. See the [guide](docs/playback-webhooks.md).
+- **Watch Stats** (off by default): what each profile has watched.
 
 ---
 
@@ -233,7 +240,7 @@ Sports in the side menu shows scores and schedules, and works out **which of you
 
 The universal version works everywhere. The device-specific ones are smaller downloads.
 
-1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV/releases)**.
+1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV/releases/latest)**.
 2. Download the APK for your device:
 
    | Device | APK |
@@ -246,50 +253,48 @@ The universal version works everywhere. The device-specific ones are smaller dow
 
 Requires **Android 7.0 or newer** (Fire OS 6 or later). It installs **alongside** the official Nuvio app.
 
-**On a phone or tablet?** Get **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)** instead.
+**On a phone or tablet?** Get **[Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)** instead. **iPhone or iPad?** Get Corey's iOS version from his **[latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)**.
 
-**Updating:** updates appear **inside the app**. Each new Nuvio release is followed by a matching Nuvio + IPTV version (currently based on Nuvio 1.1.0-beta.9).
+**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. Switching back checks for a newer Stable release first. If you’re ahead, it offers the last Stable version when a compatible build is available for your Beta. Otherwise you’ll receive the next Stable release. Based on Nuvio 1.2.0-beta.9.
 
 ---
 
 ## 🚀 Getting started
 
 1. Open **Settings → Live TV**.
-2. Choose **Add M3U Playlist** or **Add Xtream Codes Login**. For Xtream, pick **Include TV channels** and/or **Include movies & series**.
-3. Optionally **Add EPG Source** for an extra TV guide.
+2. Choose **Add M3U Playlist**, **Add Xtream Codes Login** or **Add Stalker / Ministra Portal** (or **Add from your phone** to type it there). For Xtream, pick **Include TV channels** and/or **Include movies & series**.
+3. Paste your provider's guide link when you add the playlist, or **Add EPG Source** for an extra TV guide.
 4. Open **Live TV**, **On Demand** or **Sports** from the side menu. The first load can take a minute on big providers; a small progress bubble shows what's happening.
 5. Optional, all in **Settings → Live TV**:
    - choose the page the app opens on (**Settings → Menu & Features → Open the App On**)
    - turn on the **home screen row**
    - choose where recordings are saved under **Recordings**
    - set a parental **PIN**
-   - turn on **Nuvio Account Sync** (signed in to Nuvio)
-6. In **Sports**, press **✎ Follow Teams & Leagues** to pick your teams. Set your region and reminders under **Settings → Sports**.
+   - turn on **Setup Sync** (signed in to Nuvio) in **Settings → Account → Profiles & Sync**
+   - import a WireGuard or OpenVPN profile under **Settings → VPN** if you want your playback protected
+6. In **Sports**, press **Follow** in the top bar to pick your teams. Set your region and reminders under **Settings → Sports**.
 7. Open **Calendar** and ring the bell on the shows you watch.
+8. Want YouTube or music? Turn on **NuTube** and **Music** in **Settings → Menu & Features**.
 
 ---
 
 ## 🎮 Remote controls
 
-Every button for the guide, full screen, Sports, the Calendar, On Demand and Recordings: see **[CONTROLS.md](CONTROLS.md)**.
+Every button for the guide, full screen, Sports, the Calendar, On Demand and Recordings: see **[CONTROLS.md](CONTROLS.md)**. To change what a button does, open **Remote buttons** in Settings.
 
 ---
 
-## 🐞 Reporting bugs and requesting features
+## 🐞 Bug Reports, Feature Requests & League Requests
 
-Please search [existing issues](https://github.com/homelessbrian/NuvioPlusIPTV/issues) first.
+**All bug reports, feature requests, league requests and questions go on our [Discord](https://discord.gg/QjrhNt3pK5), in the #support channel.** Have a quick look there first, in case someone has already asked.
 
-| | |
-|---|---|
-| 🐛 **Something isn't working** | [Report a bug](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_bug.yml) |
-| 📺 **An idea for a new feature** | [Request a feature](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_feature.yml) |
-| 🎨 **The look or layout could be better** | [Suggest a UI / UX improvement](https://github.com/homelessbrian/NuvioPlusIPTV/issues/new?template=live_tv_ui.yml) |
-
-**If the app crashes,** scan the QR code on the crash screen with your phone and paste the text into your report.
-
-**If something doesn't load** (a playlist, the guide or catch-up), open **Settings → Live TV → Help → Start-Up Report** and include it in your report. Usernames and passwords are hidden in it.
-
-**If something in Sports or the Calendar is wrong,** say which game or show and which channel you expected.
+When you report a problem, please include:
+- **What happened,** and what you expected instead
+- **Your device** (for example Fire TV Stick 4K or Ugoos AM9 Pro) and the app version from **Settings → About**
+- **If the app crashes:** scan the QR code on the crash screen with your phone, tap **Download full report (.txt)** and attach the file
+- **If something doesn't load** (a playlist, the guide or catch-up): open **Settings → Live TV → Help → Start-Up Report**, scan its QR code and attach the report the same way. Usernames and passwords are hidden in it
+- **If something in Sports or the Calendar is wrong:** which game or show, and which channel you expected
+- **For a league request:** the league's name and country, and a channel in your guide that shows its games
 
 Problems with Nuvio's movies, shows, addons or accounts that also happen in the official app belong with [Nuvio](https://github.com/NuvioMedia/NuvioTV/issues).
 
@@ -304,21 +309,45 @@ No. It only plays what you add yourself: your own playlists, guides, Xtream logi
 </details>
 
 <details>
+<summary><b>Where are NuTube and Music?</b></summary>
+
+They're off until you turn them on. Open **Settings → Menu & Features** and switch on **NuTube**, **Music** or both. They then show in the side menu, and each gets its own page in Settings.
+</details>
+
+<details>
+<summary><b>Do I need a YouTube account?</b></summary>
+
+No. You can search and play without one. Sign in if you want your subscriptions, playlists and YouTube Music library. NuTube and Music use unofficial access, so something may stop working when YouTube changes things.
+</details>
+
+<details>
+<summary><b>Can I go back to the old look?</b></summary>
+
+No, the new look replaces it. If things feel too big or too small, change **Interface size** under **Settings → Live TV → Guide Layout**. It replaces the old Guide Size setting.
+</details>
+
+<details>
 <summary><b>I don't see On Demand.</b></summary>
 
-Turn on movies & series for your Xtream login under **Settings → Live TV → On Demand**. On Demand appears in the side menu once the first import finishes.
+Turn on movies & series for your Xtream login under **Settings → Live TV → On Demand**. M3U playlists that include movies and series get On Demand too. On Demand appears in the side menu once the first import finishes.
+</details>
+
+<details>
+<summary><b>Channels say the server can't be found.</b></summary>
+
+Some internet companies block IPTV servers. Open **Settings → Live TV → DNS** and choose **Cloudflare** or **Google**.
 </details>
 
 <details>
 <summary><b>Sports shows the wrong channel for a game, or none at all.</b></summary>
 
-Open the game and press **Fix channel**. Pick the right channel for that game, for every game on that network, or for every game a team plays. It's remembered from then on. **MAYBE** means the app wasn't sure; a channel whose guide lists the game is marked **SHOWING IT**.
+Open the game and press **Fix channel → Find Channels** to search your current guide and playlist for that game again. If you already know the channel, choose **Pick the right channel** and save it for this game, its network or a team. **MAYBE** means the app was unsure. A channel whose guide lists the game is marked **SHOWING IT**.
 </details>
 
 <details>
 <summary><b>I can't find my team or league in Sports.</b></summary>
 
-Search for it in **✎ Follow Teams & Leagues**: search covers every league, not just your region's. If it still isn't there, follow it as a name, and any show in your TV guide with that name in the title appears on My Sports.
+Search for it in **Follow**: search covers every league, not just your region's. If it still isn't there, follow it as a name, and any show in your TV guide with that name in the title appears on My Sports.
 </details>
 
 <details>
@@ -336,13 +365,13 @@ It looks for each network by its channel name. If your provider names it differe
 <details>
 <summary><b>Where did NFL or NBA go?</b></summary>
 
-Outside the US and Canada they're no longer shown by default. Follow the league (or a team) in **✎ Follow Teams & Leagues** and its games come back.
+Outside the US and Canada they're no longer shown by default. Follow the league (or a team) in **Follow** and its games come back.
 </details>
 
 <details>
 <summary><b>A game lists too many channels from other countries.</b></summary>
 
-Use **🌐 All regions ▾** on the game's page, or **Settings → Sports → Channels From**, to show one region's or language's channels first. Channels whose name doesn't say a region count as "other regions".
+Use **Settings → Sports → Channels From** to show one region's or language's channels first. Channels whose name doesn't say a region count as "other regions".
 </details>
 
 <details>
@@ -360,7 +389,7 @@ Scores, schedules, tables, team logos and colors come from ESPN's free public fe
 <details>
 <summary><b>Some channels show "Programming" or the wrong listings.</b></summary>
 
-Long-press the channel and choose **Assign EPG**. Press Left to search, or pick a TV guide from the buttons at the top. If every channel is off by the same amount, use **Guide time shift**.
+Hold OK on the channel and choose **Assign EPG**, then search for the right one. If every channel is off by the same amount, use **Guide time shift**.
 </details>
 
 <details>
@@ -382,6 +411,18 @@ Open **Save Recordings To** under **Settings → Live TV → Recordings**. Drive
 </details>
 
 <details>
+<summary><b>How do I skip commercials in recordings?</b></summary>
+
+Turn on **Auto-skip commercials** under **Settings → Live TV → Recordings**. The TV checks finished recordings when nothing is playing or recording, so new ones are ready a little while after they finish. It's still in BETA and won't catch every break. For an older recording, choose **Detect commercial breaks** in its menu.
+</details>
+
+<details>
+<summary><b>How do I add a channel list from an add-on?</b></summary>
+
+Open **Settings → Live TV**, choose **Add channels from an add-on**, and pick the add-on's list. It shows up in the guide as its own playlist.
+</details>
+
+<details>
 <summary><b>Will recordings work if I close the app or turn the TV off?</b></summary>
 
 Yes, as long as the box is in standby and not fully powered off or unplugged. Shows on catch-up channels are saved from catch-up after they end, and they're retried when the connection comes back.
@@ -394,6 +435,18 @@ Turn off **Audio passthrough** under **Settings → Live TV → Watching**.
 </details>
 
 <details>
+<summary><b>How do I use the VPN?</b></summary>
+
+Open **Settings → VPN**, import the WireGuard config or OpenVPN profile your provider gives you, and pick how much to protect: HTTP streams only, HTTP + HTTPS, or the full app. If the profile asks for a username and password, enter them when prompted.
+</details>
+
+<details>
+<summary><b>Which VPN files work?</b></summary>
+
+WireGuard configs and OpenVPN profiles that contain everything in one file (the certificates inside it, not separate files). Profiles that need extra files, scripts or interactive login aren't supported yet.
+</details>
+
+<details>
 <summary><b>What does Nuvio Account Sync store, and where?</b></summary>
 
 Your Live TV setup (playlists, guides, logins, favorites and settings), encrypted, linked to your Nuvio account and kept only to copy it between your devices. It's stored on the app's own sync service, not on Nuvio's servers. **Delete Saved Setup** removes it at any time. It works only with the official Nuvio server. See the [privacy policy](https://homelessbrian.github.io/privacy.html).
@@ -402,13 +455,7 @@ Your Live TV setup (playlists, guides, logins, favorites and settings), encrypte
 <details>
 <summary><b>My setup didn't come over to my other TV or phone.</b></summary>
 
-Make sure both are signed in to the same Nuvio account and **Nuvio Account Sync** is on in **Settings → Live TV**, then press **Sync Now**.
-</details>
-
-<details>
-<summary><b>What does Google Drive sync store, and where?</b></summary>
-
-Your Live TV setup, in a private app folder in your own Google Drive that only this app can see. See the [privacy policy](https://homelessbrian.github.io/privacy.html).
+Make sure both are signed in to the same Nuvio account and **Setup Sync** is on in **Settings → Account → Profiles & Sync**, then press **Sync Now**.
 </details>
 
 ---
@@ -423,13 +470,21 @@ Nuvio + IPTV is free. If it's made your TV better and you'd like to say thanks, 
 
 ## 🙏 Credits
 
+- **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for on-device recording analysis and external EDL files. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio’s player.
+
+- **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project, along with a lot of speed work. He also made the original [phone port](https://github.com/ghbarker/NuvioMobile-IPTV) that the phone app is built on.
+- **[CoreyHayward](https://github.com/CoreyHayward)** (Corey) brought the phone app to **[iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS)** and keeps it up to date.
 - **[Nuvio](https://github.com/NuvioMedia/NuvioTV)** by the NuvioMedia team: Nuvio + IPTV is built on their work and follows their releases.
 - Guide and overlay design inspired by **TiviMate**.
+- Thanks to **[hackerslash and the NuvioTV-Lite contributors](https://github.com/hackerslash/NuvioTV-Lite)** for their work on low-memory Android TV devices, especially limiting playback buffers and simultaneous add-on requests.
+- **[Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One)** by zoga2o3-ops, samde and contributors: the original NuTube and Music experience for TV. Music also includes code from **[BitChord](https://github.com/kushagrasinghx/BitChord)** by Kushagra Singh and contributors, and the shared player uses SmartTube's MediaServiceCore by Yurii Liskov and contributors. **[SponsorBlock](https://sponsor.ajay.app/)** and **[DeArrow](https://dearrow.ajay.app/)** data come from Ajay Ramachandran and their communities. See the [media credits](MEDIA_CREDITS.md) for sources and licenses.
+- **[CiroHoodLove](https://github.com/CiroHoodLove)** started the new look for Live TV and Sports, and **[dwk001](https://github.com/dwk001)** contributed Sports and guide speed work.
+- **[Nuvio Arc](https://github.com/Ysosrs123)** by Ysosrs123: thanks for the ideas behind best-quality source sorting and auto-play, "Set up for this TV" and fast seek thumbnails.
 - Channel logo libraries from **[iptv-org](https://github.com/iptv-org)** and **[tv-logos](https://github.com/tv-logo/tv-logos)**.
 - Sports data from **ESPN**'s public feed, **[TheSportsDB](https://www.thesportsdb.com)**, **HockeyTech**, **MLB**'s stats service and **sporting-events.org**. Show schedules from **[TVmaze](https://www.tvmaze.com)**, and pictures and logos from **[TMDB](https://www.themoviedb.org)**. Nuvio + IPTV isn't affiliated with any of them, and team and league names and logos belong to their owners.
 - Built with Kotlin, Jetpack Compose, TV Material 3 and Media3 / ExoPlayer.
 
-Nuvio + IPTV is an unofficial fork and is **not affiliated with or endorsed by NuvioMedia or TiviMate**. Please report issues here, not to the Nuvio team.
+Nuvio + IPTV is an unofficial fork and is **not affiliated with or endorsed by NuvioMedia or TiviMate**. Please report issues on our [Discord](https://discord.gg/QjrhNt3pK5), not to the Nuvio team.
 
 ## ⚖️ Legal
 

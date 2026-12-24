@@ -2,13 +2,16 @@ package com.nuvio.tv.livetv.home
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import android.graphics.Canvas
+import androidx.compose.ui.graphics.toArgb
 import android.net.Uri
 import androidx.navigation.NavController
 import androidx.tvprovider.media.tv.PreviewChannel
 import androidx.tvprovider.media.tv.PreviewChannelHelper
 import androidx.tvprovider.media.tv.PreviewProgram
 import androidx.tvprovider.media.tv.TvContractCompat
+import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.LiveChannel
 import com.nuvio.tv.livetv.model.LiveTvLoadReport
 import com.nuvio.tv.livetv.sports.GameState
@@ -50,10 +53,11 @@ object LiveTvLauncherRows {
     fun parse(raw: String): Set<String> = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     fun join(set: Set<String>): String = set.sorted().joinToString(",")
 
-    private fun title(row: String) = when (row) {
-        ROW_SPORTS -> "Live Now in Sports"
-        ROW_FAVORITES -> "Favorite Channels"
-        else -> "Recently Watched Channels"
+    @StringRes
+    private fun title(row: String): Int = when (row) {
+        ROW_SPORTS -> R.string.home_rows_sports_live_title
+        ROW_FAVORITES -> R.string.home_rows_favorites_title
+        else -> R.string.home_rows_recent_title
     }
 
     /** Brings the rows up to date, in the background. Safe to call often. */
@@ -115,7 +119,7 @@ object LiveTvLauncherRows {
         // copy kept from last time (an update while the app isn't open).
         val channels = entry.channelStore().displayChannels.value
         val user = prefs.userState.first()
-        fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups
+        fun visible(ch: LiveChannel) = ch.key !in user.hiddenChannels && ch.groupId !in user.hiddenGroups && !user.hidesPlaylistOf(ch)
         val kept = readKept(store)
         val sources: Map<String, Src> = if (channels.isNotEmpty()) {
             val byKey = channels.associateBy { it.key }
@@ -155,13 +159,15 @@ object LiveTvLauncherRows {
         fun team(side: com.nuvio.tv.livetv.sports.Side) = CardSpec.Team(
             name = side.team.name.ifBlank { side.team.fullName },
             abbr = side.team.abbr,
-            color = side.team.color?.let { (it or 0xFF000000L).toInt() },
+            // The same colour the app's own cards use for this team.
+            color = side.team.takeIf { it.color != null || it.altColor != null }
+                ?.let { com.nuvio.tv.livetv.sports.teamColor(it).copy(alpha = 1f).toArgb() },
             logo = side.team.logo
         )
         // No score, clock or lap: launchers refresh too rarely for those to stay right. Only what
         // stays true for the whole game: the league and when it started.
         fun started(ev: SportsEvent): String? =
-            if (ev.hasTime && ev.startMs <= now) "Started " + timeFmt.format(java.util.Date(ev.startMs)) else null
+            if (ev.hasTime && ev.startMs <= now) context.getString(R.string.home_rows_started_at, timeFmt.format(java.util.Date(ev.startMs))) else null
         fun statusLine(ev: SportsEvent): String? =
             listOfNotNull(SportsCatalog.league(ev.leagueId)?.name, started(ev)).joinToString("  ·  ").ifBlank { null }
         fun gameSpec(ev: SportsEvent, channelLogo: String?, channelName: String?): CardSpec {
@@ -194,7 +200,7 @@ object LiveTvLauncherRows {
                 if (rec) add(Tags.REC)
             }
             // "Until 10:05 PM": right for the whole show (unlike "minutes left").
-            val time = "Until " + timeFmt.format(java.util.Date(p.stopMs))
+            val time = context.getString(R.string.home_rows_until, timeFmt.format(java.util.Date(p.stopMs)))
             return Item(
                 title = text.title,
                 text = listOf(src.name, time).joinToString("  ·  "),
@@ -278,14 +284,14 @@ object LiveTvLauncherRows {
     ) {
         // This row's channel, found by its name (never trust a saved number alone: asking the
         // system by number failed and made a new copy of the row every time). Extra copies go.
-        val named = channelIdsNamed(context, title(row)).sorted()
+        val named = channelIdsNamed(context, context.getString(title(row))).sorted()
         var channelId = store.getLong("channel_$row", -1L).takeIf { it in named } ?: named.firstOrNull() ?: -1L
         named.filter { it != channelId }.forEach { runCatching { helper.deletePreviewChannel(it) } }
         if (channelId >= 0) store.edit().putLong("channel_$row", channelId).apply()
         if (named.size > 1) LiveTvLoadReport.add("Launcher rows: removed ${named.size - 1} extra copies of the $row row")
         if (channelId < 0) {
             val channel = PreviewChannel.Builder()
-                .setDisplayName(title(row))
+                .setDisplayName(context.getString(title(row)))
                 .setAppLinkIntentUri(Uri.parse("nuvio://livetv"))
                 .setLogo(appLogo(context))
                 .build()
@@ -393,11 +399,15 @@ object LiveTvLauncherRows {
         }
         val repo = entry.liveTvRepository()
         repo.ensureLoaded(updateCheckDelayMs = 20_000)
-        // Cold start from the launcher: give the channel list a moment to load.
-        withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
+        // Cold start from the launcher: give the channel list a moment to load. With no live
+        // playlist (only sports add-ons, say) none are coming, so there's nothing to wait for.
+        val hasLiveChannels = entry.liveTvPreferences().currentPlaylists().any { it.liveEnabled }
+        if (hasLiveChannels) withTimeoutOrNull(15_000) { repo.channels.first { it.isNotEmpty() } }
         when (kind) {
             "channel" -> {
-                val ch = repo.channels.value.firstOrNull { it.key == arg }
+                val ch = repo.channels.value.firstOrNull { it.key == arg }?.takeIf { channel ->
+                    entry.liveTvPreferences().currentPlaylists().any { it.id == channel.sourceId && it.liveEnabled && !it.sportsOnly }
+                }
                 if (ch == null) {
                     navController.navigate(Screen.LiveTv.route) { launchSingleTop = true }
                 } else {
@@ -409,7 +419,8 @@ object LiveTvLauncherRows {
             "game" -> {
                 val sports = sportsEntry.sportsRepository()
                 sports.start()
-                val m = withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
+                val m = if (!hasLiveChannels) null
+                    else withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
                 if (m != null) {
                     sportsEntry.sportsPlayback().play(m.channel)
                     runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }

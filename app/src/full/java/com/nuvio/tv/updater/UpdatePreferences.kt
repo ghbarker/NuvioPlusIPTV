@@ -2,20 +2,29 @@ package com.nuvio.tv.updater
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.nuvio.tv.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.updateDataStore: DataStore<Preferences> by preferencesDataStore(name = "update_settings")
+private val Context.updateDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "update_settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { ex ->
+        android.util.Log.e("UpdatePreferences", "DataStore corrupted: ${ex.message} — resetting to empty")
+        emptyPreferences()
+    }
+)
+
+internal fun Context.updateStoreForSetupSync(): DataStore<Preferences>? = updateDataStore
 
 @Singleton
 class UpdatePreferences @Inject constructor(
@@ -27,11 +36,15 @@ class UpdatePreferences @Inject constructor(
     private val lastCheckAtKey = longPreferencesKey("last_check_at_ms")
     private val updateBannerEnabledKey = booleanPreferencesKey("update_banner_enabled")
     private val updateChannelKey = stringPreferencesKey("update_channel")
+    // Local consent is deliberately outside the backup and profile sharing allowlists.
+    private val betaConfirmedKey = booleanPreferencesKey("beta_test_builds_confirmed")
     private val autoInstallEnabledKey = booleanPreferencesKey("auto_install_enabled")
     private val downloadedTagKey = stringPreferencesKey("downloaded_release_tag")
     private val downloadedApkPathKey = stringPreferencesKey("downloaded_apk_path")
     private val autoInstalledTagKey = stringPreferencesKey("auto_installed_release_tag")
     private val autoInstallNoticeEnabledKey = booleanPreferencesKey("auto_install_notice_enabled")
+    private val optimizeDuringInstallKey = booleanPreferencesKey("optimize_during_install")
+    private val optimizedInstallNoticeShownKey = booleanPreferencesKey("optimized_install_notice_shown")
 
     val ignoredTag: Flow<String?> = dataStore.data.map { prefs ->
         prefs[ignoredTagKey]
@@ -46,8 +59,7 @@ class UpdatePreferences @Inject constructor(
     }
 
     val updateChannel: Flow<UpdateChannel> = dataStore.data.map { prefs ->
-        UpdateChannel.fromStoredValue(prefs[updateChannelKey])
-            ?: UpdateChannel.defaultForVersion(BuildConfig.VERSION_NAME)
+        UpdateChannel.resolve(prefs[updateChannelKey], prefs[betaConfirmedKey] == true)
     }
 
     val autoInstallEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -70,12 +82,37 @@ class UpdatePreferences @Inject constructor(
         prefs[autoInstallNoticeEnabledKey] ?: true
     }
 
-    suspend fun getOrInitializeUpdateChannel(): UpdateChannel {
-        val defaultChannel = UpdateChannel.defaultForVersion(BuildConfig.VERSION_NAME)
-        var resolvedChannel = defaultChannel
+    /**
+     * Whether updates the user installs carry dex metadata, or go through the system installer screen instead. Off by
+     * default: an optimized install closes the app with nothing on screen for up to a minute, which reads as a crash.
+     */
+    val optimizeDuringInstall: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[optimizeDuringInstallKey] ?: false
+    }
+
+    /** Whether the user confirmed the notice before an optimized install since the setting was last turned on. */
+    val optimizedInstallNoticeShown: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[optimizedInstallNoticeShownKey] ?: false
+    }
+
+    suspend fun setOptimizeDuringInstall(enabled: Boolean) {
         dataStore.edit { prefs ->
-            resolvedChannel = UpdateChannel.fromStoredValue(prefs[updateChannelKey])
-                ?: defaultChannel
+            prefs[optimizeDuringInstallKey] = enabled
+            // Turning it on again brings the notice back for the next optimized install.
+            if (enabled) prefs.remove(optimizedInstallNoticeShownKey)
+        }
+    }
+
+    suspend fun setOptimizedInstallNoticeShown() {
+        dataStore.edit { prefs ->
+            prefs[optimizedInstallNoticeShownKey] = true
+        }
+    }
+
+    suspend fun getOrInitializeUpdateChannel(): UpdateChannel {
+        var resolvedChannel = UpdateChannel.STABLE
+        dataStore.edit { prefs ->
+            resolvedChannel = UpdateChannel.resolve(prefs[updateChannelKey], prefs[betaConfirmedKey] == true)
             prefs[updateChannelKey] = resolvedChannel.storedValue
         }
         return resolvedChannel
@@ -132,6 +169,7 @@ class UpdatePreferences @Inject constructor(
     suspend fun setUpdateChannel(channel: UpdateChannel) {
         dataStore.edit { prefs ->
             prefs[updateChannelKey] = channel.storedValue
+            prefs[betaConfirmedKey] = channel == UpdateChannel.BETA
             prefs.remove(ignoredTagKey)
         }
     }

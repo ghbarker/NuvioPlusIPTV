@@ -11,6 +11,11 @@ import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -40,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,10 +61,13 @@ import kotlinx.coroutines.delay
 internal fun GuideGearPanel(
     settings: LiveTvSettings,
     onChange: ((LiveTvSettings) -> LiveTvSettings) -> Unit,
+    filtersActive: Boolean,
+    onFilters: () -> Unit,
     onSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val first = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     BackHandler { onDismiss() }
     LaunchedEffect(Unit) { delay(60); runCatching { first.requestFocus() } }
 
@@ -78,12 +88,28 @@ internal fun GuideGearPanel(
                 .align(Alignment.TopEnd)
                 .padding(end = 36.dp, top = 24.dp)
                 .width(470.dp)
+                // The highlight never leaves the panel: an arrow with nowhere to go inside it
+                // stays put, and isn't passed on (Left used to fall through and open Nuvio's menu).
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
+                .onKeyEvent { e ->
+                    val dir = when (e.key) {
+                        Key.DirectionLeft -> FocusDirection.Left
+                        Key.DirectionRight -> FocusDirection.Right
+                        Key.DirectionUp -> FocusDirection.Up
+                        Key.DirectionDown -> FocusDirection.Down
+                        else -> return@onKeyEvent false
+                    }
+                    // Move the highlight ourselves, then keep the arrow either way.
+                    if (e.type == KeyEventType.KeyDown) focusManager.moveFocus(dir)
+                    true
+                }
                 .glass(glassColor("darker"), RoundedCornerShape(20.dp))
                 .padding(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
-                LiveText("Guide display", size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                LiveText("The guide changes as you go", size = 11.sp, color = Color.White.copy(alpha = 0.55f))
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display), size = 14.sp, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_changes_as_you_go), size = 11.sp, color = Color.White.copy(alpha = 0.55f))
             }
             Spacer(Modifier.height(6.dp))
             val hidden = BarPart.parse(settings.guideInfoHidden)
@@ -100,60 +126,60 @@ internal fun GuideGearPanel(
                 modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 2.dp)
             )
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                heading("Info panel")
+                heading(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_info_panel))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    toggle(Modifier.weight(1f).focusRequester(first), "Show info panel", "Off hides all of it", settings.showProgramDetails) {
+                    toggle(Modifier.weight(1f).focusRequester(first), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_show_info_panel), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_off_hides_all_of_it), settings.showProgramDetails) {
                         onChange { it.copy(showProgramDetails = !it.showProgramDetails) }
                     }
-                    toggle(Modifier.weight(1f), "Poster", "Off: channel logo", settings.showPosters) {
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.layout_cw_card_style_poster), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_off_channel_logo), settings.showPosters) {
                         onChange { it.copy(showPosters = !it.showPosters) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    part(Modifier.weight(1f), GuideInfoPart.CHANNEL, "Channel name & logo")
-                    part(Modifier.weight(1f), GuideInfoPart.TAGS, "Tags", "Live, catch-up")
+                    part(Modifier.weight(1f), GuideInfoPart.CHANNEL, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_channel_name_logo))
+                    part(Modifier.weight(1f), GuideInfoPart.TAGS, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_tags), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_live_catch_up))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    part(Modifier.weight(1f), GuideInfoPart.TITLE, "Show title")
-                    part(Modifier.weight(1f), GuideInfoPart.TIME, "Start – end time")
+                    part(Modifier.weight(1f), GuideInfoPart.TITLE, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_show_title))
+                    part(Modifier.weight(1f), GuideInfoPart.TIME, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_start_end_time))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    part(Modifier.weight(1f), GuideInfoPart.LEFT, "Time left")
-                    toggle(Modifier.weight(1f), "Episode number", null, settings.showEpisodeNumbers) {
+                    part(Modifier.weight(1f), GuideInfoPart.LEFT, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_time_left))
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_episode_number), null, settings.showEpisodeNumbers) {
                         onChange { it.copy(showEpisodeNumbers = !it.showEpisodeNumbers) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    part(Modifier.weight(1f), GuideInfoPart.CATEGORY, "Category")
-                    toggle(Modifier.weight(1f), "Playlist name", null, settings.showPlaylistInInfo) {
+                    part(Modifier.weight(1f), GuideInfoPart.CATEGORY, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_category))
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_playlist_name_hint), null, settings.showPlaylistInInfo) {
                         onChange { it.copy(showPlaylistInInfo = !it.showPlaylistInInfo) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    part(Modifier.weight(1f), GuideInfoPart.PROGRESS, "Progress bar")
-                    part(Modifier.weight(1f), GuideInfoPart.DESCRIPTION, "Description")
+                    part(Modifier.weight(1f), GuideInfoPart.PROGRESS, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_progress_bar))
+                    part(Modifier.weight(1f), GuideInfoPart.DESCRIPTION, androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.library_list_description_label))
                 }
-                heading("Layout")
+                heading(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.settings_layout))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    toggle(Modifier.weight(1f), "Preview window", "Small live video", settings.showPreview) {
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_preview_window), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_small_live_video), settings.showPreview) {
                         onChange { it.copy(showPreview = !it.showPreview) }
                     }
-                    toggle(Modifier.weight(1f), "Smaller top", "More channels fit", settings.smallHeader) {
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_smaller_top), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_more_channels_fit), settings.smallHeader) {
                         onChange { it.copy(smallHeader = !it.smallHeader) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    toggle(Modifier.weight(1f), "24-hour clock", null, settings.use24HourClock) {
+                    toggle(Modifier.weight(1f), androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_24_hour_clock), null, settings.use24HourClock) {
                         onChange { it.copy(use24HourClock = !it.use24HourClock) }
                     }
                     GearRow(Modifier.weight(1f), onClick = {
                         onChange { it.copy(guideInfoBackground = when (it.guideInfoBackground) { "standard" -> "darker"; "darker" -> "solid"; else -> "standard" }) }
                     }) { focused ->
                         Column(Modifier.weight(1f)) {
-                            LiveText("Guide darkness", size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
+                            LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_guide_darkness), size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
                         }
                         LiveText(
-                            when (settings.guideInfoBackground) { "darker" -> "Standard"; "solid" -> "Darkest"; else -> "Lightest" },
+                            when (settings.guideInfoBackground) { "darker" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_standard); "solid" -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_darkest); else -> androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_lightest) },
                             size = 12.sp, color = gearText(focused, dim = true)
                         )
                     }
@@ -162,18 +188,26 @@ internal fun GuideGearPanel(
                     onChange { it.copy(guideBackdrop = GuideBackdrops.next(it.guideBackdrop)) }
                 }) { focused ->
                     Column(Modifier.weight(1f)) {
-                        LiveText("Background color", size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
-                        LiveText("Behind the guide and Sports", size = 10.sp, color = gearText(focused, dim = true))
+                        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_background_color), size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused))
+                        LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_behind_the_guide_and_sports), size = 10.sp, color = gearText(focused, dim = true))
                     }
                     LiveText(
-                        GuideBackdrops.label(settings.guideBackdrop),
+                        androidx.compose.ui.res.stringResource(GuideBackdrops.label(settings.guideBackdrop)),
                         size = 12.sp, color = gearText(focused, dim = true)
                     )
                 }
             }
             Box(Modifier.padding(vertical = 6.dp, horizontal = 4.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.10f)))
+            GearRow(Modifier.fillMaxWidth(), onClick = onFilters) { focused ->
+                LiveText(
+                    androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_guide_filters),
+                    size = 13.sp, weight = if (focused) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f)
+                )
+                if (filtersActive) LiveText("✓", size = 15.sp, color = gearText(focused))
+                LiveText("›", size = 15.sp, color = gearText(focused, dim = true))
+            }
             GearRow(Modifier.fillMaxWidth(), onClick = onSettings) { focused ->
-                LiveText("All Live TV settings", size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
+                LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display_all_live_tv_settings), size = 13.sp, weight = FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
                 LiveText("›", size = 15.sp, color = gearText(focused, dim = true))
             }
         }
@@ -209,10 +243,47 @@ internal fun GuideGearButton(modifier: Modifier = Modifier, onOpen: () -> Unit, 
     ) {
         androidx.tv.material3.Icon(
             androidx.compose.material.icons.Icons.Default.Settings,
-            contentDescription = "Guide display",
+            contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_guide_display),
             tint = focusedTextColor(focused),
             modifier = Modifier.size(18.dp)
         )
+    }
+}
+
+/** Multiview uses the guide's existing TV focus treatment and Down-to-guide behavior. */
+@Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+internal fun GuideMultiviewButton(modifier: Modifier = Modifier, onOpen: () -> Unit, onDown: () -> Unit) {
+    var focused by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val cell = liveCellColors(focused, Color.White.copy(alpha = 0.10f))
+    val shape = RoundedCornerShape(10.dp)
+    val tint = focusedTextColor(focused)
+    val multiviewDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.sharing_sec_multiview)
+    Box(
+        modifier.size(34.dp).clip(shape).background(cell.background)
+            .border(if (focused) 2.dp else 1.dp, if (focused) cell.border else GuideGlassEdge, shape)
+            .semantics { contentDescription = multiviewDescription }
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                if (event.key == Key.DirectionDown) {
+                    if (event.type == KeyEventType.KeyDown) onDown()
+                    true
+                } else false
+            }
+            .combinedClickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null, onClick = onOpen
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
+            val gap = 2.dp.toPx()
+            val tile = (size.width - gap) / 2f
+            for (row in 0..1) for (column in 0..1) {
+                drawRect(tint, androidx.compose.ui.geometry.Offset(column * (tile + gap), row * (tile + gap)),
+                    androidx.compose.ui.geometry.Size(tile, tile))
+            }
+        }
     }
 }
 
@@ -257,7 +328,7 @@ internal fun GuideRecordingsButton(modifier: Modifier = Modifier, onOpen: () -> 
     ) {
         androidx.tv.material3.Icon(
             androidx.compose.material.icons.Icons.Default.RadioButtonChecked,
-            contentDescription = "Recordings",
+            contentDescription = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_recordings),
             tint = if (recordingNow) LIVE_RED else focusedTextColor(focused),
             modifier = Modifier.size(18.dp)
         )
