@@ -953,7 +953,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     class SourceState(val stamp: String, val made: Long, val meta: Map<String, StagedMeta>, val listed: Int)
 
     /** One guide file being read in: [add] each guide channel's shows, then [finish] (or [abort]). */
-    inner class SourceWriter internal constructor(private val src: String) {
+    inner class SourceWriter internal constructor(private val src: String, private val hurry: () -> Boolean = { false }) {
         private val db = writableDatabase
         private var fullStatement: android.database.sqlite.SQLiteStatement? = null
         private var tailStatement: android.database.sqlite.SQLiteStatement? = null
@@ -975,7 +975,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead()
+            purgeDead(hurry)
             db.beginTransaction()
         }
 
@@ -1282,11 +1282,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             open = false
             if (wasOpen) runCatching { db.endTransaction() }
             closeStatements()
-            runCatching { markUnfinishedDead(db, src); purgeDead() }
+            runCatching { markUnfinishedDead(db, src); purgeDead(hurry) }
         }
     }
 
-    fun startSource(src: String): SourceWriter = SourceWriter(src)
+    /** [hurry]: see [purgeDead]; asked again between batches. */
+    fun startSource(src: String, hurry: () -> Boolean = { false }): SourceWriter = SourceWriter(src, hurry)
 
     /** Guide channel rows a read of [src] wrote but never finished: marked for deleting. */
     private fun markUnfinishedDead(db: SQLiteDatabase, src: String) {
@@ -1656,27 +1657,33 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * with a short break after each, at low priority: on a slower box a big clear-up (an update
      * cut short by the app closing or updating) otherwise kept the processor busy at full speed
      * for a long while, right when the app was opening.
+     *
+     * While [hurry] says so (a guide update waiting on this, with nothing playing) a batch is
+     * deleted at the caller's own priority, with no break after it.
      */
-    private fun purgeDead() {
-        gently { purgeDeadNow() }
-    }
-
-    private fun purgeDeadNow() {
+    private fun purgeDead(hurry: () -> Boolean = { false }) {
         val db = writableDatabase
         while (true) {
             val gids = ArrayList<Long>()
             db.rawQuery("SELECT gid FROM guide_ch WHERE state = $DEAD LIMIT $PURGE_BATCH", null).use { c -> while (c.moveToNext()) gids += c.getLong(0) }
             if (gids.isEmpty()) return
-            val list = gids.joinToString(",")
-            db.beginTransaction()
-            try {
-                db.execSQL("DELETE FROM listings WHERE gid IN ($list)")
-                db.execSQL("DELETE FROM guide_ch WHERE gid IN ($list)")
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
+            if (hurry()) purgeBatch(db, gids)
+            else gently {
+                purgeBatch(db, gids)
+                if (gids.size == PURGE_BATCH) Thread.sleep(PURGE_PAUSE_MS)
             }
-            if (gids.size == PURGE_BATCH) Thread.sleep(PURGE_PAUSE_MS)
+        }
+    }
+
+    private fun purgeBatch(db: SQLiteDatabase, gids: List<Long>) {
+        val list = gids.joinToString(",")
+        db.beginTransaction()
+        try {
+            db.execSQL("DELETE FROM listings WHERE gid IN ($list)")
+            db.execSQL("DELETE FROM guide_ch WHERE gid IN ($list)")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 
