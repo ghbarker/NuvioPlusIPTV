@@ -25,9 +25,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.livetv.sports.GameSourceFilter
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -64,5 +70,32 @@ class GameChannelHeaderTest {
         openFrom(tab, "tab", Key.DirectionDown)
         compose.runOnIdle { open.value = false }
         openFrom(channel, "channel", Key.DirectionUp)
+    }
+
+    @Test
+    fun upAndDownStopAtTheSourcePills() {
+        val channel = FocusRequester()
+        val tab = FocusRequester()
+        val picked = mutableStateOf<GameSourceFilter?>(null)
+        val sorted = mutableStateOf(false)
+        compose.setContent {
+            Column(Modifier.width(650.dp).gamePageFocus(false)) {
+                Box(Modifier.size(100.dp, 42.dp).testTag("tab").focusRequester(tab).focusable())
+                Column {
+                    GameChannelHeader("Channels") { sorted.value = true }
+                    GameSourcePills(GameSourceFilter.ALL) { picked.value = it }
+                }
+                Box(Modifier.fillMaxWidth().height(66.dp).testTag("channel").focusRequester(channel).focusable())
+            }
+        }
+        compose.runOnIdle { channel.requestFocus() }
+        compose.onNodeWithTag("channel").performKeyInput { pressKey(Key.DirectionUp); pressKey(Key.DirectionCenter) }
+        compose.runOnIdle { assertNotNull(picked.value); assertFalse(sorted.value); picked.value = null }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionUp); pressKey(Key.DirectionCenter) }
+        compose.runOnIdle { assertTrue(sorted.value); assertNull(picked.value) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionDown); pressKey(Key.DirectionCenter) }
+        compose.runOnIdle { assertNotNull(picked.value) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithTag("channel").assertIsFocused()
     }
 }

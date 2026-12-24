@@ -27,19 +27,21 @@ internal fun List<ChannelMatch>.filterBySource(filter: GameSourceFilter): List<C
 
 /**
  * The open game's choice. Full screen is another screen, so the game page is built again on the way back:
- * the same game keeps its choice, another game starts from everything.
+ * the same game keeps its choice, another game (or another profile) starts from everything.
  */
 internal object GameSourceChoice {
     private var gameId: String? = null
+    private var profileId = 0
     private var filter = GameSourceFilter.ALL
 
-    fun open(id: String): GameSourceFilter {
-        if (gameId != id) set(id, GameSourceFilter.ALL)
+    fun open(id: String, profile: Int): GameSourceFilter {
+        if (gameId != id || profileId != profile) set(id, GameSourceFilter.ALL, profile)
         return filter
     }
 
-    fun set(id: String, choice: GameSourceFilter) {
+    fun set(id: String, choice: GameSourceFilter, profile: Int) {
         gameId = id
+        profileId = profile
         filter = choice
     }
 }

@@ -44,12 +44,18 @@ class GameSourceFilterTest {
 
     @Test
     fun choiceIsKeptForTheSameGameAndResetByAnother() {
-        GameSourceChoice.set("one", GameSourceFilter.ADDONS)
+        GameSourceChoice.set("one", GameSourceFilter.ADDONS, profile = 1)
         // Back from full screen: the page is built again for the same game.
-        assertEquals(GameSourceFilter.ADDONS, GameSourceChoice.open("one"))
-        assertEquals(GameSourceFilter.ADDONS, GameSourceChoice.open("one"))
-        assertEquals(GameSourceFilter.ALL, GameSourceChoice.open("two"))
-        assertEquals(GameSourceFilter.ALL, GameSourceChoice.open("one"))
+        assertEquals(GameSourceFilter.ADDONS, GameSourceChoice.open("one", profile = 1))
+        assertEquals(GameSourceFilter.ADDONS, GameSourceChoice.open("one", profile = 1))
+        assertEquals(GameSourceFilter.ALL, GameSourceChoice.open("two", profile = 1))
+        assertEquals(GameSourceFilter.ALL, GameSourceChoice.open("one", profile = 1))
+    }
+
+    @Test
+    fun choiceIsNotSharedWithAnotherProfile() {
+        GameSourceChoice.set("one", GameSourceFilter.ADDONS, profile = 1)
+        assertEquals(GameSourceFilter.ALL, GameSourceChoice.open("one", profile = 2))
     }
 
     private fun match(key: String, sourceId: String) = ChannelMatch(

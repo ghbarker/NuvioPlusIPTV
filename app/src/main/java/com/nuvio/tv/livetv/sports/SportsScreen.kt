@@ -2061,12 +2061,12 @@ private fun GamePage(
     } else null
 
     // All / IPTV / Add-ons, when the game has both: applied before anything else is worked out from the list.
-    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id)) }
+    var sourceFilter by remember(ev.id) { mutableStateOf(GameSourceChoice.open(ev.id, viewModel.profile.value)) }
     val showSourceFilter = remember(matches) { matches.hasMixedSources() }
     val activeSourceFilter = remember(matches, sourceFilter) { matches.effectiveSourceFilter(sourceFilter) }
     val sourceMatches = remember(matches, activeSourceFilter) { matches.filterBySource(activeSourceFilter) }
     fun pickSource(choice: GameSourceFilter) {
-        GameSourceChoice.set(ev.id, choice)
+        GameSourceChoice.set(ev.id, choice, viewModel.profile.value)
         sourceFilter = choice
     }
     // "Channels from": the chosen region's channels only, the rest a click away. Worked out from
@@ -2346,7 +2346,11 @@ private fun GamePage(
                             if (above != null) up = above
                             down = first
                         },
-                    ) { pickSource(choice) }
+                    ) {
+                        pickSource(choice)
+                        // The list would stay on the row it showed first, with better ones hidden above it.
+                        channelListState.requestScrollToItem(0)
+                    }
                 }
             }
             // "● 7 of 8 working · checked 2m ago": the stream check's result for the whole list, so the
