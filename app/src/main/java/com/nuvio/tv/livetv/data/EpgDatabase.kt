@@ -1753,6 +1753,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }.onFailure { clearUpQueued.set(false) }
     }
 
+    /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
+    internal fun clearUpNow() = purgeDead()
+
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
      * what an abandoned read left) happens now; the deleting happens in the background.
