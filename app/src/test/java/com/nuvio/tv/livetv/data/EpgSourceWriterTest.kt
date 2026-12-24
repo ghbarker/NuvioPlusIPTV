@@ -180,6 +180,7 @@ class EpgSourceWriterTest {
     }
 
     @Test fun `during an update the next read leaves what was replaced until it is over`() {
+        GuideClearSwitches.later = true
         val old = seedLive()
         database.spareBytes = 0
         database.holdReplaced()
@@ -194,6 +195,7 @@ class EpgSourceWriterTest {
     }
 
     @Test fun `an update first clears what an earlier one left behind`() {
+        GuideClearSwitches.later = true
         seedLive()
         database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
         database.spareBytes = 0
@@ -203,6 +205,7 @@ class EpgSourceWriterTest {
     }
 
     @Test fun `short of storage, what was replaced goes before more is written`() {
+        GuideClearSwitches.later = true
         seedLive()
         database.spareBytes = Long.MAX_VALUE / 2
         database.holdReplaced()
