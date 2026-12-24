@@ -35,6 +35,9 @@ data class XmltvResult(
  */
 object XmltvParser {
 
+    /** Measuring build only: how repeated strings are shared while a part is timed. */
+    @Volatile internal var share: (String) -> String = { it.intern() }
+
     /** Storing the shows failed (see `flush`): never mistaken for a broken file. */
     private class StoreFailed(cause: Exception) : RuntimeException(cause)
 
@@ -318,9 +321,9 @@ object XmltvParser {
             // listings in memory, which is what made huge playlists freeze.
             title = displayTitle(title.orEmpty().ifBlank { "No information" }, newTag),
             description = fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it },
-            category = category?.trim()?.intern(),
-            episode = episode?.intern(),
-            icon = icon?.intern(),
+            category = category?.trim()?.let(share),
+            episode = episode?.let(share),
+            icon = icon?.let(share),
             year = year,
             people = people?.take(12) ?: emptyList(),
             providerProgramId = providerProgramId,
@@ -358,7 +361,7 @@ object XmltvParser {
 
     private fun displayTitle(title: String, newTag: Boolean): String {
         val marked = if (newTag && !saysNew(title)) "$title (New)" else title
-        return if (marked.length <= 80) marked.intern() else marked
+        return if (marked.length <= 80) share(marked) else marked
     }
 
     /** A title that already says it's new (see titleMarks). */

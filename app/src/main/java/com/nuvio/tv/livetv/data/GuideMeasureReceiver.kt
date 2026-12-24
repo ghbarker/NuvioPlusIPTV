@@ -27,6 +27,7 @@ class GuideMeasureReceiver : BroadcastReceiver() {
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
             "parts" -> parts.repository().measureParts()
+            "profile" -> parts.repository().measureProfile(java.io.File(context.getExternalFilesDir(null), "guide-parts.trace"))
             "setup" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
                 parts.preferences().updatePlaylists { listOf(PlaylistSource("measure", "Measure", "$base/list.m3u", useEmbeddedEpg = false)) }

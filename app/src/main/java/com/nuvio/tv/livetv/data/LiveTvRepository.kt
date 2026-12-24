@@ -280,6 +280,27 @@ class LiveTvRepository @Inject constructor(
         }
     }
 
+    /** Measuring build only: a closer look at reading the first guide. The profile is written to [trace]. */
+    fun measureProfile(trace: File) {
+        scope.launch {
+            val settings = prefs.currentSettings()
+            val target = collectEpgTargets().firstOrNull()
+            val file = target?.let { epgFile(it.fileId) }
+            val wanted = target?.let { runCatching { guideDb.sourceState(it.fileId)?.meta?.keys?.toHashSet() }.getOrNull() }
+            if (target == null || file == null || !file.exists() || wanted.isNullOrEmpty()) {
+                LIVE_REPORT.add("Guide profile: nothing stored to compare with")
+                return@launch
+            }
+            val now = System.currentTimeMillis()
+            val windowStart = now - settings.epgPastHours.coerceAtLeast(1) * HOUR - target.shiftMs
+            val windowEnd = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR - target.shiftMs
+            LIVE_REPORT.add("Guide profile: started")
+            runCatching { GuideParts.profile(file, windowStart, windowEnd, wanted, trace) }
+                .onFailure { LIVE_REPORT.add("Guide profile: failed (${it.javaClass.simpleName}: ${it.message?.take(100)})") }
+            LIVE_REPORT.add("Guide profile: done")
+        }
+    }
+
     // Automatic updates run at low priority, so the screen and video stay smooth meanwhile.
     private suspend fun refreshStale() = withContext(BackgroundWork.quietUpdate) { refreshInternal(forcePlaylists = false, forceEpg = false) }
 

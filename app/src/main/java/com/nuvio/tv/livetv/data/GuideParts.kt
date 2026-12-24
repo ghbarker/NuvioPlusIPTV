@@ -63,6 +63,80 @@ internal object GuideParts {
         shows
     }
 
+    /** The XML walk again, also making the strings the reading makes: every text and the shows' attributes. */
+    private fun strings(file: File): Long = open(file).use { input ->
+        val parser = Xml.newPullParser()
+        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+        runCatching { parser.setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) }
+        parser.setInput(input, null)
+        var made = 0L
+        runCatching {
+            var event = parser.eventType
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (event == XmlPullParser.TEXT) made += parser.text.length
+                else if (event == XmlPullParser.START_TAG) {
+                    for (i in 0 until parser.attributeCount) made += parser.getAttributeValue(i).length
+                }
+                event = parser.next()
+            }
+        }
+        made
+    }
+
+    private fun stat(name: String): Long = runCatching { android.os.Debug.getRuntimeStat(name).toLong() }.getOrDefault(0L)
+
+    /**
+     * Splits the reading of one guide further: with strings shared three ways, and once under
+     * Android's sampling profiler, which says which methods the time goes to.
+     */
+    fun profile(file: File, windowStartMs: Long, windowEndMs: Long, wanted: Set<String>, trace: File) {
+        fun read(): Int {
+            var kept = 0
+            open(file).use { input ->
+                XmltvParser.parse(
+                    input, windowStartMs, windowEndMs,
+                    keepUnlisted = { it in wanted },
+                    onPrograms = { _, shows -> kept += shows.size },
+                    selectLater = { it.id in wanted },
+                ) { channels -> if (channels.isEmpty()) null else wanted }
+            }
+            return kept
+        }
+        val normal = XmltvParser.share
+        try {
+            val text = timed { strings(file) }
+            LiveTvLoadReport.add("Guide profile: unzip+XML+strings ${text.ms} ms (gc ${text.gcMs} ms, ${text.value / 1024 / 1024} M characters)")
+            repeat(2) { round ->
+                listOf("as now", "own pool", "not shared").forEach { way ->
+                    XmltvParser.share = when (way) {
+                        "as now" -> normal
+                        "own pool" -> HashMap<String, String>().let { pool ->
+                            { value: String -> pool[value] ?: value.also { if (pool.size < 50_000) pool[it] = it } }
+                        }
+                        else -> { value: String -> value }
+                    }
+                    System.gc()
+                    Thread.sleep(2_000)
+                    val bytes = stat("art.gc.bytes-allocated")
+                    val count = stat("art.gc.gc-count")
+                    val pass = timed { read() }
+                    LiveTvLoadReport.add(
+                        "Guide profile: round ${round + 1}, $way: whole reading ${pass.ms} ms, gc ${pass.gcMs} ms " +
+                            "in ${stat("art.gc.gc-count") - count} runs, ${(stat("art.gc.bytes-allocated") - bytes) / 1024 / 1024} MB made, ${pass.value} kept"
+                    )
+                }
+            }
+            XmltvParser.share = normal
+            System.gc()
+            Thread.sleep(2_000)
+            android.os.Debug.startMethodTracingSampling(trace.absolutePath, 64 * 1024 * 1024, 1_000)
+            val traced = try { timed { read() } } finally { android.os.Debug.stopMethodTracing() }
+            LiveTvLoadReport.add("Guide profile: under the profiler ${traced.ms} ms, wrote ${trace.name} (${trace.length() / 1024} KB)")
+        } finally {
+            XmltvParser.share = normal
+        }
+    }
+
     fun run(
         name: String,
         file: File,
