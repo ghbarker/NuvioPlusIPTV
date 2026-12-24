@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV в Современном макете</string>
+    <string name="home_live_keep">Не останавливать Live TV на главном экране</string>
+    <string name="home_live_keep_hint">Предпросмотр из программы остаётся справа, пока вы выбираете фильмы и сериалы.</string>
+    <string name="home_live_rows">Предпросмотр каналов на главном экране</string>
+    <string name="home_live_rows_hint">Нажмите OK на канале для предпросмотра. Ещё раз OK — на весь экран. «Назад» возвращает к программе.</string>
+    <string name="home_live_mute">Без звука в предпросмотре на главном экране</string>
+    <string name="home_live_mute_hint">Звук вернётся, когда вы вернётесь в Live TV.</string>
+    <string name="home_live_timeout">Время предпросмотра на главном экране</string>
+    <string name="home_live_timeout_hint">Останавливает прямой эфир через это время на главном экране.</string>
+    <string name="home_live_never">Никогда</string>
+    <string name="home_live_error">Канал недоступен. Выберите его ещё раз, чтобы повторить.</string>
+    <string name="iptv_od_err_link">Источник вернул HTTP %1$d. Выберите его ещё раз, чтобы получить новую ссылку.</string>
+    <string name="iptv_od_err_transfer">Соединение прервалось. Повторите загрузку или выберите другой источник.</string>
+    <string name="iptv_od_err_write">Не удалось сохранить загрузку. Проверьте свободное место и снова подключите диск или сетевую папку.</string>
+    <string name="iptv_settings_sports_only">Только в «Спорт-хабе»</string>
+    <string name="iptv_settings_sports_only_value">Только в «Спорт-хабе»: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Скрыть эти каналы из Live TV. «Спорт-хаб» по-прежнему сможет их находить и включать.</string>
+    <string name="mui_disp_artwork">Изображение на панели информации</string>
+    <string name="mui_disp_artwork_note">Выключите, чтобы увеличить предпросмотр</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV moderniame pradiniame ekrane</string>
+    <string name="home_live_keep">Tęsti Live TV pradiniame ekrane</string>
+    <string name="home_live_keep_hint">Programos peržiūra lieka dešinėje, kol naršote filmus ir serialus.</string>
+    <string name="home_live_rows">Kanalų peržiūra pradiniame ekrane</string>
+    <string name="home_live_rows_hint">Paspauskite OK ant kanalo, kad jį peržiūrėtumėte. Dar kartą OK – visas ekranas. „Atgal“ grąžina į programą.</string>
+    <string name="home_live_mute">Nutildyti peržiūrą pradiniame ekrane</string>
+    <string name="home_live_mute_hint">Garsas grįžta, kai grįžtate į Live TV.</string>
+    <string name="home_live_timeout">Peržiūros pradiniame ekrane trukmė</string>
+    <string name="home_live_timeout_hint">Sustabdo tiesioginę transliaciją po tiek laiko pradiniame ekrane.</string>
+    <string name="home_live_never">Niekada</string>
+    <string name="home_live_error">Kanalas neprieinamas. Pasirinkite jį dar kartą, kad bandytumėte iš naujo.</string>
+    <string name="iptv_od_err_link">Šaltinis grąžino HTTP %1$d. Pasirinkite šaltinį dar kartą, kad gautumėte naują nuorodą.</string>
+    <string name="iptv_od_err_transfer">Ryšys nutrūko. Bandykite atsisiųsti dar kartą arba pasirinkite kitą šaltinį.</string>
+    <string name="iptv_od_err_write">Nepavyko išsaugoti atsisiuntimo. Patikrinkite laisvą vietą ir iš naujo prijunkite diską arba tinklo aplanką.</string>
+    <string name="iptv_settings_sports_only">Tik Sporto centre</string>
+    <string name="iptv_settings_sports_only_value">Tik Sporto centre: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Slėpti šiuos kanalus iš Live TV. Sporto centras vis tiek gali juos rasti ir leisti.</string>
+    <string name="mui_disp_artwork">Informacijos skydelio paveikslėlis</string>
+    <string name="mui_disp_artwork_note">Išjunkite, kad peržiūra būtų didesnė</string>
+</resources>

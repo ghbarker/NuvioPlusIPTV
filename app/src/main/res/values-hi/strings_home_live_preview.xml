@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">मॉडर्न होम पर Live TV</string>
+    <string name="home_live_keep">होम पर Live TV चलता रखें</string>
+    <string name="home_live_keep_hint">फ़िल्में और शो देखते समय गाइड का प्रीव्यू दाईं ओर रहता है।</string>
+    <string name="home_live_rows">होम पर चैनलों का प्रीव्यू</string>
+    <string name="home_live_rows_hint">प्रीव्यू के लिए चैनल पर OK दबाएँ। फ़ुलस्क्रीन के लिए फिर OK दबाएँ। बैक गाइड पर ले जाता है।</string>
+    <string name="home_live_mute">होम प्रीव्यू की आवाज़ बंद करें</string>
+    <string name="home_live_mute_hint">Live TV पर लौटने पर आवाज़ वापस आ जाती है।</string>
+    <string name="home_live_timeout">होम प्रीव्यू की समय सीमा</string>
+    <string name="home_live_timeout_hint">होम पर इतने समय बाद लाइव स्ट्रीम बंद हो जाती है।</string>
+    <string name="home_live_never">कभी नहीं</string>
+    <string name="home_live_error">चैनल उपलब्ध नहीं है। फिर कोशिश करने के लिए चैनल दोबारा चुनें।</string>
+    <string name="iptv_od_err_link">सोर्स ने HTTP %1$d लौटाया। नया लिंक पाने के लिए सोर्स फिर से चुनें।</string>
+    <string name="iptv_od_err_transfer">कनेक्शन टूट गया। डाउनलोड फिर से आज़माएँ या दूसरा सोर्स चुनें।</string>
+    <string name="iptv_od_err_write">डाउनलोड सेव नहीं हो सका। खाली जगह जाँचें और ड्राइव या नेटवर्क फ़ोल्डर फिर से कनेक्ट करें।</string>
+    <string name="iptv_settings_sports_only">सिर्फ़ Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">सिर्फ़ Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">इन चैनलों को Live TV से छिपाएँ। Sports Hub इन्हें फिर भी ढूँढ और चला सकता है।</string>
+    <string name="mui_disp_artwork">जानकारी पैनल की तस्वीर</string>
+    <string name="mui_disp_artwork_note">बड़े प्रीव्यू के लिए बंद करें</string>
+</resources>

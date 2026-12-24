@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV w Modern Home</string>
+    <string name="home_live_keep">Odtwarzaj Live TV dalej na stronie głównej</string>
+    <string name="home_live_keep_hint">Podgląd z przewodnika zostaje po prawej, gdy przeglądasz filmy i seriale.</string>
+    <string name="home_live_rows">Podgląd kanałów na stronie głównej</string>
+    <string name="home_live_rows_hint">Naciśnij OK na kanale, aby go podejrzeć. Ponowne OK otwiera pełny ekran. Wstecz wraca do przewodnika.</string>
+    <string name="home_live_mute">Wycisz podgląd na stronie głównej</string>
+    <string name="home_live_mute_hint">Dźwięk wraca po powrocie do Live TV.</string>
+    <string name="home_live_timeout">Limit czasu podglądu na stronie głównej</string>
+    <string name="home_live_timeout_hint">Zatrzymuje transmisję na żywo po tym czasie na stronie głównej.</string>
+    <string name="home_live_never">Nigdy</string>
+    <string name="home_live_error">Kanał niedostępny. Wybierz go ponownie, aby spróbować jeszcze raz.</string>
+    <string name="iptv_od_err_link">Źródło zwróciło HTTP %1$d. Wybierz je ponownie, aby uzyskać nowy link.</string>
+    <string name="iptv_od_err_transfer">Połączenie zostało przerwane. Ponów pobieranie lub wybierz inne źródło.</string>
+    <string name="iptv_od_err_write">Nie udało się zapisać pobrania. Sprawdź wolne miejsce i połącz ponownie dysk lub folder sieciowy.</string>
+    <string name="iptv_settings_sports_only">Tylko w Sport</string>
+    <string name="iptv_settings_sports_only_value">Tylko w Sport: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ukryj te kanały w Live TV. Sport nadal może je znaleźć i odtworzyć.</string>
+    <string name="mui_disp_artwork">Obraz w panelu informacji</string>
+    <string name="mui_disp_artwork_note">Wyłącz, aby powiększyć podgląd</string>
+</resources>

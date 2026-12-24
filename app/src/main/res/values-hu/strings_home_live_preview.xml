@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV a Modern kezdőlapon</string>
+    <string name="home_live_keep">Live TV folytatása a kezdőlapon</string>
+    <string name="home_live_keep_hint">A műsorújság előnézete jobb oldalon marad, amíg filmek és sorozatok között böngészel.</string>
+    <string name="home_live_rows">Csatornák előnézete a kezdőlapon</string>
+    <string name="home_live_rows_hint">Nyomj OK-t egy csatornán az előnézethez. Újabb OK: teljes képernyő. A Vissza a műsorújsághoz visz.</string>
+    <string name="home_live_mute">Kezdőlapi előnézet némítása</string>
+    <string name="home_live_mute_hint">A hang visszatér, amikor visszalépsz a Live TV-be.</string>
+    <string name="home_live_timeout">Kezdőlapi előnézet időkorlátja</string>
+    <string name="home_live_timeout_hint">Ennyi idő után leállítja az élő adást a kezdőlapon.</string>
+    <string name="home_live_never">Soha</string>
+    <string name="home_live_error">A csatorna nem elérhető. Válaszd ki újra a próbálkozáshoz.</string>
+    <string name="iptv_od_err_link">A forrás HTTP %1$d választ adott. Válaszd ki újra a forrást az új linkhez.</string>
+    <string name="iptv_od_err_transfer">A kapcsolat megszakadt. Próbáld újra a letöltést, vagy válassz másik forrást.</string>
+    <string name="iptv_od_err_write">A letöltést nem sikerült menteni. Ellenőrizd a szabad helyet, és csatlakoztasd újra a meghajtót vagy a hálózati mappát.</string>
+    <string name="iptv_settings_sports_only">Csak a Sport Hub</string>
+    <string name="iptv_settings_sports_only_value">Csak a Sport Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Elrejti ezeket a csatornákat a Live TV-ből. A Sport Hub továbbra is megtalálja és lejátssza őket.</string>
+    <string name="mui_disp_artwork">Kép az infópanelen</string>
+    <string name="mui_disp_artwork_note">Kapcsold ki a nagyobb előnézethez</string>
+</resources>

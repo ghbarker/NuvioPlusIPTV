@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV בדף הבית המודרני</string>
+    <string name="home_live_keep">המשך הפעלת Live TV בדף הבית</string>
+    <string name="home_live_keep_hint">התצוגה המקדימה של הלוח נשארת בצד ימין בזמן עיון בסרטים ובסדרות.</string>
+    <string name="home_live_rows">תצוגה מקדימה של ערוצים בדף הבית</string>
+    <string name="home_live_rows_hint">לחיצה על OK בערוץ מציגה תצוגה מקדימה. לחיצה נוספת על OK עוברת למסך מלא. חזרה מובילה ללוח השידורים.</string>
+    <string name="home_live_mute">השתקת התצוגה המקדימה בדף הבית</string>
+    <string name="home_live_mute_hint">הקול חוזר בחזרה אל Live TV.</string>
+    <string name="home_live_timeout">מגבלת זמן לתצוגה המקדימה בדף הבית</string>
+    <string name="home_live_timeout_hint">עצירת השידור החי לאחר פרק זמן זה בדף הבית.</string>
+    <string name="home_live_never">אף פעם</string>
+    <string name="home_live_error">הערוץ אינו זמין. יש לבחור בו שוב כדי לנסות שוב.</string>
+    <string name="iptv_od_err_link">המקור החזיר HTTP %1$d. יש לבחור שוב את המקור כדי לקבל קישור חדש.</string>
+    <string name="iptv_od_err_transfer">החיבור נקטע. יש לנסות שוב את ההורדה או לבחור מקור אחר.</string>
+    <string name="iptv_od_err_write">לא ניתן לשמור את ההורדה. יש לבדוק את המקום הפנוי ולחבר מחדש את הכונן או את תיקיית הרשת.</string>
+    <string name="iptv_settings_sports_only">מרכז הספורט בלבד</string>
+    <string name="iptv_settings_sports_only_value">מרכז הספורט בלבד: %1$s</string>
+    <string name="iptv_settings_sports_only_help">הסתרת ערוצים אלה מ-Live TV. מרכז הספורט עדיין יכול למצוא ולהפעיל אותם.</string>
+    <string name="mui_disp_artwork">תמונה בלוח המידע</string>
+    <string name="mui_disp_artwork_note">כיבוי לתצוגה מקדימה גדולה יותר</string>
+</resources>

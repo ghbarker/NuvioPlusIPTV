@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV på Moderne Hjem</string>
+    <string name="home_live_keep">Lad Live TV spille på Hjem</string>
+    <string name="home_live_keep_hint">Forhåndsvisningen fra guiden bliver til højre, mens du kigger på film og serier.</string>
+    <string name="home_live_rows">Forhåndsvis kanaler på Hjem</string>
+    <string name="home_live_rows_hint">Tryk OK på en kanal for at forhåndsvise den. Tryk OK igen for fuld skærm. Tilbage går til guiden.</string>
+    <string name="home_live_mute">Slå lyden fra i forhåndsvisningen på Hjem</string>
+    <string name="home_live_mute_hint">Lyden kommer igen, når du går tilbage til Live TV.</string>
+    <string name="home_live_timeout">Tidsgrænse for forhåndsvisning på Hjem</string>
+    <string name="home_live_timeout_hint">Stopper livestreamen efter så lang tid på Hjem.</string>
+    <string name="home_live_never">Aldrig</string>
+    <string name="home_live_error">Kanalen er ikke tilgængelig. Vælg den igen for at prøve igen.</string>
+    <string name="iptv_od_err_link">Kilden svarede med HTTP %1$d. Vælg kilden igen for at få et nyt link.</string>
+    <string name="iptv_od_err_transfer">Forbindelsen blev afbrudt. Prøv at downloade igen, eller vælg en anden kilde.</string>
+    <string name="iptv_od_err_write">Downloaden kunne ikke gemmes. Tjek den ledige plads, og tilslut drevet eller netværksmappen igen.</string>
+    <string name="iptv_settings_sports_only">Kun Sportshubben</string>
+    <string name="iptv_settings_sports_only_value">Kun Sportshubben: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Skjul disse kanaler i Live TV. Sportshubben kan stadig finde og afspille dem.</string>
+    <string name="mui_disp_artwork">Billede i infopanelet</string>
+    <string name="mui_disp_artwork_note">Slå fra for en større forhåndsvisning</string>
+</resources>

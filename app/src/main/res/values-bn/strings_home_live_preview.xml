@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">মডার্ন হোমে Live TV</string>
+    <string name="home_live_keep">হোমে Live TV চালু রাখুন</string>
+    <string name="home_live_keep_hint">মুভি ও সিরিজ দেখার সময় গাইডের প্রিভিউ ডানদিকে থাকে।</string>
+    <string name="home_live_rows">হোমে চ্যানেলের প্রিভিউ</string>
+    <string name="home_live_rows_hint">প্রিভিউ দেখতে চ্যানেলে OK চাপুন। ফুলস্ক্রিনের জন্য আবার OK চাপুন। ব্যাক চাপলে গাইডে ফিরবেন।</string>
+    <string name="home_live_mute">হোম প্রিভিউর শব্দ বন্ধ করুন</string>
+    <string name="home_live_mute_hint">Live TV-তে ফিরলে শব্দ আবার চালু হয়।</string>
+    <string name="home_live_timeout">হোম প্রিভিউর সময়সীমা</string>
+    <string name="home_live_timeout_hint">হোমে এতক্ষণ থাকার পর লাইভ স্ট্রিম বন্ধ হয়।</string>
+    <string name="home_live_never">কখনো নয়</string>
+    <string name="home_live_error">চ্যানেলটি পাওয়া যাচ্ছে না। আবার চেষ্টা করতে চ্যানেলটি আবার বাছুন।</string>
+    <string name="iptv_od_err_link">সোর্স HTTP %1$d ফেরত দিয়েছে। নতুন লিংক পেতে সোর্সটি আবার বাছুন।</string>
+    <string name="iptv_od_err_transfer">সংযোগ বিচ্ছিন্ন হয়েছে। আবার ডাউনলোড করুন বা অন্য সোর্স বাছুন।</string>
+    <string name="iptv_od_err_write">ডাউনলোড সেভ করা যায়নি। খালি জায়গা দেখুন এবং ড্রাইভ বা নেটওয়ার্ক ফোল্ডার আবার সংযুক্ত করুন।</string>
+    <string name="iptv_settings_sports_only">শুধু স্পোর্টস হাব</string>
+    <string name="iptv_settings_sports_only_value">শুধু স্পোর্টস হাব: %1$s</string>
+    <string name="iptv_settings_sports_only_help">এই চ্যানেলগুলো Live TV থেকে লুকান। স্পোর্টস হাব তবুও এগুলো খুঁজে চালাতে পারবে।</string>
+    <string name="mui_disp_artwork">ইনফো প্যানেলের ছবি</string>
+    <string name="mui_disp_artwork_note">বড় প্রিভিউর জন্য বন্ধ করুন</string>
+</resources>
