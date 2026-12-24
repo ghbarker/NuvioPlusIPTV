@@ -96,6 +96,26 @@ class GuideRefreshRepositoryTest {
     @Suppress("UNCHECKED_CAST") private fun <T> field(name: String): T =
         LiveTvRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as T
 
+    @Test fun pastShowsMoveWithAChangedGuideTimeShift() = runBlocking {
+        val hour = 3_600_000L
+        val old = show(0, fixtureNow - 5 * hour, fixtureNow - 4 * hour, "Aired")
+        val current = show(0, fixtureNow - 60_000, fixtureNow + 3 * hour, "Current")
+        fun times(name: String) = database.channelRange(repository.channels.value.first { it.tvgId == "c0" }.key, 0, Long.MAX_VALUE)
+            .filter { it.title == name }.map { Math.round((it.startMs - fixtureNow) / hour.toDouble()) }
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + old + current + "</tv>" }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+        // The same file, moved: listed once, at the new time.
+        guides = guides.map { it.copy(shiftMinutes = 120) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-3L), times("Aired"))
+        // The provider's file no longer has it: carried over from the stored guide, and moved.
+        bodies["/guide.xml"] = { "<tv>" + named(0..39) + current + "</tv>" }
+        guides = guides.map { it.copy(shiftMinutes = 0) }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(listOf(-5L), times("Aired"))
+    }
+
     @After fun cleanup() {
         releaseSecond?.countDown()
         BackgroundWork.nuvioPlaying.value = false
