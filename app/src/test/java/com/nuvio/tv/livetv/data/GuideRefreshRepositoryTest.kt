@@ -52,6 +52,7 @@ class GuideRefreshRepositoryTest {
         GuideClearSwitches.later = true
         GuideClearSwitches.quick = true
         GuideClearSwitches.early = true
+        GuideClearSwitches.after = true
         // TV's data-only JVM target does not package app string resources.
         val labels = mockk<Context>(relaxed = true)
         every { labels.getString(any(), *anyVararg()) } returns "Fixture update status"
@@ -145,6 +146,7 @@ class GuideRefreshRepositoryTest {
         GuideClearSwitches.later = false
         GuideClearSwitches.quick = false
         GuideClearSwitches.early = false
+        GuideClearSwitches.after = false
         releaseSecond?.countDown()
         BackgroundWork.nuvioPlaying.value = false
         if (::owner.isInitialized) runBlocking { owner.coroutineContext[Job]!!.cancelAndJoin() }

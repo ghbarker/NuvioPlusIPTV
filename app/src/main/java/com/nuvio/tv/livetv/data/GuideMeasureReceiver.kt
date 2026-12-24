@@ -26,10 +26,11 @@ class GuideMeasureReceiver : BroadcastReceiver() {
         when (step) {
             "load" -> parts.repository().ensureLoaded()
             "update" -> {
-                GuideClearSwitches.later = intent.getBooleanExtra("later", false)
+                GuideClearSwitches.after = intent.getBooleanExtra("after", false)
+                GuideClearSwitches.later = intent.getBooleanExtra("later", false) || GuideClearSwitches.after
                 GuideClearSwitches.quick = intent.getBooleanExtra("quick", false)
                 GuideClearSwitches.early = intent.getBooleanExtra("early", false)
-                LiveTvLoadReport.add("Measure: later=${GuideClearSwitches.later} quick=${GuideClearSwitches.quick} early=${GuideClearSwitches.early}")
+                LiveTvLoadReport.add("Measure: later=${GuideClearSwitches.later} quick=${GuideClearSwitches.quick} early=${GuideClearSwitches.early} after=${GuideClearSwitches.after}")
                 parts.repository().refreshEpgOnly()
             }
             "setup" -> CoroutineScope(Dispatchers.IO).launch {

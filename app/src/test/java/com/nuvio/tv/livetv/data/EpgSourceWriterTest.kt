@@ -179,6 +179,39 @@ class EpgSourceWriterTest {
         assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
     }
 
+    @Test fun `during an update the next read leaves what was replaced until it is over`() {
+        val old = seedLive()
+        database.spareBytes = 0
+        database.holdReplaced()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        database.startSource("other").apply {
+            assertEquals(old.size.toLong(), scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 3)"))
+            finish("next", channels(), emptySet())
+        }
+        assertEquals(listOf(program(500)), database.channelRange(channel, -1, Long.MAX_VALUE))
+        database.clearUpNow()
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+    }
+
+    @Test fun `an update first clears what an earlier one left behind`() {
+        seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        database.spareBytes = 0
+        database.holdReplaced()
+        database.startSource("other").apply { finish("next", channels(), emptySet()) }
+        assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
+    }
+
+    @Test fun `short of storage, what was replaced goes before more is written`() {
+        seedLive()
+        database.spareBytes = Long.MAX_VALUE / 2
+        database.holdReplaced()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        assertTrue(scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3") > 0)
+        database.startSource("other").apply { finish("next", channels(), emptySet()) }
+        assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
+    }
+
     @Test fun `the next guide read clears what the last one left`() {
         GuideClearSwitches.later = true
         seedLive()

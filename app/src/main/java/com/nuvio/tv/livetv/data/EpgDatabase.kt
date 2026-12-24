@@ -975,7 +975,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead(hurry, "before reading the next guide")
+            // During an update what's replaced stays until it's over, unless an earlier update
+            // left some behind (never more than one old copy) or there's no room for two.
+            if (!holding || leftOver || shortOfSpace(db)) {
+                purgeDead(hurry, "before reading the next guide")
+                leftOver = false
+            }
             db.beginTransaction()
         }
 
@@ -1662,7 +1667,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * While [hurry] says so (a guide update waiting on this, with nothing playing) a batch is
      * deleted at the caller's own priority, with no break after it.
      */
-    private fun purgeDead(hurry: () -> Boolean = { false }, where: String = "elsewhere") {
+    private fun purgeDead(hurry: () -> Boolean = { false }, where: String = "elsewhere", mayContinue: () -> Boolean = { true }) {
         val db = writableDatabase
         // Measuring build only.
         val started = System.nanoTime()
@@ -1676,7 +1681,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                     "paused $pausedMs ms, $quickBatches of $batches batches without pauses"
             )
         }
-        while (true) {
+        while (mayContinue()) {
             val gids = ArrayList<Long>()
             db.rawQuery("SELECT gid FROM guide_ch WHERE state = $DEAD LIMIT $PURGE_BATCH", null).use { c -> while (c.moveToNext()) gids += c.getLong(0) }
             if (gids.isEmpty()) return report()
@@ -1692,6 +1697,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 }
             }
         }
+        report()
     }
 
     private fun purgeBatch(db: SQLiteDatabase, gids: List<Long>) {
@@ -1771,7 +1777,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 try {
                     Thread.sleep(CLEAR_UP_DELAY_MS)
                     clearUpQueued.set(false)
-                    runCatching { purgeDead(where = "in the background"); emptyOut() }
+                    runCatching {
+                        // An update that started meanwhile deletes what's left when it's over.
+                        purgeDead(where = "in the background") { !holding }
+                        emptyOut()
+                    }
                 } catch (_: InterruptedException) {
                     clearUpQueued.set(false)
                 }
@@ -1779,8 +1789,47 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }.onFailure { clearUpQueued.set(false) }
     }
 
-    /** A guide update is over: what its last read replaced is deleted in the background. */
-    fun clearUpSoon() = clearUpLater()
+    /** A guide update is under way: what it replaces isn't deleted until it's over. */
+    @Volatile private var holding = false
+
+    /** An update found listings an earlier one replaced and never got to delete. */
+    @Volatile private var leftOver = false
+
+    /** Room to keep free beside a second copy of the guide before old listings may wait. */
+    internal var spareBytes = SPARE_BYTES
+
+    /** A guide update starts reading: see [clearUpSoon], which ends this. */
+    fun holdReplaced() {
+        leftOver = runCatching {
+            readableDatabase.rawQuery("SELECT 1 FROM guide_ch WHERE state = $DEAD LIMIT 1", null).use { it.moveToFirst() }
+        }.getOrDefault(true)
+        holding = true
+    }
+
+    /** A guide update is over: everything it replaced is deleted in the background. */
+    fun clearUpSoon() {
+        // Measuring build only: how big the database got.
+        runCatching {
+            val db = writableDatabase
+            fun mb(file: String) = java.io.File(file).length() / 1_048_576
+            val vacuum = db.rawQuery("PRAGMA auto_vacuum", null).use { if (it.moveToFirst()) it.getInt(0) else -1 }
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Guide database: ${mb(db.path!!)} MB and ${mb(db.path + "-wal")} MB write-ahead at the end of the update, " +
+                    "auto_vacuum $vacuum, ${java.io.File(db.path!!).parentFile!!.usableSpace / 1_048_576} MB storage free"
+            )
+        }
+        holding = false
+        clearUpLater()
+    }
+
+    /** Whether the storage can't take a second copy of the guide: what's replaced goes first then. */
+    private fun shortOfSpace(db: SQLiteDatabase): Boolean = runCatching {
+        fun pragma(name: String): Long = db.rawQuery("PRAGMA $name", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+        val page = pragma("page_size")
+        val free = pragma("freelist_count") * page
+        val used = pragma("page_count") * page - free
+        java.io.File(db.path!!).parentFile!!.usableSpace + free < used + spareBytes
+    }.getOrDefault(true)
 
     /** The clear-up [clearUpSoon] leaves for later, done now ([hurry]: see [purgeDead]). */
     internal fun clearUpNow(hurry: () -> Boolean = { false }) = purgeDead(hurry, "before the last wait")
@@ -2070,6 +2119,7 @@ private const val SCAN_GIDS = 32
 
 /** Guide channels whose listings are deleted in one step. */
 private const val PURGE_BATCH = 40
+private const val SPARE_BYTES = 256L * 1024 * 1024
 /** Channel links read per query: well inside one read's worth, however long the channel names. */
 private const val LINK_PAGE = 1000
 private const val LINK_READ_TRIES = 3

@@ -8,4 +8,6 @@ internal object GuideClearSwitches {
     @Volatile var quick = false
     /** With [later]: clear out while the last guide is still being read. */
     @Volatile var early = false
+    /** What an update replaces is deleted only after the whole update (turns [later] on too). */
+    @Volatile var after = false
 }

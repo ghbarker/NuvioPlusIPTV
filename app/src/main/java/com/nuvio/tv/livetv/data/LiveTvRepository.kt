@@ -3777,6 +3777,7 @@ class LiveTvRepository @Inject constructor(
         // What an earlier run left when it was interrupted (the app closed mid-update) is marked for
         // clearing up; the deleting itself happens in the background, after the guide is on screen.
         guideDb.tidy()
+        if (GuideClearSwitches.after) guideDb.holdReplaced()
 
         /**
          * One guide file as far as matching goes: its channel list, what's known about each guide
