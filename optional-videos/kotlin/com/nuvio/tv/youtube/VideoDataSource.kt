@@ -38,6 +38,7 @@ internal class VideoSource(private val http: DataSource, private val allowLocalM
             "nuvio-video" -> local
             else -> throw IOException("Unsupported video reference")
         }
+        ForcedForbidden.check(dataSpec)
         active = source
         return source.open(dataSpec)
     }
@@ -55,5 +56,23 @@ internal class VideoSource(private val http: DataSource, private val allowLocalM
         val source = active
         active = null
         source?.close()
+    }
+}
+
+/** Device test build only: YouTube's first client answers 403 from 25 seconds after its first request. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private object ForcedForbidden {
+    @Volatile private var firstAt = 0L
+    fun check(spec: DataSpec) {
+        val uri = spec.uri
+        if (uri.scheme != "https" || uri.host?.endsWith("googlevideo.com") != true) return
+        val client = Regex("[?&/]c[=/]([A-Za-z0-9_]+)").find(uri.toString())?.groupValues?.get(1)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (client != "VISIONOS") { android.util.Log.i("Forced403", "request by $client allowed"); return }
+        if (firstAt == 0L) firstAt = now
+        if (now - firstAt < 25_000L) return
+        android.util.Log.i("Forced403", "403 for $client")
+        throw androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException(
+            403, "Forced", null, emptyMap(), spec, ByteArray(0))
     }
 }
