@@ -3,7 +3,7 @@
 Run hourly by the Windows task "Nuvio dev sync". What happened last is in STATUS.txt, history in sync.log.
 Anything unexpected (conflict, failed build, dev changed by someone else) leaves dev as it was.
 """
-import datetime, json, os, re, subprocess, sys
+import datetime, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parent
@@ -76,7 +76,9 @@ def build():
             raise Stop("The build took too long and was stopped. See build.log.", True)
     if code:
         text = (HOME / "build.log").read_text(encoding="utf-8", errors="replace").splitlines()
-        errors = [l for l in text if l.startswith("e: ") or "went wrong" in l][:10] or text[-10:]
+        errors = [l for l in text if l.startswith("e: ")][:10]
+        at = next((i for i, l in enumerate(text) if "went wrong" in l), None)
+        errors += text[at + 1:at + 5] if at is not None else text[-10:] if not errors else []
         raise Stop("It doesn't build, so dev was left alone. See build.log.\n" + "\n".join(errors), True)
 
 
@@ -111,7 +113,7 @@ def sync(state, again):
     state["key"] = key = brian + " " + " ".join(f"{n}:{s}" for n, s in prs)
     if key == state.get("done"):
         return old, "Nothing new."
-    if key == state.get("failed") and not again:
+    if key == state.get("failed") and not again and time.time() - state.get("failed_at", 0) < 6 * 3600:
         raise Stop(state.get("why", "Same problem as last time."), True)
 
     for n, sha in prs:
@@ -160,6 +162,8 @@ def main():
         except Stop as e:
             sha, text = state["dev"], "STOPPED: " + str(e).removeprefix("STOPPED: ")
             if e.remember:
+                if state.get("failed") != state["key"] or str(e) != state.get("why") or time.time() - state.get("failed_at", 0) >= 6 * 3600:
+                    state["failed_at"] = time.time()
                 state.update(failed=state["key"], why=str(e))
         state.pop("key", None)
         tmp = STATE.with_suffix(".tmp")
