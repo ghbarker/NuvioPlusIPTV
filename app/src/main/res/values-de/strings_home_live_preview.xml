@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV auf Modern Home</string>
+    <string name="home_live_keep">Live TV auf der Startseite weiterlaufen lassen</string>
+    <string name="home_live_keep_hint">Die Vorschau aus dem Programm bleibt rechts, während du Filme und Serien durchsuchst.</string>
+    <string name="home_live_rows">Sendervorschau auf der Startseite</string>
+    <string name="home_live_rows_hint">Drücke OK auf einem Sender für die Vorschau. Noch einmal OK öffnet das Vollbild. Zurück führt zum Programm.</string>
+    <string name="home_live_mute">Vorschau auf der Startseite stummschalten</string>
+    <string name="home_live_mute_hint">Der Ton kommt zurück, wenn du zu Live TV zurückkehrst.</string>
+    <string name="home_live_timeout">Zeitlimit für die Vorschau auf der Startseite</string>
+    <string name="home_live_timeout_hint">Beendet den Livestream nach dieser Zeit auf der Startseite.</string>
+    <string name="home_live_never">Nie</string>
+    <string name="home_live_error">Sender nicht verfügbar. Wähle ihn noch einmal aus, um es erneut zu versuchen.</string>
+    <string name="iptv_od_err_link">Die Quelle hat HTTP %1$d gemeldet. Wähle die Quelle noch einmal aus, um einen neuen Link zu erhalten.</string>
+    <string name="iptv_od_err_transfer">Die Verbindung wurde unterbrochen. Versuche den Download erneut oder wähle eine andere Quelle.</string>
+    <string name="iptv_od_err_write">Der Download konnte nicht gespeichert werden. Prüfe den freien Speicher und verbinde das Laufwerk oder den Netzwerkordner erneut.</string>
+    <string name="iptv_settings_sports_only">Nur Sports Hub</string>
+    <string name="iptv_settings_sports_only_value">Nur Sports Hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Diese Sender in Live TV ausblenden. Der Sports Hub kann sie weiterhin finden und abspielen.</string>
+    <string name="mui_disp_artwork">Bild im Infobereich</string>
+    <string name="mui_disp_artwork_note">Ausschalten für eine größere Vorschau</string>
+</resources>

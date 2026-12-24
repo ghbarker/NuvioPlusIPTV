@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">现代首页上的 Live TV</string>
+    <string name="home_live_keep">在首页继续播放 Live TV</string>
+    <string name="home_live_keep_hint">浏览电影和剧集时，指南的预览画面保留在右侧。</string>
+    <string name="home_live_rows">在首页预览频道</string>
+    <string name="home_live_rows_hint">在频道上按 OK 预览，再按 OK 全屏观看。按返回键回到节目指南。</string>
+    <string name="home_live_mute">首页预览静音</string>
+    <string name="home_live_mute_hint">返回 Live TV 时恢复声音。</string>
+    <string name="home_live_timeout">首页预览时限</string>
+    <string name="home_live_timeout_hint">在首页停留这段时间后停止直播。</string>
+    <string name="home_live_never">从不</string>
+    <string name="home_live_error">频道不可用。请重新选择该频道重试。</string>
+    <string name="iptv_od_err_link">来源返回 HTTP %1$d。请重新选择来源以获取新链接。</string>
+    <string name="iptv_od_err_transfer">连接中断。请重试下载或选择其他来源。</string>
+    <string name="iptv_od_err_write">无法保存下载。请检查可用空间，并重新连接硬盘或网络文件夹。</string>
+    <string name="iptv_settings_sports_only">仅体育中心</string>
+    <string name="iptv_settings_sports_only_value">仅体育中心: %1$s</string>
+    <string name="iptv_settings_sports_only_help">在 Live TV 中隐藏这些频道。体育中心仍可查找并播放它们。</string>
+    <string name="mui_disp_artwork">信息面板图片</string>
+    <string name="mui_disp_artwork_note">关闭后预览画面更大</string>
+</resources>

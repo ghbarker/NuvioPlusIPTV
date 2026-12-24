@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Modern Ana düzeninde Live TV</string>
+    <string name="home_live_keep">Ana ekranda Live TV\'yi oynatmaya devam et</string>
+    <string name="home_live_keep_hint">Film ve dizilere göz atarken rehber önizlemesi sağda kalır.</string>
+    <string name="home_live_rows">Ana ekranda kanal önizlemesi</string>
+    <string name="home_live_rows_hint">Önizlemek için bir kanalda OK\'a basın. Tam ekran için yeniden OK\'a basın. Geri tuşu rehbere döner.</string>
+    <string name="home_live_mute">Ana ekran önizlemesinin sesini kapat</string>
+    <string name="home_live_mute_hint">Live TV\'ye döndüğünüzde ses geri gelir.</string>
+    <string name="home_live_timeout">Ana ekran önizleme süresi</string>
+    <string name="home_live_timeout_hint">Ana ekranda bu süre geçince canlı yayını durdurur.</string>
+    <string name="home_live_never">Asla</string>
+    <string name="home_live_error">Kanal kullanılamıyor. Yeniden denemek için kanalı tekrar seçin.</string>
+    <string name="iptv_od_err_link">Kaynak HTTP %1$d döndürdü. Yeni bağlantı almak için kaynağı yeniden seçin.</string>
+    <string name="iptv_od_err_transfer">Bağlantı kesildi. İndirmeyi yeniden deneyin veya başka bir kaynak seçin.</string>
+    <string name="iptv_od_err_write">İndirme kaydedilemedi. Boş alanı kontrol edin ve sürücüyü ya da ağ klasörünü yeniden bağlayın.</string>
+    <string name="iptv_settings_sports_only">Yalnızca Spor Merkezi</string>
+    <string name="iptv_settings_sports_only_value">Yalnızca Spor Merkezi: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Bu kanalları Live TV\'den gizler. Spor Merkezi bunları yine de bulup oynatabilir.</string>
+    <string name="mui_disp_artwork">Bilgi paneli görseli</string>
+    <string name="mui_disp_artwork_note">Daha büyük önizleme için kapatın</string>
+</resources>

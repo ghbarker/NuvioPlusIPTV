@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV no Início moderno</string>
+    <string name="home_live_keep">Manter Live TV a reproduzir no Início</string>
+    <string name="home_live_keep_hint">A pré-visualização do guia fica à direita enquanto explora filmes e séries.</string>
+    <string name="home_live_rows">Pré-visualizar canais no Início</string>
+    <string name="home_live_rows_hint">Prima OK num canal para o pré-visualizar. Prima OK novamente para ecrã inteiro. Voltar regressa ao guia.</string>
+    <string name="home_live_mute">Silenciar a pré-visualização no Início</string>
+    <string name="home_live_mute_hint">O som volta quando regressa a Live TV.</string>
+    <string name="home_live_timeout">Tempo limite da pré-visualização no Início</string>
+    <string name="home_live_timeout_hint">Para a emissão em direto após este tempo no Início.</string>
+    <string name="home_live_never">Nunca</string>
+    <string name="home_live_error">Canal indisponível. Selecione-o novamente para tentar outra vez.</string>
+    <string name="iptv_od_err_link">A fonte devolveu HTTP %1$d. Escolha-a novamente para obter uma nova ligação.</string>
+    <string name="iptv_od_err_transfer">A ligação foi interrompida. Tente a transferência novamente ou escolha outra fonte.</string>
+    <string name="iptv_od_err_write">Não foi possível guardar a transferência. Verifique o espaço livre e volte a ligar a unidade ou a pasta de rede.</string>
+    <string name="iptv_settings_sports_only">Apenas Hub de Desporto</string>
+    <string name="iptv_settings_sports_only_value">Apenas Hub de Desporto: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Ocultar estes canais de Live TV. O Hub de Desporto continua a poder encontrá-los e reproduzi-los.</string>
+    <string name="mui_disp_artwork">Imagem do painel de informações</string>
+    <string name="mui_disp_artwork_note">Desative para uma pré-visualização maior</string>
+</resources>

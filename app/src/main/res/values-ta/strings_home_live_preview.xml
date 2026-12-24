@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">நவீன முகப்பில் Live TV</string>
+    <string name="home_live_keep">முகப்பில் Live TV-ஐத் தொடர்ந்து இயக்கவும்</string>
+    <string name="home_live_keep_hint">திரைப்படங்களையும் தொடர்களையும் உலாவும்போது வழிகாட்டியின் முன்னோட்டம் வலப்பக்கம் இருக்கும்.</string>
+    <string name="home_live_rows">முகப்பில் சேனல்களின் முன்னோட்டம்</string>
+    <string name="home_live_rows_hint">முன்னோட்டத்திற்கு ஒரு சேனலில் OK அழுத்தவும். முழுத் திரைக்கு மீண்டும் OK அழுத்தவும். பின் செல் வழிகாட்டிக்குத் திரும்பும்.</string>
+    <string name="home_live_mute">முகப்பு முன்னோட்டத்தின் ஒலியை நிறுத்தவும்</string>
+    <string name="home_live_mute_hint">Live TV-க்குத் திரும்பும்போது ஒலி மீண்டும் வரும்.</string>
+    <string name="home_live_timeout">முகப்பு முன்னோட்டத்தின் நேர வரம்பு</string>
+    <string name="home_live_timeout_hint">முகப்பில் இவ்வளவு நேரம் கழிந்ததும் நேரலையை நிறுத்தும்.</string>
+    <string name="home_live_never">ஒருபோதும் இல்லை</string>
+    <string name="home_live_error">சேனல் கிடைக்கவில்லை. மீண்டும் முயல சேனலை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_od_err_link">மூலம் HTTP %1$d என்று பதிலளித்தது. புதிய இணைப்பைப் பெற மூலத்தை மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_od_err_transfer">இணைப்பு தடைபட்டது. மீண்டும் பதிவிறக்கவும் அல்லது வேறு மூலத்தைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="iptv_od_err_write">பதிவிறக்கத்தைச் சேமிக்க முடியவில்லை. காலி இடத்தைச் சரிபார்த்து, டிரைவ் அல்லது நெட்வொர்க் கோப்புறையை மீண்டும் இணைக்கவும்.</string>
+    <string name="iptv_settings_sports_only">விளையாட்டு மையம் மட்டும்</string>
+    <string name="iptv_settings_sports_only_value">விளையாட்டு மையம் மட்டும்: %1$s</string>
+    <string name="iptv_settings_sports_only_help">இந்தச் சேனல்களை Live TV-இலிருந்து மறைக்கும். விளையாட்டு மையம் இவற்றைக் கண்டறிந்து இயக்க முடியும்.</string>
+    <string name="mui_disp_artwork">தகவல் பலகையின் படம்</string>
+    <string name="mui_disp_artwork_note">பெரிய முன்னோட்டத்திற்கு அணைக்கவும்</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV nella Home Modern</string>
+    <string name="home_live_keep">Continua Live TV nella Home</string>
+    <string name="home_live_keep_hint">L\'anteprima della guida resta a destra mentre sfogli film e serie.</string>
+    <string name="home_live_rows">Anteprima dei canali nella Home</string>
+    <string name="home_live_rows_hint">Premi OK su un canale per l\'anteprima. Premi ancora OK per lo schermo intero. Indietro torna alla guida.</string>
+    <string name="home_live_mute">Disattiva l\'audio dell\'anteprima nella Home</string>
+    <string name="home_live_mute_hint">L\'audio torna quando rientri in Live TV.</string>
+    <string name="home_live_timeout">Durata dell\'anteprima nella Home</string>
+    <string name="home_live_timeout_hint">Ferma la diretta dopo questo tempo nella Home.</string>
+    <string name="home_live_never">Mai</string>
+    <string name="home_live_error">Canale non disponibile. Selezionalo di nuovo per riprovare.</string>
+    <string name="iptv_od_err_link">La sorgente ha restituito HTTP %1$d. Sceglila di nuovo per ottenere un nuovo link.</string>
+    <string name="iptv_od_err_transfer">La connessione si è interrotta. Riprova il download o scegli un\'altra sorgente.</string>
+    <string name="iptv_od_err_write">Impossibile salvare il download. Controlla lo spazio libero e ricollega l\'unità o la cartella di rete.</string>
+    <string name="iptv_settings_sports_only">Solo Sports hub</string>
+    <string name="iptv_settings_sports_only_value">Solo Sports hub: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Nasconde questi canali da Live TV. Lo Sports hub può ancora trovarli e riprodurli.</string>
+    <string name="mui_disp_artwork">Immagine del pannello info</string>
+    <string name="mui_disp_artwork_note">Disattiva per un\'anteprima più grande</string>
+</resources>

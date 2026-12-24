@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live TV on Home, Sports Hub Only, the info panel picture and On Demand download errors. -->
+<resources>
+    <string name="home_live_heading">Live TV en el inicio moderno</string>
+    <string name="home_live_keep">Seguir viendo Live TV en Inicio</string>
+    <string name="home_live_keep_hint">La vista previa de la guía se queda a la derecha mientras exploras películas y series.</string>
+    <string name="home_live_rows">Vista previa de canales en Inicio</string>
+    <string name="home_live_rows_hint">Pulsa OK en un canal para verlo en vista previa. Pulsa OK otra vez para pantalla completa. Atrás vuelve a la guía.</string>
+    <string name="home_live_mute">Silenciar la vista previa de Inicio</string>
+    <string name="home_live_mute_hint">El sonido vuelve cuando regresas a Live TV.</string>
+    <string name="home_live_timeout">Tiempo límite de la vista previa de Inicio</string>
+    <string name="home_live_timeout_hint">Detiene la emisión en directo tras este tiempo en Inicio.</string>
+    <string name="home_live_never">Nunca</string>
+    <string name="home_live_error">Canal no disponible. Vuelve a elegirlo para reintentar.</string>
+    <string name="iptv_od_err_link">La fuente devolvió HTTP %1$d. Vuelve a elegir la fuente para obtener un enlace nuevo.</string>
+    <string name="iptv_od_err_transfer">La conexión se interrumpió. Reintenta la descarga o elige otra fuente.</string>
+    <string name="iptv_od_err_write">No se pudo guardar la descarga. Comprueba el espacio libre y vuelve a conectar la unidad o la carpeta de red.</string>
+    <string name="iptv_settings_sports_only">Solo en el centro de Deportes</string>
+    <string name="iptv_settings_sports_only_value">Solo en el centro de Deportes: %1$s</string>
+    <string name="iptv_settings_sports_only_help">Oculta estos canales de Live TV. El centro de Deportes puede seguir encontrándolos y reproduciéndolos.</string>
+    <string name="mui_disp_artwork">Imagen del panel de info</string>
+    <string name="mui_disp_artwork_note">Desactívala para una vista previa más grande</string>
+</resources>
