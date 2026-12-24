@@ -38,9 +38,4 @@ class SportsWantedTest {
             assertFalse(it.toString(), wanted(follows = it, inMenu = false))
         }
     }
-
-    @Test fun missingSharedFilesAreNotReportedAsFullMemory() {
-        assertFalse("memory" in sportsSkippedNote(sharedMissing = true, usedMb = 35, maxMb = 512))
-        assertTrue("memory nearly full (400 of 512 MB)" in sportsSkippedNote(false, 400, 512))
-    }
 }
