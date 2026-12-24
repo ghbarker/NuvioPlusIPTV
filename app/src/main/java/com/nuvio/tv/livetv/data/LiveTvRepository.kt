@@ -3756,6 +3756,19 @@ class LiveTvRepository @Inject constructor(
         // A guide that shrank was taken after being refused twice: the whole match shrinks with it.
         var shrunkAccepted = false
 
+        /** How far through each guide file it is, so a big guide doesn't look frozen. */
+        fun showProgress(target: EpgTarget, order: Int, file: File): (Long) -> Unit {
+            val fileSize = file.length().coerceAtLeast(1L)
+            var shownAt = 0L
+            return { bytes ->
+                val at = System.currentTimeMillis()
+                if (at - shownAt > 750) {
+                    shownAt = at
+                    setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size, (bytes * 100 / fileSize).coerceIn(0, 99)))
+                }
+            }
+        }
+
         /**
          * A guide file's listings, in the guide database: used as they are when the file was
          * already read in and nothing it depends on has changed, otherwise read in now. Not a
@@ -3886,16 +3899,6 @@ class LiveTvRepository @Inject constructor(
                     return kept
                 }
             }
-            // How far through each guide file it is, so a big guide doesn't look frozen.
-            val fileSize = file.length().coerceAtLeast(1L)
-            var shownAt = 0L
-            val showProgress: (Long) -> Unit = { bytes ->
-                val at = System.currentTimeMillis()
-                if (at - shownAt > 750) {
-                    shownAt = at
-                    setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size, (bytes * 100 / fileSize).coerceIn(0, 99)))
-                }
-            }
             setStatus(loading = true, message = readingGuideMessage(target.name, order + 1, targets.size))
             val readStart = System.currentTimeMillis()
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
@@ -3915,7 +3918,7 @@ class LiveTvRepository @Inject constructor(
                 else before.meta.filterValues { !it.hasRows && it.count > 0 }.keys - pinnedIds
             var batches = 0
             val parsed = runCatching {
-                openMaybeGzip(file, showProgress).use { input ->
+                openMaybeGzip(file, showProgress(target, order, file)).use { input ->
                     XmltvParser.parse(
                         // The hours kept, in the file's own times: its shows are moved by the
                         // guide's time shift only after this.
@@ -4063,7 +4066,7 @@ class LiveTvRepository @Inject constructor(
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull() ?: return null
             setStatus(loading = true, message = readingGuideMessage(target.name, old.order + 1, targets.size))
             val meta = runCatching {
-                val parsed = openMaybeGzip(file).use { input ->
+                val parsed = openMaybeGzip(file, showProgress(target, old.order, file)).use { input ->
                     XmltvParser.parse(
                         input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
                         onPrograms = { xid, list -> writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }) },
