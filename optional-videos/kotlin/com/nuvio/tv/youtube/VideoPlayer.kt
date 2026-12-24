@@ -247,7 +247,7 @@ internal fun VideoPlayer(
             .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context))
             .build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(0.25f, 2f))
         if (!video.isLive) YouTubeStoryboards.ensure(video.videoId)
         details.load(video.videoId)
@@ -263,6 +263,7 @@ internal fun VideoPlayer(
             save()
             details.stopChat()
             SponsorBlockUi.clear()
+            boost?.release()
             player.release()
             YouTubeStoryboards.clear(video.videoId)
         }
