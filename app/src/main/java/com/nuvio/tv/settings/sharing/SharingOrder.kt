@@ -32,7 +32,7 @@ internal object SharingOrder {
         "media:music/wifi_only_downloads",
         // Old switches nothing reads any more, and classic-look settings the Modern Interface
         // replaced (kept stored so old backups still restore).
-        "live/developer_tools", "live/compact_rows", "live/launcher_rows", "live/search_everything_catalog",
+        "live/developer_tools", "live/compact_rows", "live/launcher_rows",
         "live/show_in_search", "live/solid_highlight", "live/start_on_live_tv", "live/home_row_above_cw",
         "live/guide_size", "live/guide_info_background",
         "live/guide_search_catalog", "live/guide_search_live", "live/guide_search_ondemand",

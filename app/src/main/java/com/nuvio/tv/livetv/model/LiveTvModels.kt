@@ -723,7 +723,7 @@ data class LiveTvSettings(
      */
     val searchStartGuide: String = "",
     val searchStartOnDemand: String = "",
-    /** Modern Interface search: whether "Everything" also includes Nuvio's movies and shows ("on", "off", or "auto" = follow the old switch). */
+    /** Modern Interface search: whether "Everything" also includes Nuvio's movies and shows ("off" leaves them out; "on" and "auto" include them). */
     val searchEverythingCatalog: String = "auto",
     /** On Demand posters from your own addons (off = the provider's images only). */
     val onDemandAddonPosters: Boolean = true,

@@ -94,6 +94,18 @@ internal fun muiSearchStartTab(origin: String, s: LiveTvSettings): String {
     }
 }
 
+/**
+ * Whether the Everything tab includes add-on movies and shows. Only the switch in the search settings turns them off:
+ * "auto" (never picked) includes them, whatever the old per-place switches say.
+ */
+internal fun muiSearchEverythingHasCatalog(s: LiveTvSettings): Boolean = s.searchEverythingCatalog != "off"
+
+/** What the Everything tab searches. With Live TV and On Demand both off, movies and shows are all there is. */
+internal fun muiSearchEverythingScope(s: LiveTvSettings): SearchScope {
+    val live = s.showInSidebar
+    val onDemand = s.onDemandEnabled
+    return SearchScope(live = live, catalog = muiSearchEverythingHasCatalog(s) || (!live && !onDemand), onDemand = onDemand)
+}
 
 internal class MuiSearchModel(
     val origin: String,
@@ -122,14 +134,11 @@ internal fun rememberMuiSearch(): MuiSearchModel? {
     val scope = rememberCoroutineScope()
     val tabs = tabsFor(s)
     val tab = picked?.takeIf { it in tabs } ?: muiSearchStartTab(origin, s)
-    val live = s.showInSidebar
-    val onDemand = s.onDemandEnabled
     val search = when (tab) {
         MuiSearchTab.LIVE -> SearchScope(live = true, catalog = false, onDemand = false)
         MuiSearchTab.ON_DEMAND -> SearchScope(live = false, catalog = false, onDemand = true)
         MuiSearchTab.CATALOG -> SearchScope(live = false, catalog = true, onDemand = false)
-        // Everything is everything, wherever search was opened: Live TV, On Demand and your add-ons' movies & series.
-        else -> SearchScope(live = live, catalog = true, onDemand = onDemand)
+        else -> muiSearchEverythingScope(s)
     }.copy(order = parseSearchOrder(s.searchOrder))
     return MuiSearchModel(
         origin = origin, settings = s, tab = tab, tabs = tabs, scope = search,
@@ -255,8 +264,9 @@ private val ORDERS = listOf(
 )
 
 /**
- * The search settings, over the search screen: which tab a search from the guide / from On Demand opens on, how the Live TV results look, their order and the channel preview. Every row
- * writes the same Live TV setting as Settings, so the two always agree.
+ * The search settings, over the search screen: which tab a search from the guide / from On Demand opens on, whether
+ * Everything includes movies and shows, how the Live TV results look, their order and the channel preview. Every row
+ * writes a Live TV setting.
  */
 @Composable
 internal fun MuiSearchSettingsPanel(model: MuiSearchModel, onClose: () -> Unit) {
@@ -277,6 +287,13 @@ internal fun MuiSearchSettingsPanel(model: MuiSearchModel, onClose: () -> Unit) 
         Choices(tabOptions, guideStart, first) { k -> model.update { it.copy(searchStartGuide = k) } }
         Heading(stringResource(R.string.muisearch_opens_on_demand))
         Choices(tabOptions, onDemandStart) { k -> model.update { it.copy(searchStartOnDemand = k) } }
+        if (s.showInSidebar || s.onDemandEnabled) {
+            Heading(stringResource(R.string.muisearch_everything))
+            SwitchTile(
+                stringResource(R.string.muisearch_include_catalog), stringResource(R.string.iptv_settings_titles_from_your_nuvio_addons),
+                muiSearchEverythingHasCatalog(s)
+            ) { model.update { it.copy(searchEverythingCatalog = if (muiSearchEverythingHasCatalog(it)) "off" else "on") } }
+        }
         Heading(stringResource(R.string.muisearch_results_look))
         Choices(
             listOf(
