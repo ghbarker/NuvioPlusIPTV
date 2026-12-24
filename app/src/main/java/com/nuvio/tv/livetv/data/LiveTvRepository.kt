@@ -4048,6 +4048,39 @@ class LiveTvRepository @Inject constructor(
             return done(entries, meta, reused = false)
         }
 
+        /**
+         * Stores the listings of guide channels [ids], which were only counted when [old] was read,
+         * from the same file: the rest of what's stored from that guide is left as it is. Null when
+         * the file has changed since or can't be read through: then all of it has to be read again.
+         */
+        fun readMissing(old: GuideRead, ids: Set<String>): GuideRead? {
+            val target = old.target
+            val file = epgFile(target.fileId)
+            val stamp = targetStamp(target) + windowStamp
+            fun unchanged() = old.matchStamp == "$stamp|${file.lastModified()}"
+            if (!unchanged()) return null
+            val writer = runCatching { guideDb.startSource(target.fileId, only = ids) }
+                .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull() ?: return null
+            setStatus(loading = true, message = readingGuideMessage(target.name, old.order + 1, targets.size))
+            val meta = runCatching {
+                val parsed = openMaybeGzip(file).use { input ->
+                    XmltvParser.parse(
+                        input, windowStart - target.shiftMs, windowEnd - target.shiftMs,
+                        onPrograms = { xid, list -> writer.add(xid, cleanListings(list).shiftedBy(target.shiftMs), { isPlaceholder(it) }) },
+                        selectLater = { it.id in ids },
+                        selectChannels = { ids }
+                    )
+                }
+                check(parsed.error == null && unchanged()) { "The guide file changed or is broken" }
+                writer.finish(stamp, emptyList(), ids, keepFrom = windowStart, isPlaceholder = { isPlaceholder(it) })
+            }.onFailure {
+                writer.abort()
+                Log.w(TAG, "Reading ${target.name}'s missing channels failed", it)
+            }.getOrNull() ?: return null
+            LIVE_REPORT.add("Guide recovery: read ${ids.size} of ${old.meta.size} channels")
+            return GuideRead(target, old.order, emptyList(), old.meta + meta, old.idHits, old.nameHits, old.reused, old.matchStamp, old.icons)
+        }
+
         val reads = LinkedHashMap<String, GuideRead>()
         for ((order, target) in targets.withIndex()) {
             if (automatic) BackgroundWork.awaitRemoteIdle(manualQueued)
@@ -4153,10 +4186,10 @@ class LiveTvRepository @Inject constructor(
         // A guide channel that's now the pick (or picked by hand) but whose listings weren't kept,
         // because no channel used it last time: its guide file is read once more to get them.
         run {
-            val again = LinkedHashMap<String, Int>()
+            val again = LinkedHashMap<String, MutableSet<String>>()
             fun check(src: String, xid: String) {
                 val m = reads[src]?.meta?.get(xid) ?: return
-                if (!m.hasRows && m.count > 0) again[src] = (again[src] ?: 0) + 1
+                if (!m.hasRows && m.count > 0) again.getOrPut(src) { HashSet() } += xid
             }
             best.values.forEach { check(it.sourceId, it.xmltvId) }
             overrides.values.forEach { if (!it.isNone) check(it.sourceId, it.xmltvId) }
@@ -4164,9 +4197,9 @@ class LiveTvRepository @Inject constructor(
                 best.clear()
                 val heap = Runtime.getRuntime()
                 fun usedBytes() = heap.totalMemory() - heap.freeMemory()
-                again.forEach { (src, n) ->
+                again.forEach { (src, ids) ->
                     val old = reads[src] ?: return@forEach
-                    LIVE_REPORT.add("Guide \"${old.target.name}\": read again, $n channel(s) use listings from it that weren't kept")
+                    LIVE_REPORT.add("Guide \"${old.target.name}\": read again, ${ids.size} channel(s) use listings from it that weren't kept")
                     // This can be the first (or only) guide. Keep the published guide intact
                     // and use the existing bounded retry instead of rebuilding under pressure.
                     if (usedBytes() > heap.maxMemory() * 0.85) System.gc()
@@ -4176,7 +4209,9 @@ class LiveTvRepository @Inject constructor(
                         LIVE_REPORT.add("Guide recovery deferred: $startMb MB used")
                         return@withContext
                     }
-                    readGuide(old.order, old.target, force = true, previous = old)?.let {
+                    val filled = readMissing(old, ids)
+                    if (filled != null) reads[src] = filled
+                    else readGuide(old.order, old.target, force = true, previous = old)?.let {
                         if (it !== old) reads[src] = slim(it)
                     }
                     LIVE_REPORT.add("Guide recovery: heap $startMb to ${usedBytes() / 1048576} MB")
