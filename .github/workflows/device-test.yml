@@ -1,0 +1,71 @@
+name: Device test APK
+on:
+  push:
+    branches: [ci/device-test-shortday]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'ghbarker/NuvioPlusIPTV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - name: Own app id and name, so no installed app is replaced
+        run: |
+          kind="${GITHUB_REF_NAME##*-}"
+          grep -q '"com.nuvio.livetv.test"' app/build.gradle.kts
+          sed -i "s/\"com.nuvio.livetv.test\"/\"com.nuvio.devicetest.$kind\"/" app/build.gradle.kts
+          for f in app/src/full/res/values*/livetv_app_name.xml; do
+            sed -i "s#>\([^<]*\)</string>#>Nuvio device test $kind</string>#" "$f"
+          done
+      - name: Build
+        env:
+          NUVIO_RELEASE_KEY_ALIAS: livetv
+          NUVIO_RELEASE_KEY_PASSWORD: livetvfork
+          NUVIO_RELEASE_STORE_PASSWORD: livetvfork
+        run: |
+          export NUVIO_RELEASE_STORE_FILE="$PWD/keystore/livetv-fork.jks"
+          bash gradlew :app:assembleFullRelease --parallel --build-cache -PlivetvTestBuild=true \
+            -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+      - name: Check the app id
+        run: |
+          mkdir out && cp app/build/outputs/apk/full/release/*.apk out/
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/aapt" dump badging out/*.apk | grep -F "package: name='com.nuvio.devicetest."
+          (cd out && sha256sum *.apk | tee SHA256SUMS && ls -l)
+      - name: What the built app precompiles
+        run: |
+          unzip -o -q out/*.apk assets/dexopt/baseline.prof -d prof
+          "$ANDROID_HOME/cmdline-tools/latest/bin/profgen" dumpProfile -p prof/assets/dexopt/baseline.prof -a out/*.apk -o dump.txt
+          python3 - <<'PY'
+          import os, re
+          lines = open('dump.txt', errors='replace').read().splitlines()
+          packs = ['livetv/mui', 'livetv/ui', 'livetv/sports', 'livetv/data', 'tv/music', 'tv/youtube', 'tv/mediaextras', 'com/music/bitchord']
+          out = [f"all rules={len(lines)} profile bytes={os.path.getsize('prof/assets/dexopt/baseline.prof')}"]
+          for p in packs:
+              key = 'L' + ('com/nuvio/tv/' + p[3:] if p.startswith('tv/') else 'com/nuvio/tv/' + p if p.startswith('livetv') else p) + '/'
+              methods = [l for l in lines if key in l.split('->')[0] and '->' in l]
+              classes = [l for l in lines if key in l and '->' not in l]
+              out.append(f"{p}: classes={len(classes)} methods={len(methods)}")
+          guide = [l for l in lines if 'Lcom/nuvio/tv/livetv/mui/MuiGuideKt;->' in l]
+          out.append(f"MuiGuideKt methods={len(guide)}")
+          print('::notice title=precompiled::' + '%0A'.join(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: device-test-shortday
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
