@@ -302,6 +302,21 @@ class ParallelRangeChunkLeaseTest {
         assertEquals(0, memory.badFrees.get())
     }
 
+    @Test
+    fun `a buffer returned while the pool is being cleared is not lost`() {
+        val done = AtomicBoolean(false)
+        val clearer = Thread {
+            while (!done.get()) call(ParallelRangeDataSource.Companion, "clearGlobalPool")
+        }.apply { start() }
+        try {
+            repeat(20_000) { releaseSessionBuffer(pooledBuffer(memory.allocate(16)), 4) }
+        } finally {
+            done.set(true)
+            clearer.join(5_000)
+        }
+        assertAllMemoryReturned()
+    }
+
     private fun sessionTornDownUnderReader(viaByteBuffer: Boolean) {
         serve()
         val reader = Reader(source(), viaByteBuffer)

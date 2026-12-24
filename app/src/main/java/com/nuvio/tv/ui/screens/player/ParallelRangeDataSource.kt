@@ -469,13 +469,14 @@ internal class ParallelRangeDataSource(
             }
         }
 
+        // The queues stay in the map: a download thread returning a buffer right now already holds one,
+        // and a buffer added to a removed queue would never be freed.
         private fun clearGlobalPool() {
             globalBufferPool.values.forEach { pool ->
                 while (true) {
                     freeBuffer(pool.pollFirst() ?: break)
                 }
             }
-            globalBufferPool.clear()
             Log.d(TAG, "Cleared global buffer pool as all ParallelRangeDataSource instances are closed")
         }
     }
