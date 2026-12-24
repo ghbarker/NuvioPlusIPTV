@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API anahtarı</string>
     <string name="mui_sports_artwork_key_hint_input">Varsayılan için boş bırak</string>
     <string name="mui_save">Kaydet</string>
+    <string name="iptv_settings_modern_full_bar">Tam ekran bilgi çubuğu</string>
+    <string name="iptv_settings_modern_full_bar_summary">Solma: görüntünün üzerinde yavaşça belirir ve kaybolur. Panel: köşeleri yuvarlatılmış bir panel. Tam genişlik: tüm ekran boyunca bir çubuk.</string>
+    <string name="iptv_settings_modern_bar_fade">Solma</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Tam genişlik</string>
+    <string name="iptv_settings_modern_flags">Gruplarda ülke bayrakları</string>
+    <string name="iptv_settings_modern_flags_summary">Adında ülke geçen her kanal grubunun önünde bayrak gösterir.</string>
 </resources>

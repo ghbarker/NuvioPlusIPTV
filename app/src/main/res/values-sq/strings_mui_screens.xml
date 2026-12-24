@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Çelësi API i TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Lëre bosh për parazgjedhjen</string>
     <string name="mui_save">Ruaj</string>
+    <string name="iptv_settings_modern_full_bar">Shiriti i informacionit në ekran të plotë</string>
+    <string name="iptv_settings_modern_full_bar_summary">Zbehje: shfaqet dhe zhduket gradualisht mbi figurë. Panel: një panel i rrumbullakosur. Gjerësi e plotë: një shirit përgjatë gjithë ekranit.</string>
+    <string name="iptv_settings_modern_bar_fade">Zbehje</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Gjerësi e plotë</string>
+    <string name="iptv_settings_modern_flags">Flamujt e shteteve te grupet</string>
+    <string name="iptv_settings_modern_flags_summary">Shfaq një flamur para çdo grupi kanalesh që përmend një shtet.</string>
 </resources>

@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Kunci API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Kosongkan untuk bawaan</string>
     <string name="mui_save">Simpan</string>
+    <string name="iptv_settings_modern_full_bar">Bilah info layar penuh</string>
+    <string name="iptv_settings_modern_full_bar_summary">Pudar: muncul dan menghilang perlahan di atas gambar. Panel: panel dengan sudut membulat. Lebar penuh: bilah selebar layar.</string>
+    <string name="iptv_settings_modern_bar_fade">Pudar</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Lebar penuh</string>
+    <string name="iptv_settings_modern_flags">Bendera negara di grup</string>
+    <string name="iptv_settings_modern_flags_summary">Tampilkan bendera sebelum setiap grup saluran yang menyebut nama negara.</string>
 </resources>

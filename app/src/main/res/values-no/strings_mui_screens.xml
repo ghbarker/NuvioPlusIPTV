@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API-nøkkel</string>
     <string name="mui_sports_artwork_key_hint_input">La stå tom for standard</string>
     <string name="mui_save">Lagre</string>
+    <string name="iptv_settings_modern_full_bar">Infolinje i fullskjerm</string>
+    <string name="iptv_settings_modern_full_bar_summary">Toning: tones inn og ut over bildet. Panel: et avrundet panel. Full bredde: en linje over hele skjermen.</string>
+    <string name="iptv_settings_modern_bar_fade">Toning</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Full bredde</string>
+    <string name="iptv_settings_modern_flags">Landflagg på grupper</string>
+    <string name="iptv_settings_modern_flags_summary">Vis et flagg foran hver kanalgruppe som nevner et land.</string>
 </resources>

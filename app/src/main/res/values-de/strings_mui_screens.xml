@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB-API-Schlüssel</string>
     <string name="mui_sports_artwork_key_hint_input">Leer lassen für Standard</string>
     <string name="mui_save">Speichern</string>
+    <string name="iptv_settings_modern_full_bar">Infoleiste im Vollbild</string>
+    <string name="iptv_settings_modern_full_bar_summary">Überblenden: blendet über dem Bild ein und aus. Feld: ein abgerundetes Feld. Volle Breite: eine Leiste über den ganzen Bildschirm.</string>
+    <string name="iptv_settings_modern_bar_fade">Überblenden</string>
+    <string name="iptv_settings_modern_bar_panel">Feld</string>
+    <string name="iptv_settings_modern_bar_full">Volle Breite</string>
+    <string name="iptv_settings_modern_flags">Länderflaggen bei Gruppen</string>
+    <string name="iptv_settings_modern_flags_summary">Zeigt eine Flagge vor jeder Sendergruppe, die ein Land nennt.</string>
 </resources>

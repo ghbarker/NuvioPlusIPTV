@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API कुंजी</string>
     <string name="mui_sports_artwork_key_hint_input">डिफ़ॉल्ट के लिए खाली छोड़ें</string>
     <string name="mui_save">सेव</string>
+    <string name="iptv_settings_modern_full_bar">फ़ुलस्क्रीन जानकारी बार</string>
+    <string name="iptv_settings_modern_full_bar_summary">फ़ेड: तस्वीर पर धीरे-धीरे दिखता और गायब होता है। पैनल: गोल किनारों वाला पैनल। पूरी चौड़ाई: पूरी स्क्रीन पर फैला बार।</string>
+    <string name="iptv_settings_modern_bar_fade">फ़ेड</string>
+    <string name="iptv_settings_modern_bar_panel">पैनल</string>
+    <string name="iptv_settings_modern_bar_full">पूरी चौड़ाई</string>
+    <string name="iptv_settings_modern_flags">ग्रुप पर देशों के झंडे</string>
+    <string name="iptv_settings_modern_flags_summary">जिन चैनल ग्रुप में देश का नाम है, उनके आगे झंडा दिखाएँ।</string>
 </resources>

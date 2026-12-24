@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API キー</string>
     <string name="mui_sports_artwork_key_hint_input">空欄でデフォルト</string>
     <string name="mui_save">保存</string>
+    <string name="iptv_settings_modern_full_bar">全画面の情報バー</string>
+    <string name="iptv_settings_modern_full_bar_summary">フェード: 映像の上にゆっくり現れて消えます。パネル: 角の丸いパネル。全幅: 画面の幅いっぱいのバー。</string>
+    <string name="iptv_settings_modern_bar_fade">フェード</string>
+    <string name="iptv_settings_modern_bar_panel">パネル</string>
+    <string name="iptv_settings_modern_bar_full">全幅</string>
+    <string name="iptv_settings_modern_flags">グループに国旗を表示</string>
+    <string name="iptv_settings_modern_flags_summary">国名を含むチャンネルグループの前に国旗を表示します。</string>
 </resources>

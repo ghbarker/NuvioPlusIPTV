@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API-sleutel</string>
     <string name="mui_sports_artwork_key_hint_input">Leeg laten voor standaard</string>
     <string name="mui_save">Opslaan</string>
+    <string name="iptv_settings_modern_full_bar">Infobalk in volledig scherm</string>
+    <string name="iptv_settings_modern_full_bar_summary">Vervagen: verschijnt en verdwijnt geleidelijk over het beeld. Paneel: een afgerond paneel. Volledige breedte: een balk over het hele scherm.</string>
+    <string name="iptv_settings_modern_bar_fade">Vervagen</string>
+    <string name="iptv_settings_modern_bar_panel">Paneel</string>
+    <string name="iptv_settings_modern_bar_full">Volledige breedte</string>
+    <string name="iptv_settings_modern_flags">Landvlaggen bij groepen</string>
+    <string name="iptv_settings_modern_flags_summary">Toon een vlag voor elke zendergroep die een land noemt.</string>
 </resources>

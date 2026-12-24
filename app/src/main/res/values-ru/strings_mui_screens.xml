@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">API-ключ TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Оставьте пустым для значения по умолчанию</string>
     <string name="mui_save">Сохранить</string>
+    <string name="iptv_settings_modern_full_bar">Информационная панель на весь экран</string>
+    <string name="iptv_settings_modern_full_bar_summary">Плавно: плавно появляется и исчезает поверх изображения. Панель: панель со скруглёнными углами. Во всю ширину: полоса во всю ширину экрана.</string>
+    <string name="iptv_settings_modern_bar_fade">Плавно</string>
+    <string name="iptv_settings_modern_bar_panel">Панель</string>
+    <string name="iptv_settings_modern_bar_full">Во всю ширину</string>
+    <string name="iptv_settings_modern_flags">Флаги стран у групп</string>
+    <string name="iptv_settings_modern_flags_summary">Показывать флаг перед каждой группой каналов, в названии которой есть страна.</string>
 </resources>

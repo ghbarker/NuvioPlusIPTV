@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API விசை</string>
     <string name="mui_sports_artwork_key_hint_input">இயல்புநிலைக்குக் காலியாக விடவும்</string>
     <string name="mui_save">சேமி</string>
+    <string name="iptv_settings_modern_full_bar">முழுத் திரை தகவல் பட்டை</string>
+    <string name="iptv_settings_modern_full_bar_summary">மங்கல்: படத்தின் மேல் மெதுவாகத் தோன்றி மறையும். பலகம்: வளைந்த மூலைகள் கொண்ட பலகம். முழு அகலம்: திரை முழுவதும் நீளும் பட்டை.</string>
+    <string name="iptv_settings_modern_bar_fade">மங்கல்</string>
+    <string name="iptv_settings_modern_bar_panel">பலகம்</string>
+    <string name="iptv_settings_modern_bar_full">முழு அகலம்</string>
+    <string name="iptv_settings_modern_flags">குழுக்களில் நாட்டுக் கொடிகள்</string>
+    <string name="iptv_settings_modern_flags_summary">நாட்டின் பெயரைக் கொண்ட ஒவ்வொரு சேனல் குழுவுக்கும் முன் கொடியைக் காட்டும்.</string>
 </resources>

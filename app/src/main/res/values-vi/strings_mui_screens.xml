@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Khóa API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Để trống để dùng mặc định</string>
     <string name="mui_save">Lưu</string>
+    <string name="iptv_settings_modern_full_bar">Thanh thông tin toàn màn hình</string>
+    <string name="iptv_settings_modern_full_bar_summary">Mờ dần: hiện dần và mờ dần trên hình. Bảng: một bảng bo góc. Toàn chiều rộng: một thanh chạy ngang toàn màn hình.</string>
+    <string name="iptv_settings_modern_bar_fade">Mờ dần</string>
+    <string name="iptv_settings_modern_bar_panel">Bảng</string>
+    <string name="iptv_settings_modern_bar_full">Toàn chiều rộng</string>
+    <string name="iptv_settings_modern_flags">Cờ quốc gia trên nhóm</string>
+    <string name="iptv_settings_modern_flags_summary">Hiện lá cờ trước mỗi nhóm kênh có tên quốc gia.</string>
 </resources>

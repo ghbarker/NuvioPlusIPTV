@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API-kulcs</string>
     <string name="mui_sports_artwork_key_hint_input">Hagyd üresen az alapértelmezettért</string>
     <string name="mui_save">Mentés</string>
+    <string name="iptv_settings_modern_full_bar">Teljes képernyős infosáv</string>
+    <string name="iptv_settings_modern_full_bar_summary">Áttűnés: fokozatosan jelenik meg és tűnik el a kép felett. Panel: lekerekített panel. Teljes szélesség: a képernyő teljes szélességén átérő sáv.</string>
+    <string name="iptv_settings_modern_bar_fade">Áttűnés</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Teljes szélesség</string>
+    <string name="iptv_settings_modern_flags">Országzászlók a csoportoknál</string>
+    <string name="iptv_settings_modern_flags_summary">Zászló megjelenítése minden olyan csatornacsoport előtt, amely országot nevez meg.</string>
 </resources>

@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">מפתח API של TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">השאירו ריק לברירת המחדל</string>
     <string name="mui_save">שמירה</string>
+    <string name="iptv_settings_modern_full_bar">סרגל מידע במסך מלא</string>
+    <string name="iptv_settings_modern_full_bar_summary">עמעום: מופיע ונעלם בהדרגה מעל התמונה. לוח: לוח עם פינות מעוגלות. רוחב מלא: סרגל לכל רוחב המסך.</string>
+    <string name="iptv_settings_modern_bar_fade">עמעום</string>
+    <string name="iptv_settings_modern_bar_panel">לוח</string>
+    <string name="iptv_settings_modern_bar_full">רוחב מלא</string>
+    <string name="iptv_settings_modern_flags">דגלי מדינות בקבוצות</string>
+    <string name="iptv_settings_modern_flags_summary">הצגת דגל לפני כל קבוצת ערוצים ששמה כולל מדינה.</string>
 </resources>

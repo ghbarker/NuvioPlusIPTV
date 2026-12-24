@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Κλειδί API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Αφήστε κενό για προεπιλογή</string>
     <string name="mui_save">Αποθήκευση</string>
+    <string name="iptv_settings_modern_full_bar">Μπάρα πληροφοριών πλήρους οθόνης</string>
+    <string name="iptv_settings_modern_full_bar_summary">Σταδιακά: εμφανίζεται και σβήνει σταδιακά πάνω στην εικόνα. Πλαίσιο: ένα στρογγυλεμένο πλαίσιο. Πλήρες πλάτος: μια μπάρα σε όλη την οθόνη.</string>
+    <string name="iptv_settings_modern_bar_fade">Σταδιακά</string>
+    <string name="iptv_settings_modern_bar_panel">Πλαίσιο</string>
+    <string name="iptv_settings_modern_bar_full">Πλήρες πλάτος</string>
+    <string name="iptv_settings_modern_flags">Σημαίες χωρών στις ομάδες</string>
+    <string name="iptv_settings_modern_flags_summary">Εμφάνιση σημαίας πριν από κάθε ομάδα καναλιών που αναφέρει χώρα.</string>
 </resources>

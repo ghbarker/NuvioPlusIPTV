@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">مفتاح API لـ TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">اتركه فارغًا للافتراضي</string>
     <string name="mui_save">حفظ</string>
+    <string name="iptv_settings_modern_full_bar">شريط المعلومات بملء الشاشة</string>
+    <string name="iptv_settings_modern_full_bar_summary">تلاشٍ: يظهر ويختفي تدريجيًا فوق الصورة. لوحة: لوحة بزوايا مستديرة. العرض الكامل: شريط بعرض الشاشة كاملة.</string>
+    <string name="iptv_settings_modern_bar_fade">تلاشٍ</string>
+    <string name="iptv_settings_modern_bar_panel">لوحة</string>
+    <string name="iptv_settings_modern_bar_full">العرض الكامل</string>
+    <string name="iptv_settings_modern_flags">أعلام الدول على المجموعات</string>
+    <string name="iptv_settings_modern_flags_summary">عرض علم قبل كل مجموعة قنوات يرد فيها اسم دولة.</string>
 </resources>

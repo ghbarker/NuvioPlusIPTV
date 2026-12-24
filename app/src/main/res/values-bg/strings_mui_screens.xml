@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Ключ за API на TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Оставете празно за стойността по подразбиране</string>
     <string name="mui_save">Запазване</string>
+    <string name="iptv_settings_modern_full_bar">Информационна лента на цял екран</string>
+    <string name="iptv_settings_modern_full_bar_summary">Преливане: плавно се появява и изчезва върху картината. Панел: заоблен панел. Пълна ширина: лента по цялата ширина на екрана.</string>
+    <string name="iptv_settings_modern_bar_fade">Преливане</string>
+    <string name="iptv_settings_modern_bar_panel">Панел</string>
+    <string name="iptv_settings_modern_bar_full">Пълна ширина</string>
+    <string name="iptv_settings_modern_flags">Знамена на държави при групите</string>
+    <string name="iptv_settings_modern_flags_summary">Показвай знаме пред всяка група канали, в която има име на държава.</string>
 </resources>

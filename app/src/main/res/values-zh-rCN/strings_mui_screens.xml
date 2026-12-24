@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API 密钥</string>
     <string name="mui_sports_artwork_key_hint_input">留空则使用默认值</string>
     <string name="mui_save">保存</string>
+    <string name="iptv_settings_modern_full_bar">全屏信息栏</string>
+    <string name="iptv_settings_modern_full_bar_summary">淡入淡出：在画面上淡入淡出。面板：圆角面板。全宽：横跨整个屏幕的信息栏。</string>
+    <string name="iptv_settings_modern_bar_fade">淡入淡出</string>
+    <string name="iptv_settings_modern_bar_panel">面板</string>
+    <string name="iptv_settings_modern_bar_full">全宽</string>
+    <string name="iptv_settings_modern_flags">分组显示国旗</string>
+    <string name="iptv_settings_modern_flags_summary">在名称包含国家的每个频道分组前显示国旗。</string>
 </resources>

@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API ključ</string>
     <string name="mui_sports_artwork_key_hint_input">Ostavi prazno za zadano</string>
     <string name="mui_save">Spremi</string>
+    <string name="iptv_settings_modern_full_bar">Info traka preko cijelog zaslona</string>
+    <string name="iptv_settings_modern_full_bar_summary">Pretapanje: postupno se pojavljuje i nestaje preko slike. Ploča: zaobljena ploča. Puna širina: traka preko cijelog zaslona.</string>
+    <string name="iptv_settings_modern_bar_fade">Pretapanje</string>
+    <string name="iptv_settings_modern_bar_panel">Ploča</string>
+    <string name="iptv_settings_modern_bar_full">Puna širina</string>
+    <string name="iptv_settings_modern_flags">Zastave država na grupama</string>
+    <string name="iptv_settings_modern_flags_summary">Prikaži zastavu ispred svake grupe kanala koja sadrži ime države.</string>
 </resources>

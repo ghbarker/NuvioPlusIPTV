@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">TheSportsDB API raktas</string>
     <string name="mui_sports_artwork_key_hint_input">Palikite tuščią numatytajam</string>
     <string name="mui_save">Išsaugoti</string>
+    <string name="iptv_settings_modern_full_bar">Viso ekrano informacijos juosta</string>
+    <string name="iptv_settings_modern_full_bar_summary">Išblukimas: palaipsniui atsiranda ir išnyksta virš vaizdo. Skydelis: skydelis užapvalintais kampais. Visas plotis: juosta per visą ekraną.</string>
+    <string name="iptv_settings_modern_bar_fade">Išblukimas</string>
+    <string name="iptv_settings_modern_bar_panel">Skydelis</string>
+    <string name="iptv_settings_modern_bar_full">Visas plotis</string>
+    <string name="iptv_settings_modern_flags">Šalių vėliavos prie grupių</string>
+    <string name="iptv_settings_modern_flags_summary">Rodyti vėliavą prieš kiekvieną kanalų grupę, kurios pavadinime yra šalis.</string>
 </resources>

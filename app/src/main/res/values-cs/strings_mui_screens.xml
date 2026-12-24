@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Klíč API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Nechte prázdné pro výchozí</string>
     <string name="mui_save">Uložit</string>
+    <string name="iptv_settings_modern_full_bar">Informační lišta na celé obrazovce</string>
+    <string name="iptv_settings_modern_full_bar_summary">Prolínání: plynule se objeví a zmizí přes obraz. Panel: zaoblený panel. Celá šířka: lišta přes celou obrazovku.</string>
+    <string name="iptv_settings_modern_bar_fade">Prolínání</string>
+    <string name="iptv_settings_modern_bar_panel">Panel</string>
+    <string name="iptv_settings_modern_bar_full">Celá šířka</string>
+    <string name="iptv_settings_modern_flags">Vlajky zemí u skupin</string>
+    <string name="iptv_settings_modern_flags_summary">Zobrazit vlajku před každou skupinou kanálů, která má v názvu zemi.</string>
 </resources>

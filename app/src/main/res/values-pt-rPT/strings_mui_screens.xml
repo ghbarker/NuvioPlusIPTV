@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Chave API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Deixe vazio para predefinição</string>
     <string name="mui_save">Guardar</string>
+    <string name="iptv_settings_modern_full_bar">Barra de informações em ecrã inteiro</string>
+    <string name="iptv_settings_modern_full_bar_summary">Desvanecer: aparece e desaparece gradualmente sobre a imagem. Painel: um painel arredondado. Largura total: uma barra a toda a largura do ecrã.</string>
+    <string name="iptv_settings_modern_bar_fade">Desvanecer</string>
+    <string name="iptv_settings_modern_bar_panel">Painel</string>
+    <string name="iptv_settings_modern_bar_full">Largura total</string>
+    <string name="iptv_settings_modern_flags">Bandeiras de países nos grupos</string>
+    <string name="iptv_settings_modern_flags_summary">Mostrar uma bandeira antes de cada grupo de canais que refira um país.</string>
 </resources>

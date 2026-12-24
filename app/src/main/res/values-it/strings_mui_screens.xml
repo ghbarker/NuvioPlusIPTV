@@ -87,4 +87,11 @@
     <string name="mui_sports_artwork_key_title">Chiave API TheSportsDB</string>
     <string name="mui_sports_artwork_key_hint_input">Lascia vuoto per il predefinito</string>
     <string name="mui_save">Salva</string>
+    <string name="iptv_settings_modern_full_bar">Barra informazioni a schermo intero</string>
+    <string name="iptv_settings_modern_full_bar_summary">Dissolvenza: appare e scompare in dissolvenza sull\'immagine. Pannello: un pannello arrotondato. Larghezza intera: una barra larga quanto lo schermo.</string>
+    <string name="iptv_settings_modern_bar_fade">Dissolvenza</string>
+    <string name="iptv_settings_modern_bar_panel">Pannello</string>
+    <string name="iptv_settings_modern_bar_full">Larghezza intera</string>
+    <string name="iptv_settings_modern_flags">Bandiere dei Paesi sui gruppi</string>
+    <string name="iptv_settings_modern_flags_summary">Mostra una bandiera prima di ogni gruppo di canali che nomina un Paese.</string>
 </resources>
