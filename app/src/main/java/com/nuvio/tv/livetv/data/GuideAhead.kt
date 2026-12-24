@@ -127,6 +127,7 @@ internal class GuideAhead private constructor(private val spool: File) {
         mayContinue: () -> Boolean,
     ) {
         fun check() { if (cancelled || !mayContinue()) throw Stop() }
+        val startedAt = System.nanoTime()
         try {
             spool.parentFile?.mkdirs()
             DataOutputStream(spool.outputStream().buffered(BUFFER)).use { out ->
@@ -164,6 +165,9 @@ internal class GuideAhead private constructor(private val spool: File) {
                 out.writeText(result.error)
             }
             complete = !cancelled
+            com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Guide parts: reading ahead took ${(System.nanoTime() - startedAt) / 1_000_000} ms, wrote ${spool.length() / 1024 / 1024} MB"
+            )
         } catch (t: Throwable) {
             // Storage full, out of memory, playback started: the file is read the usual way later.
             failure = if (t is Stop) "stopped" else t.javaClass.simpleName

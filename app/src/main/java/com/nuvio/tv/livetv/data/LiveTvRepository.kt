@@ -256,6 +256,30 @@ class LiveTvRepository @Inject constructor(
         scope.launch { refreshInternal(forcePlaylists = false, forceEpg = true) }
     }
 
+    /** Measuring build only: times the parts of reading each downloaded guide file. Guide 1 runs twice. */
+    fun measureParts() {
+        scope.launch {
+            val settings = prefs.currentSettings()
+            val targets = collectEpgTargets()
+            val now = System.currentTimeMillis()
+            val windowStart = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+            val windowEnd = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
+            LIVE_REPORT.add("Guide parts: started, ${targets.size} guides")
+            (targets + targets.take(1)).forEach { target ->
+                val file = epgFile(target.fileId)
+                val wanted = runCatching { guideDb.sourceState(target.fileId)?.meta?.keys?.toHashSet() }.getOrNull()
+                if (!file.exists() || wanted.isNullOrEmpty()) {
+                    LIVE_REPORT.add("Guide parts \"${target.name}\": nothing stored to compare with")
+                    return@forEach
+                }
+                runCatching {
+                    GuideParts.run(target.name, file, windowStart - target.shiftMs, windowEnd - target.shiftMs, wanted) { cleanListings(it) }
+                }.onFailure { LIVE_REPORT.add("Guide parts \"${target.name}\": failed (${it.javaClass.simpleName}: ${it.message?.take(100)})") }
+            }
+            LIVE_REPORT.add("Guide parts: done")
+        }
+    }
+
     // Automatic updates run at low priority, so the screen and video stay smooth meanwhile.
     private suspend fun refreshStale() = withContext(BackgroundWork.quietUpdate) { refreshInternal(forcePlaylists = false, forceEpg = false) }
 
@@ -3989,6 +4013,7 @@ class LiveTvRepository @Inject constructor(
                         (c.id in idHits || c.id in nameHits || c.id in pinnedIds).also { if (it) selectedLater += c.id }
                     }
                     val selectChannels: (Map<String, XmltvChannel>) -> Set<String>? = { xmlChannels ->
+                        val matchStart = System.nanoTime()
                         // Recovery reads the same file with the same playlist indexes. A
                         // changed file or a guide without a channel list must match afresh.
                         if (previous != null && previous.matchStamp == fileVersion && xmlChannels.isNotEmpty() &&
@@ -4001,6 +4026,7 @@ class LiveTvRepository @Inject constructor(
                         } else {
                             xmlChannels.values.forEach { matchEntry(it.id, it.displayNames) }
                         }
+                        LIVE_REPORT.add("Guide parts \"${target.name}\": matching ${xmlChannels.size} guide channels took ${(System.nanoTime() - matchStart) / 1_000_000} ms")
                         if (xmlChannels.isEmpty()) null
                         else (idHits.keys + nameHits.keys + pinnedIds).also { selected = it; listed = xmlChannels.size }
                     }
