@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">Задръжте OK за опциите на канала</string>
+    <string name="mui_options">Опции</string>
+</resources>

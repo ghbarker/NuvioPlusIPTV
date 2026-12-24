@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">चैनल विकल्पों के लिए OK दबाए रखें</string>
+    <string name="mui_options">विकल्प</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">Hold inne OK for kanalalternativer</string>
+    <string name="mui_options">Alternativer</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">চ্যানেল অপশনের জন্য OK চেপে ধরুন</string>
+    <string name="mui_options">অপশন</string>
+</resources>

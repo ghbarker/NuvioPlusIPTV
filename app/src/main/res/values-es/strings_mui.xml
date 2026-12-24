@@ -16,4 +16,6 @@
     <string name="mui_guide_replay_unavailable">Este canal no puede reproducir este programa</string>
     <string name="mui_shorter_recording">Grabación más corta</string>
     <string name="mui_longer_recording">Grabación más larga</string>
+    <string name="mui_hold_ok_for_channel_options">Mantén OK para ver las opciones del canal</string>
+    <string name="mui_options">Opciones</string>
 </resources>
