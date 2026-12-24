@@ -975,7 +975,12 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead()
+            // During an update what's replaced stays until it's over, unless an earlier update
+            // left some behind (never more than one old copy) or there's no room for two.
+            if (!holding || leftOver || shortOfSpace(db)) {
+                purgeDead()
+                leftOver = false
+            }
             db.beginTransaction()
         }
 
@@ -1657,13 +1662,13 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * cut short by the app closing or updating) otherwise kept the processor busy at full speed
      * for a long while, right when the app was opening.
      */
-    private fun purgeDead() {
-        gently { purgeDeadNow() }
+    private fun purgeDead(mayContinue: () -> Boolean = { true }) {
+        gently { purgeDeadNow(mayContinue) }
     }
 
-    private fun purgeDeadNow() {
+    private fun purgeDeadNow(mayContinue: () -> Boolean) {
         val db = writableDatabase
-        while (true) {
+        while (mayContinue()) {
             val gids = ArrayList<Long>()
             db.rawQuery("SELECT gid FROM guide_ch WHERE state = $DEAD LIMIT $PURGE_BATCH", null).use { c -> while (c.moveToNext()) gids += c.getLong(0) }
             if (gids.isEmpty()) return
@@ -1745,7 +1750,11 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 try {
                     Thread.sleep(CLEAR_UP_DELAY_MS)
                     clearUpQueued.set(false)
-                    runCatching { purgeDead(); emptyOut() }
+                    runCatching {
+                        // An update that started meanwhile deletes what's left when it's over.
+                        purgeDead { !holding }
+                        emptyOut()
+                    }
                 } catch (_: InterruptedException) {
                     clearUpQueued.set(false)
                 }
@@ -1753,8 +1762,37 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         }.onFailure { clearUpQueued.set(false) }
     }
 
-    /** A guide update is over: what its last read replaced is deleted in the background. */
-    fun clearUpSoon() = clearUpLater()
+    /** A guide update is under way: what it replaces isn't deleted until it's over. */
+    @Volatile private var holding = false
+
+    /** An update found listings an earlier one replaced and never got to delete. */
+    @Volatile private var leftOver = false
+
+    /** Room to keep free beside a second copy of the guide before old listings may wait. */
+    internal var spareBytes = SPARE_BYTES
+
+    /** A guide update starts reading: see [clearUpSoon], which ends this. */
+    fun holdReplaced() {
+        leftOver = runCatching {
+            readableDatabase.rawQuery("SELECT 1 FROM guide_ch WHERE state = $DEAD LIMIT 1", null).use { it.moveToFirst() }
+        }.getOrDefault(true)
+        holding = true
+    }
+
+    /** A guide update is over: everything it replaced is deleted in the background. */
+    fun clearUpSoon() {
+        holding = false
+        clearUpLater()
+    }
+
+    /** Whether the storage can't take a second copy of the guide: what's replaced goes first then. */
+    private fun shortOfSpace(db: SQLiteDatabase): Boolean = runCatching {
+        fun pragma(name: String): Long = db.rawQuery("PRAGMA $name", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+        val page = pragma("page_size")
+        val free = pragma("freelist_count") * page
+        val used = pragma("page_count") * page - free
+        java.io.File(db.path!!).parentFile!!.usableSpace + free < used + spareBytes
+    }.getOrDefault(true)
 
     /** The clear-up [clearUpSoon] leaves for later, done now. For tests. */
     internal fun clearUpNow() = purgeDead()
@@ -2044,6 +2082,7 @@ private const val SCAN_GIDS = 32
 
 /** Guide channels whose listings are deleted in one step. */
 private const val PURGE_BATCH = 40
+private const val SPARE_BYTES = 256L * 1024 * 1024
 /** Channel links read per query: well inside one read's worth, however long the channel names. */
 private const val LINK_PAGE = 1000
 private const val LINK_READ_TRIES = 3
