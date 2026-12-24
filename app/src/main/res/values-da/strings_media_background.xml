@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Afspilning i baggrunden</string>
     <string name="media_music_background_play_hint">Musikken bliver ved med at spille, når du vender tilbage til startskærmen.</string>
+    <string name="media_music_while_browsing">Fortsæt afspilning, mens du browser</string>
+    <string name="media_browse_hint">Musikken sættes på pause, når en video starter. Slå fra for at sætte den på pause, når du forlader Musik.</string>
 </resources>

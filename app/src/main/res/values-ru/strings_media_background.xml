@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Фоновое воспроизведение</string>
     <string name="media_music_background_play_hint">Музыка продолжает играть, когда вы возвращаетесь на главный экран.</string>
+    <string name="media_music_while_browsing">Продолжать воспроизведение при просмотре разделов</string>
+    <string name="media_browse_hint">Музыка приостанавливается, когда начинается видео. Выключите, чтобы она приостанавливалась при выходе из раздела «Музыка».</string>
 </resources>

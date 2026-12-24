@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Wiedergabe im Hintergrund</string>
     <string name="media_music_background_play_hint">Die Musik läuft weiter, wenn du zum Startbildschirm zurückkehrst.</string>
+    <string name="media_music_while_browsing">Beim Stöbern weiterspielen</string>
+    <string name="media_browse_hint">Die Musik pausiert, wenn ein Video startet. Ausschalten, damit sie beim Verlassen von Musik pausiert.</string>
 </resources>

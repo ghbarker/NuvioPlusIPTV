@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">バックグラウンド再生</string>
     <string name="media_music_background_play_hint">ホーム画面に戻っても音楽を再生し続けます。</string>
+    <string name="media_music_while_browsing">ブラウズ中も再生を続ける</string>
+    <string name="media_browse_hint">動画が始まると音楽は一時停止します。オフにすると、音楽の画面を離れたときに一時停止します。</string>
 </resources>

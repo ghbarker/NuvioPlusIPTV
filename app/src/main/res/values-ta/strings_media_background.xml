@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">பின்னணியில் இயக்கு</string>
     <string name="media_music_background_play_hint">முகப்புத் திரைக்குத் திரும்பினாலும் இசை தொடர்ந்து இயங்கும்.</string>
+    <string name="media_music_while_browsing">உலாவும்போதும் தொடர்ந்து இயக்கு</string>
+    <string name="media_browse_hint">வீடியோ தொடங்கும்போது இசை இடைநிறுத்தப்படும். இசைப் பகுதியை விட்டு வெளியேறும்போது இடைநிறுத்த இதை அணைக்கவும்.</string>
 </resources>

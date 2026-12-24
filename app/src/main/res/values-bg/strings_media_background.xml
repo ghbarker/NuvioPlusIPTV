@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Възпроизвеждане на заден план</string>
     <string name="media_music_background_play_hint">Музиката продължава да свири, когато излезете към началния екран.</string>
+    <string name="media_music_while_browsing">Продължаване по време на разглеждане</string>
+    <string name="media_browse_hint">Музиката спира на пауза, когато започне видео. Изключете, за да спира и при излизане от Музика.</string>
 </resources>

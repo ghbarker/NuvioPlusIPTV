@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Redare în fundal</string>
     <string name="media_music_background_play_hint">Muzica continuă să cânte când revii la ecranul principal.</string>
+    <string name="media_music_while_browsing">Continuă redarea în timpul navigării</string>
+    <string name="media_browse_hint">Muzica se oprește temporar când începe un videoclip. Dezactivează pentru a o opri la ieșirea din Muzică.</string>
 </resources>

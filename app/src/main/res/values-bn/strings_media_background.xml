@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">ব্যাকগ্রাউন্ডে প্লে</string>
     <string name="media_music_background_play_hint">হোম স্ক্রিনে ফিরে গেলেও গান চলতে থাকবে।</string>
+    <string name="media_music_while_browsing">ব্রাউজ করার সময় গান চালু রাখুন</string>
+    <string name="media_browse_hint">ভিডিও শুরু হলে গান থেমে যায়। মিউজিক ছেড়ে গেলে গান থামাতে এটি বন্ধ করুন।</string>
 </resources>

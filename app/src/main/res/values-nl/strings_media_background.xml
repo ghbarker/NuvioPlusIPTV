@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Afspelen op de achtergrond</string>
     <string name="media_music_background_play_hint">De muziek blijft spelen als je teruggaat naar het startscherm.</string>
+    <string name="media_music_while_browsing">Doorspelen tijdens het bladeren</string>
+    <string name="media_browse_hint">Muziek pauzeert als een video start. Zet uit om te pauzeren als je Muziek verlaat.</string>
 </resources>

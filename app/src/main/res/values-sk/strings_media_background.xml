@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Prehrávanie na pozadí</string>
     <string name="media_music_background_play_hint">Hudba hrá ďalej, keď sa vrátite na domovskú obrazovku.</string>
+    <string name="media_music_while_browsing">Hrať ďalej pri prehliadaní</string>
+    <string name="media_browse_hint">Hudba sa pozastaví, keď sa spustí video. Vypnite, aby sa pozastavila pri odchode z Hudby.</string>
 </resources>

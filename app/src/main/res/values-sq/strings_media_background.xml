@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">Luajtje në sfond</string>
     <string name="media_music_background_play_hint">Muzika vazhdon të luhet kur ktheheni te ekrani kryesor.</string>
+    <string name="media_music_while_browsing">Vazhdo luajtjen gjatë shfletimit</string>
+    <string name="media_browse_hint">Muzika ndalet përkohësisht kur nis një video. Çaktivizojeni që të ndalet kur dilni nga Muzika.</string>
 </resources>

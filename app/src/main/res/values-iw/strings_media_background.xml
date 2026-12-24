@@ -2,4 +2,6 @@
 <resources>
     <string name="media_music_background_play">ניגון ברקע</string>
     <string name="media_music_background_play_hint">המוזיקה ממשיכה להתנגן כשחוזרים למסך הבית.</string>
+    <string name="media_music_while_browsing">המשך ניגון בזמן גלישה</string>
+    <string name="media_browse_hint">המוזיקה מושהית כשסרטון מתחיל. כבו כדי להשהות אותה ביציאה ממוזיקה.</string>
 </resources>
