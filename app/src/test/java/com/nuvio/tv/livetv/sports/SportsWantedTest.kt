@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.sports
 
+import com.nuvio.tv.livetv.home.LiveTvLauncherRows
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,8 +10,8 @@ class SportsWantedTest {
 
     private fun wanted(
         viewing: Boolean = false, homeRow: Boolean = false, inMenu: Boolean = true,
-        follows: SportsFollows = nothing, pinned: Boolean = false
-    ) = sportsWanted(viewing, homeRow, inMenu, follows, pinned)
+        follows: SportsFollows = nothing, pinned: Boolean = false, launcherRow: Boolean = false
+    ) = sportsWanted(viewing, homeRow, launcherRow, inMenu, follows, pinned)
 
     @Test fun nothingFollowedAndNotOpenedWaits() {
         assertFalse(wanted())
@@ -22,6 +23,20 @@ class SportsWantedTest {
         assertTrue(wanted(homeRow = true))
         assertTrue(wanted(pinned = true))
         assertTrue(wanted(viewing = true, inMenu = false))
+    }
+
+    @Test fun aSportsRowOnTheLaunchersHomeScreenStartsIt() {
+        assertTrue(wanted(launcherRow = true))
+        assertTrue(wanted(launcherRow = true, inMenu = false))
+        assertTrue(LiveTvLauncherRows.showsRow({ 7L }) { it == 7L })
+    }
+
+    @Test fun aLauncherRowThatIsNotShownDoesNot() {
+        // Never made (Fire TV has no such rows), switched off in the launcher, gone, or unreadable.
+        assertFalse(LiveTvLauncherRows.showsRow({ -1L }) { true })
+        assertFalse(LiveTvLauncherRows.showsRow({ 7L }) { false })
+        assertFalse(LiveTvLauncherRows.showsRow({ 7L }) { null })
+        assertFalse(LiveTvLauncherRows.showsRow({ 7L }) { error("no TV provider") })
     }
 
     @Test fun anythingFollowedRemindedOrAlertedStartsIt() {

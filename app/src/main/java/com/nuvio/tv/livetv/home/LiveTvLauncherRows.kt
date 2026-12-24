@@ -66,9 +66,15 @@ object LiveTvLauncherRows {
      * The launcher is showing the Sports row, so its scores are relied on even with the app's
      * own Sports never opened. False where there are no such rows (Fire TV).
      */
-    internal fun showsSportsRow(context: Context): Boolean = runCatching {
-        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("channel_$ROW_SPORTS", -1L)
-        id >= 0 && PreviewChannelHelper(context).getPreviewChannel(id)?.isBrowsable == true
+    internal fun showsSportsRow(context: Context): Boolean = showsRow(
+        { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("channel_$ROW_SPORTS", -1L) },
+        { PreviewChannelHelper(context).getPreviewChannel(it)?.isBrowsable }
+    )
+
+    /** A row is shown when it has been made ([savedId]) and the launcher says it's on its home screen. */
+    internal fun showsRow(savedId: () -> Long, browsable: (Long) -> Boolean?): Boolean = runCatching {
+        val id = savedId()
+        id >= 0 && browsable(id) == true
     }.getOrDefault(false)
 
     /** Brings the rows up to date, in the background. Safe to call often. */
