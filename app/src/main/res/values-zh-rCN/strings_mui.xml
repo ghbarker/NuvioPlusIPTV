@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">长按 OK 查看频道选项</string>
+    <string name="mui_options">选项</string>
+</resources>

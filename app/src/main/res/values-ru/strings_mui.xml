@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mui_hold_ok_for_channel_options">Удерживайте OK, чтобы открыть параметры канала</string>
+    <string name="mui_options">Параметры</string>
+</resources>
