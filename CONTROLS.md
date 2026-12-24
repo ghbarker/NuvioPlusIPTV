@@ -84,7 +84,8 @@ Live TV opens on the **Guide** (Settings › Live TV › Opening Live TV › **O
 | **OK** on a group | Shows that group from its first channel and puts the list away (a locked group asks for the PIN first) |
 | **▶** in the group list | Puts the list away: back on the show you were on, or on the first channel if you moved to another group |
 | **◀** in the group list | From a group further down: up to **Search**. On **Search**: Nuvio's menu |
-| Hold **OK** on a group | The group's menu (rename, move up/down, sort, copy, manage visibility, lock, hide…) |
+| Hold **OK** on a group | The group's menu (rename, move up/down, **Reorder groups…**, sort, copy, manage visibility, lock, hide…) |
+| **Reorder channels…** / **Reorder groups…** (from the hold **OK** menus) | Hold **OK**: tick or untick, to move several together · **OK**: pick up the ticked ones (or the highlighted one), **OK** again puts them down · **▲ / ▼** while holding: move them, **CH+ / CH−** 8 places · **◀ / ▶**: straight to the top / bottom · **Back**: save |
 | **OK** on a playlist heading in the group list | Folds or unfolds that playlist's groups |
 | **Back** in the group list | Nuvio's menu (Back again goes to Home). The same from the Channels tab's categories and the top bar |
 | **OK** on the group name above the times | The group list |
@@ -150,7 +151,7 @@ The same remote keys and menus as the classic full screen, with these difference
 | Button | Action |
 |---|---|
 | **OK** (bar hidden or showing) or **◀ / ▶** (bar hidden) | Shows the bar's buttons, on play/pause: play/pause, **Go live** (while behind live), **TV Guide**, **Channels** (channel list over the video), **Game**, **Backups**, **Favorite**, the audio language, **Record**, **Multiview**, **Pin score** / **Remind me** (when they apply), **More**. **◀ / ▶** move between them (the row slides along), **OK** runs one |
-| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing |
+| **▲** (from the buttons) | Seek: **◀ / ▶** move a marker through the show or the pause buffer (hold to go faster); a card above it shows the seek picture at that spot (or why there isn't one yet), the time and how far behind live that is; **OK** jumps there (with nothing moved, **OK** pauses / plays); **Back** or **▼** leaves the line and keeps what's playing. Seeking with **◀ / ▶** or **⏪ / ⏩** shows the same card for a moment |
 | **▼** (from the buttons) | Opens Quick Channels under the bar (hidden until then) |
 | **▲ / ▼** (bar hidden), **CH+ / CH−** | Next / previous channel, as in the classic full screen |
 | **▲ / ▼** on a highlight or trailer | Shows the bar on its seek line (there are no channels to change to); its buttons are play/pause, audio, **Quality** and **More** |
