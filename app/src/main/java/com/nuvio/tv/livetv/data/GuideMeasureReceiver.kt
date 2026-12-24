@@ -29,6 +29,11 @@ class GuideMeasureReceiver : BroadcastReceiver() {
                 val dir = context.cacheDir
                 Thread({ ParserTrial.run(base, dir) }, "nuvio-parser-trial").start()
             }
+            "store" -> {
+                val base = intent.getStringExtra("base")!!
+                val dir = context.cacheDir
+                Thread({ StoreTrial.run(base, dir) }, "nuvio-store-trial").start()
+            }
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
             "parts" -> parts.repository().measureParts()
