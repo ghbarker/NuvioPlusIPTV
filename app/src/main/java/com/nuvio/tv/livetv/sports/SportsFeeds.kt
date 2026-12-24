@@ -35,6 +35,8 @@ internal class SportsFeeds(
         .retryOnConnectionFailure(true)
         // Outside the app's VPN: ESPN turns many VPN addresses away (HTTP 403), and scores aren't private.
         // Our builds read the sports files through our own service (see ForkService).
+        // Test build only: made-up games from the test server (adb reverse tcp:8124 tcp:8124).
+        .addInterceptor(MadeUpGames)
         .addInterceptor(com.nuvio.tv.livetv.data.ForkService.dataInterceptor)
         .build(),
 ) {
