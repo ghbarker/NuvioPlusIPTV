@@ -5960,3 +5960,15 @@ private fun java.io.InputStream.readNBytesCompat(n: Int): ByteArray {
     }
     return buf.copyOf(total)
 }
+
+internal fun readXtreamCategories(fetch: () -> String): Pair<Map<String, String>, List<String>> = runCatching {
+    val categories = HashMap<String, String>()
+    val order = ArrayList<String>()
+    val arr = org.json.JSONArray(fetch())
+    for (i in 0 until arr.length()) {
+        val c = arr.optJSONObject(i) ?: continue
+        categories[c.optString("category_id")] = c.optString("category_name")
+        c.optString("category_name").ifBlank { null }?.let { order += it }
+    }
+    categories to order
+}.getOrDefault(emptyMap<String, String>() to emptyList())

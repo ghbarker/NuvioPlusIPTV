@@ -134,6 +134,9 @@ object LiveTvBackupFile {
         return where
     }
 
+    internal fun saveAutoIn(dir: java.io.File, bytes: ByteArray, now: Long): String? = null
+    internal fun listIn(dir: java.io.File): List<Saved> = emptyList()
+
     private fun delete(context: Context, saved: Saved) {
         runCatching {
             val uri = Uri.parse(saved.ref)
