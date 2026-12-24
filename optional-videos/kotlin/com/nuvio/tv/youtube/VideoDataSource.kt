@@ -38,6 +38,11 @@ internal class VideoSource(private val http: DataSource, private val allowLocalM
             "nuvio-video" -> local
             else -> throw IOException("Unsupported video reference")
         }
+        if (dataSpec.uri.toString().contains("/hls_playlist/")) {
+            val short = ShortLiveWindow.open(source, dataSpec)
+            active = short
+            return short.open(dataSpec)
+        }
         active = source
         return source.open(dataSpec)
     }
@@ -55,5 +60,42 @@ internal class VideoSource(private val http: DataSource, private val allowLocalM
         val source = active
         active = null
         source?.close()
+    }
+}
+
+/** Device test build only: keeps the last 6 parts of a live playlist, like a stream without rewind. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private object ShortLiveWindow {
+    fun open(source: DataSource, spec: DataSpec): DataSource {
+        val body = try {
+            source.open(spec)
+            String(androidx.media3.datasource.DataSourceUtil.readToEnd(source), Charsets.UTF_8)
+        } finally {
+            source.close()
+        }
+        return ByteArrayDataSource(trim(body).toByteArray(Charsets.UTF_8))
+    }
+
+    private fun trim(body: String): String {
+        val lines = body.lines()
+        val parts = lines.indices.filter { lines[it].startsWith("#EXTINF") }
+        if (parts.size <= 6) return body
+        val cut = parts[parts.size - 6]
+        val dropped = parts.size - 6
+        val gaps = lines.subList(0, cut).count { it.trim() == "#EXT-X-DISCONTINUITY" }
+        val head = lines.subList(0, parts.first()).filterNot {
+            it.startsWith("#EXT-X-PROGRAM-DATE-TIME") || it.startsWith("#EXT-X-PLAYLIST-TYPE") ||
+                it.trim() == "#EXT-X-DISCONTINUITY"
+        }.map {
+            when {
+                it.startsWith("#EXT-X-MEDIA-SEQUENCE:") ->
+                    "#EXT-X-MEDIA-SEQUENCE:" + (it.substringAfter(':').trim().toLong() + dropped)
+                it.startsWith("#EXT-X-DISCONTINUITY-SEQUENCE:") ->
+                    "#EXT-X-DISCONTINUITY-SEQUENCE:" + (it.substringAfter(':').trim().toLong() + gaps)
+                else -> it
+            }
+        }
+        android.util.Log.i("ShortLive", "kept 6 of ${parts.size} parts")
+        return (head + lines.subList(cut, lines.size)).joinToString("\n")
     }
 }
