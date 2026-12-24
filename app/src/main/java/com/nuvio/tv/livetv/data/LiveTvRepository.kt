@@ -4187,6 +4187,16 @@ class LiveTvRepository @Inject constructor(
                 }
                 val read = readGuide(order, target, force = forceRead, ahead = mine)
                 early.remove(target.fileId)?.discard()
+                val coming = targets.drop(order + 1).filter { needsRead(it) }
+                if (coming.isNotEmpty()) {
+                    val free = aheadDir.parentFile!!.usableSpace
+                    val wanted = AHEAD_FREE_BYTES + coming.maxOf { epgFile(it.fileId).length() } * 10 + guideDb.fileBytes()
+                    LIVE_REPORT.add("Storage: ${free / 1048576} MB free, ${wanted / 1048576} MB wanted to keep old listings")
+                    if (GuideClearSwitches.room && free < wanted) {
+                        runCatching { guideDb.clearUpNow({ !somethingPlaying() }, "because storage is short") }
+                        LIVE_REPORT.add("Storage after that: ${aheadDir.parentFile!!.usableSpace / 1048576} MB free")
+                    }
+                }
                 if (read == null) continue
                 reads[target.fileId] = read
                 val meta = read.meta

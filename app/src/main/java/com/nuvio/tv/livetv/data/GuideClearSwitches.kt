@@ -8,4 +8,6 @@ internal object GuideClearSwitches {
     @Volatile var quick = false
     /** With [later]: clear out while the last guide is still being read. */
     @Volatile var early = false
+    /** Bug 382's fix: where storage is short, old listings go before the next guide. */
+    @Volatile var room = false
 }

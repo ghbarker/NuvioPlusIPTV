@@ -1783,7 +1783,9 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     fun clearUpSoon() = clearUpLater()
 
     /** The clear-up [clearUpSoon] leaves for later, done now ([hurry]: see [purgeDead]). */
-    internal fun clearUpNow(hurry: () -> Boolean = { false }) = purgeDead(hurry, "before the last wait")
+    internal fun clearUpNow(hurry: () -> Boolean = { false }, where: String = "before the last wait") = purgeDead(hurry, where)
+
+    internal fun fileBytes(): Long = runCatching { java.io.File(readableDatabase.path!!).length() }.getOrDefault(0L)
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking
