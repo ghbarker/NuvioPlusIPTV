@@ -16,6 +16,7 @@ Keeps On Demand titles that a cut-off update didn't reach, and stops two cases o
 
 - When the provider cut off the title list, the app asked again category by category. Every title in a category that then failed was deleted.
 - A provider listing only a later season (say season 5) had its episode offered as season 1's in the source list.
+- The same the other way round: a provider with only season 1 of a show had S1E3 offered as S2E3.
 - Continue Watching read a number in a title as its year, so "Blade Runner 2049" and "Blade Runner" shared one card, and removing it removed both.
 
 ## Issue or approval
@@ -50,11 +51,11 @@ No linked issue: found by reading the On Demand code and reproduced with unit te
 
 ## Scope boundaries
 
-A complete update still removes titles the provider no longer lists. A show listed as one season numbered 0 or 1 (common for daily shows) still matches by episode number. Two films with the exact same name from different years still share a card, because the year is not saved with progress.
+A complete update still removes titles the provider no longer lists. A single season labelled by year still matches by episode number. A single season numbered 0 or 1 matches a later season only when its episode numbers run past 30, as a daily show's do; a daily show with fewer uploaded episodes than that is no longer offered. Two films with the exact same name from different years still share a card, because the year is not saved with progress.
 
 ## Testing
 
-Full debug unit tests on CI: 6681 tests, 0 failed. Three of the new tests failed before the fix; the other three check that existing behavior stays. Not run on a device.
+Full debug unit tests on CI: 6683 tests, 0 failed. Four of the new tests failed before their fix; the other four check that existing behavior stays. Not run on a device.
 
 ## Playback devices
 
