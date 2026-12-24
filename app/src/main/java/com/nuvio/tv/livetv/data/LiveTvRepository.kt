@@ -4179,7 +4179,7 @@ class LiveTvRepository @Inject constructor(
                 // Nothing more is read ahead beside this guide, so what earlier guides replaced is
                 // deleted while its own early read finishes, instead of after it.
                 if (GuideClearSwitches.early && mine != null && targets.drop(order + 1).none { needsRead(it) }) {
-                    runCatching { guideDb.clearUpNow { !somethingPlaying() } }
+                    runCatching { guideDb.clearUpNow({ !somethingPlaying() }) }
                 }
                 mine?.await()
                 targets.getOrNull(order + 1)?.let { next ->
