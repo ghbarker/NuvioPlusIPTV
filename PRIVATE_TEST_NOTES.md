@@ -9,6 +9,8 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Seek thumbnails: the preview card now shows on the first ◀ / ▶ press too, even when that press is what brings the bar up. To test: let the bar hide in catch-up, a recording and rewind, press ◀ once, and check the card appears with the picture or "Making thumbnails…".
+- Move several channels or groups at once (Discord #233): hold OK on a channel in Favorites, one of your own groups or a playlist group and choose Reorder channels…, or hold OK on a group and choose Reorder groups…. Hold OK ticks more than one, OK picks them up, Up / Down moves them together, Left / Right sends them to the top or bottom, OK puts them down and Back saves. To test: move a few favorites that aren't next to each other, a long list, groups with playlist headings on, and Group duplicate channels on.
 - Assign EPG shows its buttons and guide tabs again (Discord #280): Search, Unassigned, Full scan, Unassign, Next and Previous channel, and a tab for each guide now stay above the list instead of being scrolled out of sight. Right in the list jumps to Search, and Search starts with the channel's name. To test: open it on a channel far down a big guide, switch guide tabs, search, and assign a few channels in a row with Next channel.
 - The guide looks after its listings better (bArKEr): a guide that comes in nearly empty no longer replaces a good one (it's used after three downloads in a row), time shifts no longer cut off shows at the ends, playlists sharing one built-in guide each keep their own time shift, guides left out on low-memory TVs are tried again after a restart, later days are read in on time, and more kinds of guide files work. To test: a playlist with a time shift, Update now, then a restart.
 - Assign EPG (bArKEr): picks are applied right away, even while something is playing or when you leave Live TV quickly, a channel whose picked guide was deleted goes back to its automatic match, and Automatic no longer picks another country's channel. To test: assign, change and undo a guide while a channel plays.
@@ -46,6 +48,7 @@ uses the box instead and leaves this file alone.
 - More Sports labels are translated into every language.
 
 ## Other
+- One press of OK pauses or resumes a movie or show again. When the player's buttons were hidden, the same press also clicked Play, so it took two. To test: let the buttons hide and press OK once to pause; press OK again to play; wait for the pause screen and press OK once to play; hold OK for a second; then move to other player buttons and press them.
 - Sync no longer undoes changes made on this TV while a sync is running, and guides picked in Assign EPG are combined channel by channel between TVs (bArKEr). To test: change favorites on one TV and assign a guide on the other, then let both sync.
 - NuTube and Music: a fix for playback stopping after about a minute, and a try with another YouTube connection when one is refused (bArKEr). To test: play several videos and songs well past one minute, signed in and signed out, and skip around in them.
 - Music (bArKEr): lyrics show sooner, mixes stay when there's no internet, more search results load after a new search, Last.fm plays that couldn't be sent go out later, and new artists count in a full history. To test: lyrics, a second search scrolled to the end, and a Last.fm play with the internet off.
@@ -57,3 +60,7 @@ uses the box instead and leaves this file alone.
 - NuTube (bArKEr): Back, Try again, Previous and Next work properly, louder volume choices are really louder, and a refused video waits longer for a working link. Automatic subtitles now start switched off, and only the newest 500 videos keep their place.
 - Music (bArKEr): fixes for a crash, wrong songs, playlists over 100 songs, autoplay and Radio, and all Now playing buttons fit at big sizes. NuTube and Music settings are translated.
 - Signing out keeps your Downloads list (bArKEr).
+- Live TV's ⚙ menu has Manage groups and Manage channels, for hiding or showing many at once, and every line now has an icon.
+- Live TV's channel and group menus are now translated into every language.
+- On Demand's Tidy View posters now follow Home's card size, corners and landscape posters, not the guide's Interface size.
+- The background that goes with your theme now also shows on On Demand (Tidy View on or off, folders and See all), Downloads, Multiview, NuTube, Music, a recorded show's page, and Search opened from the guide or On Demand.
