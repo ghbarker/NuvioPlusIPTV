@@ -1,0 +1,9 @@
+# Nuvio + IPTV: Music and NuTube screens, compiled ahead of time like the Live TV ones.
+Lcom/nuvio/tv/music/**;
+HSPLcom/nuvio/tv/music/**;->**(**)**
+Lcom/music/bitchord/**;
+HSPLcom/music/bitchord/**;->**(**)**
+Lcom/nuvio/tv/youtube/**;
+HSPLcom/nuvio/tv/youtube/**;->**(**)**
+Lcom/nuvio/tv/mediaextras/**;
+HSPLcom/nuvio/tv/mediaextras/**;->**(**)**
