@@ -56,6 +56,7 @@ private const val PAGE = 8 * HOUR
 private const val SPAN = 2 * PAGE
 private const val LEFT_MARGIN = 2 * HOUR
 private const val RIGHT_MARGIN = 4 * HOUR
+private const val SHORT_DAY = 6 * HOUR
 
 /**
  * Keep the date picker's opening window. Once paging, keep half the previous
@@ -91,7 +92,21 @@ internal data class GuideTimeline(
         return if (showEnd <= nextStart) this else copy(start = nextStart, end = nextEnd)
     }
 
-    fun around(showStart: Long, showEnd: Long, earliest: Long = origin): GuideTimeline {
+    /**
+     * A short first page of today ends a few hours ahead, not at midnight, so a guide left open
+     * would run out of times. Moves its end on once [now] gets close. Other pages are unchanged.
+     */
+    fun keptAhead(now: Long): GuideTimeline {
+        if (start != origin || end >= limit || end - now >= RIGHT_MARGIN) return this
+        return copy(end = minOf(limit, guideSlot(now) + SHORT_DAY))
+    }
+
+    /**
+     * [onNowAt]: given for a short first page, whose shows on now need no page ahead. Otherwise a long one
+     * would lengthen every row as soon as the highlight reached it; Right at the last cell still pages on.
+     */
+    fun around(showStart: Long, showEnd: Long, earliest: Long = origin, onNowAt: Long? = null): GuideTimeline {
+        if (onNowAt != null && start == origin && onNowAt >= showStart && onNowAt < showEnd) return this
         if (start > earliest && showStart <= start + LEFT_MARGIN) {
             val next = earlier(earliest)
             // A long show can straddle the left edge and leave no focusable cell
@@ -109,9 +124,14 @@ internal data class GuideTimeline(
     }
 
     companion object {
-        fun open(origin: Long, dayEnd: Long, now: Long, today: Boolean, daysAhead: Int): GuideTimeline {
+        /** [short]: today opens a few hours ahead instead of up to midnight, so each row holds fewer shows. */
+        fun open(origin: Long, dayEnd: Long, now: Long, today: Boolean, daysAhead: Int, short: Boolean = false): GuideTimeline {
             val slot = guideSlot(now)
-            val firstEnd = if (today) maxOf(dayEnd, slot + 6 * HOUR) else dayEnd
+            val firstEnd = when {
+                !today -> dayEnd
+                short -> slot + SHORT_DAY
+                else -> maxOf(dayEnd, slot + SHORT_DAY)
+            }
             val limit = now + daysAhead.coerceAtLeast(1) * 24L * HOUR
             // If clocks went back, a calendar date can start beyond the elapsed-hour
             // limit. Keep the last available slot instead of making a negative-width row.
