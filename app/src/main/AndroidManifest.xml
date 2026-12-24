@@ -89,6 +89,7 @@
         </provider>
 
         <!-- Live TV fork: brings the launcher's home screen rows up to date (a new show, a new score). -->
+        <receiver android:name=".livetv.data.GuideMeasureReceiver" android:exported="true" />
         <receiver
             android:name=".livetv.home.LauncherRowsReceiver"
             android:exported="false">
