@@ -3,7 +3,7 @@
 <resources>
     <string name="home_live_heading">Live TV בדף הבית המודרני</string>
     <string name="home_live_keep">המשך הפעלת Live TV בדף הבית</string>
-    <string name="home_live_keep_hint">התצוגה המקדימה של הלוח נשארת בצד ימין בזמן עיון בסרטים ובסדרות.</string>
+    <string name="home_live_keep_hint">התצוגה המקדימה של הלוח נשארת גלויה בזמן עיון בסרטים ובסדרות.</string>
     <string name="home_live_rows">תצוגה מקדימה של ערוצים בדף הבית</string>
     <string name="home_live_rows_hint">לחיצה על OK בערוץ מציגה תצוגה מקדימה. לחיצה נוספת על OK עוברת למסך מלא. חזרה מובילה ללוח השידורים.</string>
     <string name="home_live_mute">השתקת התצוגה המקדימה בדף הבית</string>

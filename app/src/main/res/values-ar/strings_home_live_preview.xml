@@ -3,7 +3,7 @@
 <resources>
     <string name="home_live_heading">Live TV في الواجهة الحديثة</string>
     <string name="home_live_keep">إبقاء Live TV قيد التشغيل في الصفحة الرئيسية</string>
-    <string name="home_live_keep_hint">تبقى معاينة الدليل على اليمين أثناء تصفح الأفلام والمسلسلات.</string>
+    <string name="home_live_keep_hint">تبقى معاينة الدليل ظاهرة أثناء تصفح الأفلام والمسلسلات.</string>
     <string name="home_live_rows">معاينة القنوات في الصفحة الرئيسية</string>
     <string name="home_live_rows_hint">اضغط OK على قناة لمعاينتها. اضغط OK مجددًا لملء الشاشة. زر الرجوع يعيدك إلى الدليل.</string>
     <string name="home_live_mute">كتم صوت المعاينة في الصفحة الرئيسية</string>

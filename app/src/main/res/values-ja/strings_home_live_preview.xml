@@ -10,7 +10,7 @@
     <string name="home_live_mute_hint">Live TVに戻ると音声が戻ります。</string>
     <string name="home_live_timeout">ホームのプレビューの制限時間</string>
     <string name="home_live_timeout_hint">ホームでこの時間が過ぎるとライブ配信を停止します。</string>
-    <string name="home_live_never">表示しない</string>
+    <string name="home_live_never">停止しない</string>
     <string name="home_live_error">チャンネルを利用できません。もう一度選択してやり直してください。</string>
     <string name="iptv_od_err_link">ソースがHTTP %1$dを返しました。もう一度ソースを選んで新しいリンクを取得してください。</string>
     <string name="iptv_od_err_transfer">接続が中断されました。もう一度ダウンロードするか、別のソースを選んでください。</string>
