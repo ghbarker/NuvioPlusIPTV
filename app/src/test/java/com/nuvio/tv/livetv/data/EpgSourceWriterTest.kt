@@ -37,7 +37,11 @@ class EpgSourceWriterTest {
         database = EpgDatabase(context)
     }
 
-    @After fun closeDatabase() { database.close() }
+    @After fun closeDatabase() {
+        database.close()
+        GuideClearSwitches.later = false
+        GuideClearSwitches.quick = false
+    }
 
     @Test fun `only effective guide and alias changes invalidate the listing revision`() {
         val old = seedLive()
@@ -156,6 +160,7 @@ class EpgSourceWriterTest {
     }
 
     @Test fun `a finished read leaves removing the old listings for later`() {
+        GuideClearSwitches.later = true
         val old = seedLive()
         database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
         assertEquals(old.size.toLong(), scalar("SELECT COUNT(*) FROM listings WHERE gid IN (SELECT gid FROM guide_ch WHERE state = 3)"))
@@ -164,7 +169,18 @@ class EpgSourceWriterTest {
         assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
     }
 
+    @Test fun `without pauses the next read still clears what the last one left`() {
+        GuideClearSwitches.later = true
+        GuideClearSwitches.quick = true
+        seedLive()
+        database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
+        database.clearUpNow { true }
+        assertEquals(0L, scalar("SELECT COUNT(*) FROM guide_ch WHERE state = 3"))
+        assertEquals(1L, scalar("SELECT COUNT(*) FROM listings"))
+    }
+
     @Test fun `the next guide read clears what the last one left`() {
+        GuideClearSwitches.later = true
         seedLive()
         database.startSource(source).apply { add(xid, listOf(program(500)), { false }); finish("next", channels(), setOf(xid)) }
         database.startSource("other").abort()

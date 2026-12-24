@@ -975,7 +975,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
         init {
             // A read that never finished (the app was closed part-way): what it left goes first.
             markUnfinishedDead(db, src)
-            purgeDead(hurry)
+            purgeDead(hurry, "before reading the next guide")
             db.beginTransaction()
         }
 
@@ -1159,6 +1159,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             closeStatements()
             // The listings this file had before are left for [clearUpSoon], or for the next guide
             // read: the new guide doesn't have to wait for them to be deleted.
+            if (!GuideClearSwitches.later) runCatching { purgeDead(hurry, "after storing") }
             return gids.keys.associateWith { xid ->
                 val m = meta[xid]
                 StagedMeta(m?.get(0)?.toInt() ?: 0, m?.get(1) ?: 0L, m?.get(2)?.toInt() ?: 0, hasRows = xid !in countedOnly)
@@ -1282,7 +1283,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
             open = false
             if (wasOpen) runCatching { db.endTransaction() }
             closeStatements()
-            runCatching { markUnfinishedDead(db, src); purgeDead(hurry) }
+            runCatching { markUnfinishedDead(db, src); purgeDead(hurry, "after a failed read") }
         }
     }
 
@@ -1661,16 +1662,34 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
      * While [hurry] says so (a guide update waiting on this, with nothing playing) a batch is
      * deleted at the caller's own priority, with no break after it.
      */
-    private fun purgeDead(hurry: () -> Boolean = { false }) {
+    private fun purgeDead(hurry: () -> Boolean = { false }, where: String = "elsewhere") {
         val db = writableDatabase
+        // Measuring build only.
+        val started = System.nanoTime()
+        var channels = 0
+        var quickBatches = 0
+        var batches = 0
+        var pausedMs = 0L
+        fun report() {
+            if (batches > 0) com.nuvio.tv.livetv.model.LiveTvLoadReport.add(
+                "Clear-out $where: $channels guide channels in ${(System.nanoTime() - started) / 1_000_000} ms, " +
+                    "paused $pausedMs ms, $quickBatches of $batches batches without pauses"
+            )
+        }
         while (true) {
             val gids = ArrayList<Long>()
             db.rawQuery("SELECT gid FROM guide_ch WHERE state = $DEAD LIMIT $PURGE_BATCH", null).use { c -> while (c.moveToNext()) gids += c.getLong(0) }
-            if (gids.isEmpty()) return
-            if (hurry()) purgeBatch(db, gids)
+            if (gids.isEmpty()) return report()
+            channels += gids.size
+            batches++
+            if (GuideClearSwitches.quick && hurry()) { quickBatches++; purgeBatch(db, gids) }
             else gently {
                 purgeBatch(db, gids)
-                if (gids.size == PURGE_BATCH) Thread.sleep(PURGE_PAUSE_MS)
+                if (gids.size == PURGE_BATCH) {
+                    val at = System.nanoTime()
+                    Thread.sleep(PURGE_PAUSE_MS)
+                    pausedMs += (System.nanoTime() - at) / 1_000_000
+                }
             }
         }
     }
@@ -1752,7 +1771,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
                 try {
                     Thread.sleep(CLEAR_UP_DELAY_MS)
                     clearUpQueued.set(false)
-                    runCatching { purgeDead(); emptyOut() }
+                    runCatching { purgeDead(where = "in the background"); emptyOut() }
                 } catch (_: InterruptedException) {
                     clearUpQueued.set(false)
                 }
@@ -1764,7 +1783,7 @@ class EpgDatabase @Inject constructor(@ApplicationContext context: Context) :
     fun clearUpSoon() = clearUpLater()
 
     /** The clear-up [clearUpSoon] leaves for later, done now ([hurry]: see [purgeDead]). */
-    internal fun clearUpNow(hurry: () -> Boolean = { false }) = purgeDead(hurry)
+    internal fun clearUpNow(hurry: () -> Boolean = { false }) = purgeDead(hurry, "before the last wait")
 
     /**
      * Finishes any clearing up an earlier run was interrupted in. Only the quick part (marking

@@ -32,6 +32,24 @@ jobs:
           set -o pipefail
           touch local.properties
           bash gradlew :app:compileFullDebugJavaWithJavac :app:dexBuilderFullDebug -PlivetvTestBuild=true --build-cache --console=plain 2>&1 | grep -v '^w: '
+      - name: Guide tests
+        run: |
+          set -o pipefail
+          bash gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.livetv.data.Epg*' --tests 'com.nuvio.tv.livetv.data.Guide*' --build-cache --console=plain 2>&1 | grep -v '^w: '
+      - name: Guide test totals
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t=f=s=0
+          for p in glob.glob('app/build/test-results/**/TEST-*.xml', recursive=True):
+              r=ET.parse(p).getroot()
+              t+=int(r.get('tests')); f+=int(r.get('failures'))+int(r.get('errors')); s+=int(r.get('skipped'))
+              for c in r.iter('testcase'):
+                  if c.find('failure') is not None or c.find('error') is not None:
+                      print(f"::error::{c.get('classname')} {c.get('name')}")
+          print(f"::notice::tests={t} failed={f} skipped={s}")
+          PY
       # The compiler's own process keeps its memory, and packaging needs it.
       - name: Free the compiler's memory
         run: |
@@ -52,12 +70,12 @@ jobs:
             id="$("$aapt2" dump packagename "$apk")"
             abis="$(unzip -Z1 "$apk" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')"
             echo "::notice::$(basename "$apk") id=$id abis=$abis"
-            test "$id" = "com.nuvio.livetv.measure4"
+            test "$id" = "com.nuvio.livetv.clearout"
             for abi in armeabi-v7a arm64-v8a; do unzip -Z1 "$apk" | grep -qx "lib/$abi/libnuvio-http-vpn.so"; done
           done
       - uses: actions/upload-artifact@v4
         with:
           name: guide-measure
           path: app/build/outputs/apk/**/*.apk
-          retention-days: 1
+          retention-days: 5
           compression-level: 0

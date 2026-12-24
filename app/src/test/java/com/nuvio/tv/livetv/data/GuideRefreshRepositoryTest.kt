@@ -48,6 +48,10 @@ class GuideRefreshRepositoryTest {
     private val prefs = mockk<LiveTvPreferences>(relaxed = true)
 
     @Before fun setup() {
+        // Measuring build only: run the real updates with every clear-out change on.
+        GuideClearSwitches.later = true
+        GuideClearSwitches.quick = true
+        GuideClearSwitches.early = true
         // TV's data-only JVM target does not package app string resources.
         val labels = mockk<Context>(relaxed = true)
         every { labels.getString(any(), *anyVararg()) } returns "Fixture update status"
@@ -138,6 +142,9 @@ class GuideRefreshRepositoryTest {
     }
 
     @After fun cleanup() {
+        GuideClearSwitches.later = false
+        GuideClearSwitches.quick = false
+        GuideClearSwitches.early = false
         releaseSecond?.countDown()
         BackgroundWork.nuvioPlaying.value = false
         if (::owner.isInitialized) runBlocking { owner.coroutineContext[Job]!!.cancelAndJoin() }

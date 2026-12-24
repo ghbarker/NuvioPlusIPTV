@@ -3590,7 +3590,7 @@ class LiveTvRepository @Inject constructor(
         try { GuideTiming.peakHeap { BackgroundWork.heavy { buildProgramsInner(settings, targets, forceRead) } } } finally {
             BackgroundWork.guideBuilding.value = false
             // Also when the update stopped early and never got as far as storing the match.
-            guideDb.clearUpSoon()
+            if (GuideClearSwitches.later) guideDb.clearUpSoon()
         }
         LIVE_REPORT.add("Guide matched and stored: ${_programs.value.size} channels in ${System.currentTimeMillis() - t0} ms")
         runCatching { if (guideSkippedForMemory) guideLeftOutFile.writeText("") else guideLeftOutFile.delete() }
@@ -4178,7 +4178,7 @@ class LiveTvRepository @Inject constructor(
                 // One guide is read ahead at a time: this one's is finished before the next starts.
                 // Nothing more is read ahead beside this guide, so what earlier guides replaced is
                 // deleted while its own early read finishes, instead of after it.
-                if (mine != null && targets.drop(order + 1).none { needsRead(it) }) {
+                if (GuideClearSwitches.early && mine != null && targets.drop(order + 1).none { needsRead(it) }) {
                     runCatching { guideDb.clearUpNow { !somethingPlaying() } }
                 }
                 mine?.await()

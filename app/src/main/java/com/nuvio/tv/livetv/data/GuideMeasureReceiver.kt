@@ -25,7 +25,13 @@ class GuideMeasureReceiver : BroadcastReceiver() {
         LiveTvLoadReport.add("Measure: $step")
         when (step) {
             "load" -> parts.repository().ensureLoaded()
-            "update" -> parts.repository().refreshEpgOnly()
+            "update" -> {
+                GuideClearSwitches.later = intent.getBooleanExtra("later", false)
+                GuideClearSwitches.quick = intent.getBooleanExtra("quick", false)
+                GuideClearSwitches.early = intent.getBooleanExtra("early", false)
+                LiveTvLoadReport.add("Measure: later=${GuideClearSwitches.later} quick=${GuideClearSwitches.quick} early=${GuideClearSwitches.early}")
+                parts.repository().refreshEpgOnly()
+            }
             "setup" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
                 parts.preferences().updatePlaylists { listOf(PlaylistSource("measure", "Measure", "$base/list.m3u", useEmbeddedEpg = false)) }
