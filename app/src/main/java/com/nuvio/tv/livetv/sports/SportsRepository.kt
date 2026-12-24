@@ -1201,6 +1201,8 @@ class SportsRepository @Inject constructor(
      */
     private suspend fun awaitSportsWanted() {
         if (!RoomyBox.limitsWork) return
+        // Already on the launcher's home screen (Google TV and the like): keep it up to date.
+        if (com.nuvio.tv.livetv.home.LiveTvLauncherRows.showsSportsRow(context)) return
         combine(viewers, otherLeaguesWanted, settings, follows, SportsLive.pins) { viewing, homeRow, s, f, pins ->
             sportsWanted(viewing > 0, homeRow, s.showInSidebar, f, pins.isNotEmpty())
         }.first { it }
@@ -1551,7 +1553,7 @@ class SportsRepository @Inject constructor(
                     // froze for a moment on a fresh install). It's fetched the moment it's on screen.
                     if (!useDirect && feeds.sharedDead(now)) {
                         checkedAt[l.id] = System.currentTimeMillis()
-                        noteSkipped(sharedMissing = true)
+                        noteSkipped(noShared = true)
                         return@withPermit
                     }
                     // Leagues nobody is looking at wait while the guide is being built or channels
@@ -1564,7 +1566,7 @@ class SportsRepository @Inject constructor(
                         // Memory nearly full: leagues nobody is looking at wait for a later round.
                         val old = leagueData.value[l.id]
                         leagueData.update { m -> m + (l.id to LeagueData(old?.events.orEmpty(), System.currentTimeMillis() - 30 * MINUTE, old?.error)) }
-                        noteSkipped(sharedMissing = false)
+                        noteSkipped()
                         return@withPermit
                     }
                     // Leagues nobody is looking at: nuvio-data's ready-made file when it's fresh
@@ -1807,16 +1809,19 @@ class SportsRepository @Inject constructor(
         return rt.totalMemory() - rt.freeMemory() > max * 0.70
     }
 
-    @Volatile private var memorySkipNotedAt = 0L
-    @Volatile private var sharedSkipNotedAt = 0L
+    @Volatile private var skipNotedAt = 0L
 
-    /** Says in the report why other leagues' scores were left out, at most once an hour for each reason. */
-    private fun noteSkipped(sharedMissing: Boolean) {
+    /** [noShared]: left out because this build has no shared score files, not for want of memory. */
+    private fun noteSkipped(noShared: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (now - (if (sharedMissing) sharedSkipNotedAt else memorySkipNotedAt) < HOUR) return
-        if (sharedMissing) sharedSkipNotedAt = now else memorySkipNotedAt = now
+        if (now - skipNotedAt < HOUR) return
+        skipNotedAt = now
+        if (noShared) {
+            LiveTvLoadReport.add("Sports: no shared score files in this build, other leagues' scores wait until you open them")
+            return
+        }
         val rt = Runtime.getRuntime()
-        LiveTvLoadReport.add(sportsSkippedNote(sharedMissing, (rt.totalMemory() - rt.freeMemory()) / 1048576, rt.maxMemory() / 1048576))
+        LiveTvLoadReport.add("Sports: memory nearly full (${(rt.totalMemory() - rt.freeMemory()) / 1048576} of ${rt.maxMemory() / 1048576} MB), other leagues' scores put off for now")
     }
 
     // ------------------------------------------------------------------ the week ahead, seasons
@@ -1851,13 +1856,13 @@ class SportsRepository @Inject constructor(
                 // No shared week files in this build: not fetched in the background unless it's yours or on screen.
                 if (!useDirect && feeds.sharedDead(now)) {
                     checkedAt["wk|" + l.id] = System.currentTimeMillis()
-                    noteSkipped(sharedMissing = true)
+                    noteSkipped(noShared = true)
                     return@withPermit
                 }
                 if (!useDirect) com.nuvio.tv.livetv.data.BackgroundWork.awaitNoHeavy()
                 if (!useDirect && memoryTight()) {
                     weekData.update { m -> m + (l.id to LeagueData(m[l.id]?.events.orEmpty(), System.currentTimeMillis() - 4 * HOUR, m[l.id]?.error)) }
-                    noteSkipped(sharedMissing = false)
+                    noteSkipped()
                     return@withPermit
                 }
                 // nuvio-data's ready-made week file when it's fresh, for every league (it's a

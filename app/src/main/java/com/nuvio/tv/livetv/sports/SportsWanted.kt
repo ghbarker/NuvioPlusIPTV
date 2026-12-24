@@ -9,8 +9,3 @@ package com.nuvio.tv.livetv.sports
 internal fun sportsWanted(viewing: Boolean, homeRow: Boolean, inMenu: Boolean, follows: SportsFollows, pinned: Boolean): Boolean =
     viewing || homeRow || pinned ||
         (inMenu && (!follows.isEmpty || follows.reminders.isNotEmpty() || follows.alertGames.isNotEmpty()))
-
-/** The report line for leagues whose scores were left out of a round. */
-internal fun sportsSkippedNote(sharedMissing: Boolean, usedMb: Long, maxMb: Long): String =
-    if (sharedMissing) "Sports: the shared score files aren't available, so leagues you don't follow are read when you open them"
-    else "Sports: memory nearly full ($usedMb of $maxMb MB), other leagues' scores put off for now"
