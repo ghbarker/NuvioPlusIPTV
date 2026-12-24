@@ -107,4 +107,7 @@ object ParentalControls {
         _loginsUnlocked.value = true
         return true
     }
+    fun relock(id: String) = Unit
+    fun relockAll() = Unit
+    suspend fun relockOnChange(keys: kotlinx.coroutines.flow.Flow<Any>) = Unit
 }

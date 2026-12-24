@@ -113,3 +113,5 @@ internal fun allowedLiveTvChannelsFlow(
 ) { currentChannels, currentUser, currentSettings, _ ->
     allowedLiveTvChannels(currentChannels, currentUser, currentSettings)
 }
+
+internal fun channelNeedsPin(channel: LiveChannel, settings: LiveTvSettings, user: LiveUserState): Boolean = false
