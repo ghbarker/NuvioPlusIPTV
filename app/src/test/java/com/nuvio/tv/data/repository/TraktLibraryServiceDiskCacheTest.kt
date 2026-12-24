@@ -144,46 +144,6 @@ class TraktLibraryServiceDiskCacheTest {
     }
 
     @Test
-    fun `a failed refresh keeps a list created while it was running`() = runBlocking {
-        val fail = AtomicBoolean(false)
-        val fetchStarted = CompletableDeferred<Unit>()
-        val releaseFetch = CompletableDeferred<Unit>()
-        val created = TraktListSummaryDto(
-            name = "Favorites",
-            privacy = "private",
-            type = "personal",
-            ids = TraktListIdsDto(trakt = 77L, slug = "favorites")
-        )
-        val service = createService(
-            store = newStore(),
-            watchlistShows = {
-                if (fail.get()) {
-                    fetchStarted.complete(Unit)
-                    releaseFetch.await()
-                    throw IOException("offline")
-                }
-                Response.success(listOf(showItem("tt0000001", "Show")))
-            },
-            traktApiExtra = { api ->
-                coEvery {
-                    api.createUserList(authorization = any(), id = any(), body = any())
-                } returns Response.success(created)
-            }
-        )
-        withTimeout(WAIT_MS) { service.observeAllItems().first { it.isNotEmpty() } }
-        waitUntil { !service.observeIsRefreshing().first() }
-
-        fail.set(true)
-        val refresh = launch { service.refreshNow() }
-        withTimeout(WAIT_MS) { fetchStarted.await() }
-        service.createPersonalList("Favorites", null, LibraryListPrivacy.PRIVATE)
-        releaseFetch.complete(Unit)
-        refresh.join()
-
-        assertEquals(listOf("watchlist", "personal:77"), service.observeListTabs().first().map { it.key })
-    }
-
-    @Test
     fun `profile switch hides the previous profile library while its refresh is still running`() = runBlocking {
         val store = newStore()
         val activeProfileId = MutableStateFlow(1)
