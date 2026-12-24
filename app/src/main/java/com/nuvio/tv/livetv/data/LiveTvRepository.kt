@@ -3901,7 +3901,13 @@ class LiveTvRepository @Inject constructor(
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
                 LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
             }
-            val writer = runCatching { guideDb.startSource(src) }
+            val writer = runCatching {
+                guideDb.startSource(src) {
+                    // Old listings are cleared without pauses only while nothing is playing.
+                    !BackgroundWork.nuvioPlaying.value && !BackgroundWork.liveHold.value &&
+                        com.nuvio.tv.livetv.player.LiveWatching.active.value == null
+                }
+            }
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull()
             if (writer == null) { LIVE_REPORT.add("Guide \"${target.name}\": couldn't be stored"); return fallBack() }
             var selected: Set<String>? = null
