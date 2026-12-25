@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -124,7 +123,8 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
 
     NuvioDialog(onDismiss = { request = null }, title = open.title, width = 560.dp) {
         Column(
-            modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            // Takes what the title and Close leave, so Close keeps its full height.
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
         ) {
             var focusTaken = false
