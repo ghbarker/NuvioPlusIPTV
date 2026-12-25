@@ -24,4 +24,20 @@ class BackupCountrySectionsTest {
         assertEquals(listOf("ca" to listOf(game, a, b), "us" to listOf(c), "unknown" to listOf(d)),
             sections.map { it.title to it.channels })
     }
+
+    @Test fun headingsThatRepeatGiveWayToTheCountry() {
+        val copies = listOf(feed("a"), feed("b"))
+        val sameName: (List<LiveChannel>) -> List<BackupSection> =
+            { list -> list.map { BackupSection("s:${it.key}", "Xtream", false, listOf(it)) } }
+        val sections = byCountry(copies, copies, mapOf("a" to "ca", "b" to "ca"), name, sameName)
+        assertEquals(listOf("ca" to copies), sections.map { it.title to it.channels })
+    }
+
+    @Test fun severalCountriesAreHeadedByCountryOnly() {
+        val copies = listOf(feed("a"), feed("b"), feed("c"))
+        val apart: (List<LiveChannel>) -> List<BackupSection> =
+            { list -> list.map { BackupSection("s:${it.key}", "Playlist ${it.key}", false, listOf(it)) } }
+        val sections = byCountry(copies, copies, mapOf("a" to "ca", "b" to "ca", "c" to "us"), name, apart)
+        assertEquals(listOf("ca" to copies.take(2), "us" to copies.drop(2)), sections.map { it.title to it.channels })
+    }
 }
