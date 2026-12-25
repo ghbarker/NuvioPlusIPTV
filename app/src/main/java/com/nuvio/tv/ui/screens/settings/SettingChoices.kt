@@ -152,7 +152,7 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
                 ChoiceOption(stringResource(R.string.choice_only_this_tv), sent == false, true, firstModifier()) {
                     viewModel.run { setSyncAll(open.fields, false) }
                 }
-                if (open.fields.any { it.performance }) ChoiceNote(stringResource(R.string.sharing_sync_performance_note))
+                if (open.fields.any { it.performance }) ChoiceNote(stringResource(R.string.choice_performance_note))
                 if (!cloud.enabled) ChoiceNote(stringResource(R.string.choice_sync_setup))
             }
         }

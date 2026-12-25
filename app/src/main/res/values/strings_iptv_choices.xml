@@ -28,4 +28,5 @@
     <string name="extras_internet">Internet &amp; app</string>
     <string name="extras_sync">Profiles, sync &amp; backup</string>
     <string name="extras_connection_help">Connection &amp; help</string>
+    <string name="choice_performance_note">All devices shares this TV\'s current value with your others. It may affect playback or speed.</string>
 </resources>
