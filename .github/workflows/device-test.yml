@@ -1,7 +1,7 @@
 name: Device test APK
 on:
   push:
-    branches: [ci/device-test-back]
+    branches: [ci/device-test-return]
 permissions:
   contents: read
 jobs:
