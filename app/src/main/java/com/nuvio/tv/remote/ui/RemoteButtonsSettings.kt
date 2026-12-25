@@ -79,6 +79,8 @@ import com.nuvio.tv.remote.RemoteScreen
 import com.nuvio.tv.remote.RemoteStoreError
 import com.nuvio.tv.remote.host.RemoteHostDefaults
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
+import com.nuvio.tv.ui.screens.settings.ChoicePageLine
+import com.nuvio.tv.ui.screens.settings.SettingChoices
 import com.nuvio.tv.ui.screens.settings.SettingsDetailHeader
 import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
 import com.nuvio.tv.ui.screens.settings.isFlatSettingsStyle
@@ -418,6 +420,7 @@ fun RemoteButtonsSettingsContent(
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
+            item(key = "choices") { SettingChoices { ChoicePageLine(listOf("live/remote_buttons_v1")) } }
             item(key = "screens") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RemoteScreen.entries.forEach { item ->
