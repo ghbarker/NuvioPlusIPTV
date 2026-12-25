@@ -380,6 +380,7 @@ internal fun MuiLiveTvScreen(
     fun exitFull(viaBack: Boolean, stop: Boolean = false) {
         val isVideo = pb.channelKey?.startsWith("video:") == true
         val to = exit.leave(com.nuvio.tv.livetv.sports.SportsLaunch::takeReturnToSports)
+        android.util.Log.e("Return409", "leave full screen: $to, held=${hostActivity?.longPressBackHeld?.value}, from ${Throwable().stackTrace.drop(1).take(6).joinToString { it.className.substringAfterLast('.') + "." + it.methodName }}")
         if (to == MuiFullScreenExit.To.ALREADY_LEFT) return
         if (to == MuiFullScreenExit.To.SPORTS) {
             if (isVideo || stop) vm.playback.stop()

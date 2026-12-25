@@ -216,7 +216,7 @@ internal fun MuiSportsScreen(
     val vm = viewModel
     // Back from Live TV: the game it was watched from (its card gets the highlight) and, after a replay or highlight
     // played from that game's page, the replay (the page opens again with the highlight on it, as on the classic page).
-    val returnEvent = remember { SportsLaunch.takeFocusEvent()?.also { ReturnCard.id = it } }
+    val returnEvent = remember { SportsLaunch.takeFocusEvent().also { android.util.Log.e("Return409", "Sports opened, game=$it") }?.also { ReturnCard.id = it } }
     val returnReplay = remember { SportsLaunch.takeLastReplay()?.takeIf { returnEvent != null } }
     val events by vm.events.collectAsStateWithLifecycle()
     val knownNow by vm.known.collectAsStateWithLifecycle()
@@ -379,9 +379,9 @@ internal fun MuiSportsScreen(
     BackHandler(enabled = !sidebarOpen && origin == null && drawer == null && !followOpen && !manageOpen && tableTeam == null &&
         moveSport == null && moveLeague == null && pillMenu == null && networkMenu == null && networkPick == null && ufcEvent == null && autoplayGame == null) {
         // Android 16: letting go of the Back that left full screen for this page.
-        if (MuiFullScreenExit.samePress(hostActivity?.longPressBackHeld?.value == true, android.os.SystemClock.uptimeMillis() - openedAt)) return@BackHandler
+        if (MuiFullScreenExit.samePress(hostActivity?.longPressBackHeld?.value == true, android.os.SystemClock.uptimeMillis() - openedAt)) { android.util.Log.e("Return409", "same Back passed over"); return@BackHandler }
         // All Events game rows leave Back to the sidebar. My Sports rows still register their own starting card.
-        if (!rowBack()) openSidebar()
+        if (!rowBack()) { android.util.Log.e("Return409", "Back on Sports opens the menu, held=${hostActivity?.longPressBackHeld?.value}"); openSidebar() }
     }
 
     // Back while the game's channel is still being looked for: stay here instead of being taken to it.
@@ -502,7 +502,7 @@ internal fun MuiSportsScreen(
                     }
                 }
             }
-            .focusRequester(pageFocus).onFocusChanged { pageFocused = it.hasFocus }
+            .focusRequester(pageFocus).onFocusChanged { if (pageFocused != it.hasFocus) android.util.Log.e("Return409", "page has highlight: ${it.hasFocus}"); pageFocused = it.hasFocus }
             .focusGroup()) {
           // While a game's drawer is open the page behind it stays in place (and comes back as it was), seen
           // through a soft dark veil (see MuiMatchDrawer) so the drawer reads as the thing in front.
@@ -2587,7 +2587,7 @@ private fun ReturnFocusTo(id: String, opener: FocusRequester) {
     if (ReturnCard.id != id) return
     LaunchedEffect(id) {
         delay(250)
-        if (ReturnCard.id == id) { ReturnCard.id = null; runCatching { opener.requestFocus() } }
+        if (ReturnCard.id == id) { ReturnCard.id = null; val r = runCatching { opener.requestFocus() }; android.util.Log.e("Return409", "card asked for: $r") }
     }
 }
 

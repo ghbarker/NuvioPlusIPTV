@@ -1,7 +1,7 @@
 name: Device test APK
 on:
   push:
-    branches: [ci/device-test-arabic]
+    branches: [ci/device-test-back]
 permissions:
   contents: read
 jobs:
@@ -77,7 +77,7 @@ jobs:
           (cd out && sha256sum *.apk | tee SHA256SUMS && ls -l)
       - uses: actions/upload-artifact@v4
         with:
-          name: device-test-roomynone
+          name: device-test-back
           path: out/
           if-no-files-found: error
           retention-days: 14
