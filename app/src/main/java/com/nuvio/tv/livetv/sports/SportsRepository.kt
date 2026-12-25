@@ -1253,6 +1253,7 @@ class SportsRepository @Inject constructor(
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */
     fun setViewing(on: Boolean) {
+        android.util.Log.i("NuvioSplit", "sports page $on")
         if (!on && viewers.value <= 1) viewAll = false
         viewers.update { (it + if (on) 1 else -1).coerceAtLeast(0) }
         if (on) {

@@ -61,7 +61,10 @@ internal class SportsFeeds(
                 throw java.io.IOException("HTTP $code")
             }
         }
+        val asked = android.os.SystemClock.uptimeMillis()
+        android.util.Log.i("NuvioSplit", "score start ${req.url.host} ${scoreLeague?.id}")
         http.newCall(req).execute().use { r ->
+            android.util.Log.i("NuvioSplit", "score answer ${req.url.host} ${scoreLeague?.id} ${android.os.SystemClock.uptimeMillis() - asked}ms ${r.code}")
             if (espnLeague != null) scoreboardRefusals.record(espnLeague, r.code, System.currentTimeMillis())
             if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
             return read(r.body ?: throw java.io.IOException("empty answer"))

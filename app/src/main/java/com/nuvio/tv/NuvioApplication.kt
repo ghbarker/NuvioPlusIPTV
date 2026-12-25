@@ -209,6 +209,15 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     com.nuvio.tv.livetv.data.RoomyBox.paceImageDownloads(imageDispatcher, lowRam)
                     chain.proceed(chain.request())
                 }
+                // Test build only.
+                .addInterceptor { chain ->
+                    val asked = android.os.SystemClock.uptimeMillis()
+                    val url = chain.request().url
+                    android.util.Log.i("NuvioSplit", "picture net start ${url.host} ${url.encodedPath.takeLast(40)}")
+                    val response = chain.proceed(chain.request())
+                    android.util.Log.i("NuvioSplit", "picture net answer ${url.host} ${url.encodedPath.takeLast(40)} ${android.os.SystemClock.uptimeMillis() - asked}ms")
+                    response
+                }
                 .dns(IPv4FirstDns())
                 .socketFactory(NoDelaySocketFactory)
                 .connectTimeout(4, TimeUnit.SECONDS)
@@ -306,6 +315,25 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     .build()
             }
             .crossfade(false)
+            // Test build only: when each picture was asked for, where it came from and how long it took.
+            .eventListener(object : coil3.EventListener() {
+                private val started = java.util.concurrent.ConcurrentHashMap<coil3.request.ImageRequest, Long>()
+                private fun name(r: coil3.request.ImageRequest) = r.data.toString().takeLast(40)
+                private fun ms(r: coil3.request.ImageRequest) = started.remove(r)?.let { android.os.SystemClock.uptimeMillis() - it } ?: -1
+                override fun onStart(request: coil3.request.ImageRequest) {
+                    started[request] = android.os.SystemClock.uptimeMillis()
+                    android.util.Log.i("NuvioSplit", "picture asked ${name(request)}")
+                }
+                override fun onSuccess(request: coil3.request.ImageRequest, result: coil3.request.SuccessResult) {
+                    android.util.Log.i("NuvioSplit", "picture ready ${name(request)} ${result.dataSource} ${ms(request)}ms")
+                }
+                override fun onError(request: coil3.request.ImageRequest, result: coil3.request.ErrorResult) {
+                    android.util.Log.i("NuvioSplit", "picture failed ${name(request)} ${ms(request)}ms")
+                }
+                override fun onCancel(request: coil3.request.ImageRequest) {
+                    android.util.Log.i("NuvioSplit", "picture dropped ${name(request)} ${ms(request)}ms")
+                }
+            })
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)
             .allowRgb565(imagePerformancePreferences.rgb565Enabled)
