@@ -31,6 +31,8 @@ class GuideMeasureReceiver : BroadcastReceiver() {
             "readers" -> CoroutineScope(Dispatchers.IO).launch { ReaderTrial.run(context.applicationContext, intent.getStringExtra("base")!!) }
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
+            // What "Update Everything Now" does: downloads everything, reads only guide files that changed.
+            "everything" -> parts.repository().refreshAll()
             // A second playlist that uses more of the guides' channels; only it is downloaded.
             "more" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
