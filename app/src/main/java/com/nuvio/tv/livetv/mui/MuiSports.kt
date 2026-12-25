@@ -798,7 +798,8 @@ private fun moveLeagueRow(vm: SportsViewModel, id: String, delta: Int) {
 }
 
 /** On a flat Sports page, fading to its colour costs just the edge strips.
- * A tinted backdrop (or a different host) still needs an isolated alpha mask. */
+ * A tinted backdrop (or a different host) still needs an isolated alpha mask.
+ * [right] is the end of the rows: in Arabic and Hebrew that is the left edge. */
 private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Color? = null): Modifier {
     if (!right && !bottom) return this
     val layer = if (background != null) this else graphicsLayer {
@@ -814,11 +815,16 @@ private fun Modifier.sportsFades(right: Boolean, bottom: Boolean, background: Co
             listOf(background.copy(alpha = 0f), background)
         }
         val below = if (h > 0f) Brush.verticalGradient(colors, startY = size.height - h, endY = size.height) else null
-        val end = if (w > 0f) Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width) else null
+        val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val end = when {
+            w <= 0f -> null
+            turned -> Brush.horizontalGradient(colors, startX = w, endX = 0f)
+            else -> Brush.horizontalGradient(colors, startX = size.width - w, endX = size.width)
+        }
         onDrawWithContent {
             drawContent()
             if (end != null) drawRect(
-                end, topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f),
+                end, topLeft = androidx.compose.ui.geometry.Offset(if (turned) 0f else size.width - w, 0f),
                 size = androidx.compose.ui.geometry.Size(w, size.height), blendMode = blend,
             )
             if (below != null) drawRect(
@@ -861,11 +867,15 @@ private fun Modifier.fadeToBackdrop(tint: Color, page: BackdropPage, right: Bool
         val clearToFull = listOf(Color.Transparent, Color.Black)
         val w = if (right) 56.dp.toPx().coerceAtMost(size.width) else 0f
         val h = if (bottom) 44.dp.toPx().coerceAtMost(size.height) else 0f
-        val fromX = wide - kotlin.math.ceil(w).toInt()
+        val strip = kotlin.math.ceil(w).toInt()
+        val turned = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val fromX = if (turned) 0 else wide - strip
         val fromY = tall - kotlin.math.ceil(h).toInt()
-        val end = if (w <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(wide - fromX, tall)) {
+        val end = if (w <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(strip, tall)) {
             translate(-(at.x + fromX), -at.y) { coat.paint(this) }
-            drawRect(Brush.horizontalGradient(clearToFull, startX = this.size.width - w, endX = this.size.width), blendMode = BlendMode.DstIn)
+            val fade = if (turned) Brush.horizontalGradient(clearToFull, startX = w, endX = 0f)
+                else Brush.horizontalGradient(clearToFull, startX = this.size.width - w, endX = this.size.width)
+            drawRect(fade, blendMode = BlendMode.DstIn)
         }
         val below = if (h <= 0f) null else obtainGraphicsLayer().keep(this, IntSize(wide, tall - fromY)) {
             translate(-at.x, -(at.y + fromY)) { coat.paint(this) }
@@ -1266,12 +1276,12 @@ private fun LastResultPill(ev: SportsEvent, hideScores: Boolean) {
     }
 }
 
-/** Makes the list start [room] further left (it is padded back by the same amount), so a glow is not cut at the margin. */
+/** Makes the list start [room] earlier (it is padded back by the same amount), so a glow is not cut at the margin. */
 private fun Modifier.glowRoom(room: androidx.compose.ui.unit.Dp = GLOW_ROOM): Modifier = layout { measurable, constraints ->
     val r = room.roundToPx()
     val w = if (constraints.hasBoundedWidth) constraints.maxWidth + r else constraints.maxWidth
     val p = measurable.measure(constraints.copy(minWidth = if (constraints.minWidth > 0) w else 0, maxWidth = w))
-    layout(constraints.maxWidth.coerceAtMost(w), p.height) { p.place(-r, 0) }
+    layout(constraints.maxWidth.coerceAtMost(w), p.height) { p.placeRelative(-r, 0) }
 }
 
 @Composable
@@ -1881,6 +1891,8 @@ private fun MyRows(
     // The game playing in the video window says so on its card.
     val current = window.takeIf { videoOn }
     val playingId = current?.eventId
+    val onAir by vm.onAir.collectAsStateWithLifecycle()
+    val taggedId = playingId.takeIf { onAir }
     val games = remember { FocusRequester() }
     Column(Modifier.fillMaxSize()) {
     if (current != null) {
@@ -1940,14 +1952,14 @@ private fun MyRows(
                         val opener = remember { FocusRequester() }
                         RegisterLanding("hero", opener)
                         ReturnCard.id?.let { target -> if (page.heroes.any { it.id == target }) ReturnFocusTo(target, opener) }
-                        MuiGameStrip("hero", page.heroes, cursor, opener, dates, use24h, hideScores, matches, reminders, playingId, artwork,
+                        MuiGameStrip("hero", page.heroes, cursor, opener, dates, use24h, hideScores, matches, reminders, taggedId, artwork,
                             modifier = Modifier.glowRoom().trackSportsRow("hero").muiBackRow {
                                 if (cursor.index == 0) false else { cursor.index = 0; cursor.id = page.heroes.firstOrNull()?.id; true }
                             }.onFocusChanged { ReturnCard.focus("hero", it.hasFocus) { cursor.id } },
                             hideEarlier = false, onFocused = { spotId.value = it.id }, onHold = onHold, onOpen = onOpen)
                     } else SportsEventRow(page.heroes, heroState, "hero", startOnLeading = true, modifier = Modifier.muiBackRow()) { ev, opener, index ->
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == taggedId, fitPair = fitPair, showArt = visibleCardArtwork(heroState, index), rowDetails = details, modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(ev.id == page.heroes.last().id).spotOn(ev), reminded = ev.id in reminders,
                             requester = opener, onLong = onHold?.let { h -> { h(ev, opener) } }) { onOpen(ev, opener) }
                     }
                 }
@@ -2005,7 +2017,7 @@ private fun MyRows(
                     RegisterLanding(row.key, startReq)
                     ReturnCard.id?.let { target -> if (row.events.any { it.id == target }) ReturnFocusTo(target, startReq) }
                     Box(Modifier.fillMaxWidth().then(if (fitPair) Modifier.weight(1f, fill = false) else Modifier)) {
-                        MuiGameStrip(row.key, row.events, cursor, startReq, dates, use24h, hideScores, matches, reminders, playingId, artwork,
+                        MuiGameStrip(row.key, row.events, cursor, startReq, dates, use24h, hideScores, matches, reminders, taggedId, artwork,
                             modifier = Modifier.glowRoom().trackSportsRow(row.key).muiBackRow {
                                 if (cursor.index == start || start !in row.events.indices) false
                                 else { cursor.index = start; cursor.id = row.events[start].id; true }
@@ -2038,7 +2050,7 @@ private fun MyRows(
                         val opener = if (i == start) startReq else remember { FocusRequester() }
                         RegisterGame(row.key, rowState, i, opener)
                         ReturnFocusTo(ev.id, opener)
-                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == playingId, fitPair = fitPair,
+                        MuiMatchCard(ev, dates, use24h, hideScores, channelNameOf(matches, ev), rowArtwork = artwork, moreChannels = moreChannelsOf(matches, ev), playing = ev.id == taggedId, fitPair = fitPair,
                             showArt = visibleCardArtwork(rowState, i), rowDetails = details,
                             faded = remember(rowState, i) { derivedStateOf { i < rowState.firstVisibleItemIndex } },
                             modifier = Modifier.width(CARD_W).stopAtSportsRowEnd(i == row.events.lastIndex).spotOn(ev).fadeOffLeft(rowState, i).onFocusChanged { if (it.hasFocus) focusedAt = i }, reminded = ev.id in reminders,
@@ -2072,8 +2084,11 @@ internal fun finishedCardScore(state: GameState, sides: List<Side>, hideScores: 
     val left = sides[0].score
     val right = sides[1].score
     if (left.isNullOrBlank() || right.isNullOrBlank()) return null
-    return "$left – $right"
+    return "${left.replace(OVERS, "")} – ${right.replace(OVERS, "")}"
 }
+
+/** What a cricket score has after the runs, such as " (20 ov)": too long for a card, and the game's page has it. */
+private val OVERS = Regex("""\s*\([^)]*\bov\b[^)]*\)""")
 
 /**
  * A game as the design's card: both team colours blended across (taken from the crests), the white
@@ -2191,13 +2206,16 @@ internal fun MuiMatchCard(
                     // A soft shade at the top keeps the LIVE tag and the league mark readable on any picture.
                     Box(Modifier.fillMaxWidth().height(46.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color(0xB3000000), Color.Transparent))))
                 }
-                if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
-                else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.align(Alignment.TopStart).padding(ch * 0.07f), pill = true)
-                else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
+                CardTopLine(ch * 0.07f, if (reminded) ch * 0.14f else 0.dp, Modifier.align(Alignment.TopStart).fillMaxWidth(), tag = {
+                    if (playing) MuiText(stringResource(R.string.iptv_sports_playing_badge), size = 12, weight = FontWeight.Black, color = Mui.onAccent, maxLines = 1,
+                        modifier = Modifier.padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Mui.accent).padding(horizontal = 8.dp, vertical = 2.dp))
+                    else if (ev.state == GameState.LIVE) MuiLiveTag(Modifier.padding(ch * 0.07f), pill = true)
+                    else if (badge != null) MuiText(badge, size = 12, weight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                        modifier = Modifier.padding(ch * 0.07f).clip(RoundedCornerShape(50)).background(Color(0xAD000000)).padding(horizontal = 8.dp, vertical = 2.dp))
+                }, mark = {
+                    if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
+                })
                 if (reminded) Icon(Icons.Filled.NotificationsActive, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(ch * 0.07f).size(ch * 0.14f))
-                if (league != null && imagesReady) GameLeagueBadge(league, rowArtwork.badges, ch, fullArt)
                 if (showImage || (crests && !imagesReady)) Unit
                 else if (crests) {
                     // Both crests: centres at 25% and 75% of the width, 54% down, 52% of the height (over the darker half).
@@ -2721,8 +2739,10 @@ private fun MovingCrests(window: SportsCrestWindow<android.graphics.Bitmap>, lef
                     (size.height * 0.555f - h / 2f).roundToInt()),
                 dstSize = androidx.compose.ui.unit.IntSize(w, h))
         }
-        drawCrest(first.value, 0.5f - spread)
-        drawCrest(second.value, 0.5f + spread)
+        // The first team goes where the finished card has it: on the right in Arabic and Hebrew.
+        val side = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -spread else spread
+        drawCrest(first.value, 0.5f - side)
+        drawCrest(second.value, 0.5f + side)
     })
 }
 
