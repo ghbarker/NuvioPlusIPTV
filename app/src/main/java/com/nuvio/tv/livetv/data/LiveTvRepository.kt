@@ -122,6 +122,8 @@ class LiveTvRepository @Inject constructor(
     private val epgDir = File(baseDir, "epg")
     /** Where the next guide file's early read waits to be stored (see [GuideAhead]). */
     private val aheadDir = File(context.cacheDir, "guide-ahead")
+    /** Free storage where the guide is read ahead and stored. Replaced in tests. */
+    internal var freeStorage: () -> Long = { context.cacheDir.usableSpace }
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
     val channels: StateFlow<List<LiveChannel>> = _channels.asStateFlow()
@@ -2765,7 +2767,7 @@ class LiveTvRepository @Inject constructor(
                 if (guideInDb) guideDb.putChannelRange(ch.key, from, to, merged)
                 if (guideInDb && PlaybackMemory.compact.value) return@withCurrentPlaylist
                 val current = _programs.value[ch.key].orEmpty()
-                val all = (current + merged).associateBy { it.startMs }.values.sortedBy { it.startMs }
+                val all = addShows(current, merged)
                 if (guideInDb) {
                     guideRangeCache.track(ch.key)
                     guideNowNext.record(listOf(ch.key), guideDb.nowNext(displayAt, channels = listOf(ch.key)), displayAt)
@@ -2863,7 +2865,7 @@ class LiveTvRepository @Inject constructor(
      * kept as they are, the rest go in, in start order. The one way every read adds listings,
      * so the guide and overlay mode always have the same shows.
      */
-    private fun addShows(cur: List<EpgProgram>?, list: List<EpgProgram>): List<EpgProgram> = mergeGuideShows(cur, list)
+    private fun addShows(cur: List<EpgProgram>?, list: List<EpgProgram>): List<EpgProgram> = updateGuideShows(cur, list)
 
     /** Everything the matched guide depends on; a different value means the cache is stale. */
     private suspend fun guideFingerprint(settings: LiveTvSettings, targets: List<EpgTarget>): String {
@@ -4014,7 +4016,7 @@ class LiveTvRepository @Inject constructor(
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
                 LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
             }
-            val writer = runCatching { guideDb.startSource(src) }
+            val writer = runCatching { guideDb.startSource(src) { !somethingPlaying() } }
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull()
             if (writer == null) { LIVE_REPORT.add("Guide \"${target.name}\": couldn't be stored"); return fallBack() }
             var selected: Set<String>? = null
@@ -4232,6 +4234,15 @@ class LiveTvRepository @Inject constructor(
                 }
                 val read = readGuide(order, target, force = forceRead, ahead = mine)
                 early.remove(target.fileId)?.discard()
+                // Old listings normally wait for the next guide's store. Where storage is short that
+                // leaves no room to read a guide ahead, so they're removed before going on.
+                val coming = targets.drop(order + 1).filter { needsRead(it) }
+                if (coming.isNotEmpty() && freeStorage() <
+                    AHEAD_FREE_BYTES + coming.maxOf { epgFile(it.fileId).length() } * 10 + guideDb.fileBytes()
+                ) {
+                    LIVE_REPORT.add("Guide: storage is short, removing the old listings before going on")
+                    runCatching { guideDb.clearUpNow() }
+                }
                 if (read == null) continue
                 reads[target.fileId] = read
                 val meta = read.meta
@@ -4311,10 +4322,20 @@ class LiveTvRepository @Inject constructor(
         //   2. a tvg-id match beats a name match
         //   3. then the one that goes further ahead, then the earlier guide in the list
         // so a guide full of placeholders can't hide real listings from another guide.
-        data class Candidate(val score: Long, val sourceId: String, val xmltvId: String)
-        /** [storedOnly]: leave out guide channels whose listings aren't stored (only counted). */
+        data class Candidate(val score: Long, val sourceId: String, val xmltvId: String, val kind: Int = 0, val lastStop: Long = 0L, val stored: Boolean = true)
+        /**
+         * [storedOnly]: leave out guide channels whose listings aren't stored (only counted).
+         *
+         * A guide channel whose listings were only counted costs a second read of its whole file,
+         * so it's taken only when it's really better than the best stored one: real listings
+         * against placeholders, a tvg-id match against a name match, or at least half a day
+         * longer by the clock (or the stored one ends within six hours). The half-day lines of [guideRank] move with the time of day, so
+         * two guides ending a few hours apart swapped places at about every update, and three
+         * guide files were read twice each time.
+         */
         fun choose(storedOnly: Boolean = false): HashMap<String, Candidate> {
             val best = HashMap<String, Candidate>()
+            val bestStored = HashMap<String, Candidate>()
             for (read in reads.values) {
                 fun offer(xmlId: String, chans: Collection<LiveChannel>, idMatch: Boolean) {
                     val m = read.meta[xmlId] ?: return
@@ -4322,14 +4343,25 @@ class LiveTvRepository @Inject constructor(
                     val real = m.placeholders * 10 < m.count * 8
                     // Higher is better; then more days ahead, then the guide's position.
                     val score = guideRank(real, idMatch, m.lastStop, read.order)
+                    val kind = (if (real) 2 else 0) + (if (idMatch) 1 else 0)
                     chans.forEach { c ->
                         if (!guideFor(read.target.fileId, c.sourceId)) return@forEach // switched off for its playlist
                         val cur = best[c.key]
-                        if (cur == null || score > cur.score) best[c.key] = Candidate(score, read.target.fileId, xmlId)
+                        if (cur == null || score > cur.score) best[c.key] = Candidate(score, read.target.fileId, xmlId, kind, m.lastStop, m.hasRows)
+                        if (m.hasRows) {
+                            val kept = bestStored[c.key]
+                            if (kept == null || score > kept.score) bestStored[c.key] = Candidate(score, read.target.fileId, xmlId, kind, m.lastStop)
+                        }
                     }
                 }
                 read.idHits.forEach { (xmlId, chans) -> offer(xmlId, chans, idMatch = true) }
                 read.nameHits.forEach { (xmlId, chans) -> offer(xmlId, chans, idMatch = false) }
+            }
+            // A stored guide that's about to run out isn't held on to.
+            val soon = System.currentTimeMillis() + 6 * HOUR
+            bestStored.forEach { (key, kept) ->
+                val pick = best[key] ?: return@forEach
+                if (!pick.stored && pick.kind == kept.kind && kept.lastStop > soon && pick.lastStop - kept.lastStop < 12 * HOUR) best[key] = kept
             }
             return best
         }
