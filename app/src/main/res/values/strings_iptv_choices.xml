@@ -10,4 +10,6 @@
     <string name="choice_which_devices">Which devices?</string>
     <string name="choice_change">Change who %1$s is for</string>
     <string name="choice_sync_setup">Syncing between devices is turned on in Profiles &amp; Sync.</string>
+    <string name="choice_whole_page">Whole page</string>
+    <string name="choice_change_page">Change</string>
 </resources>

@@ -120,6 +120,47 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
     )
 }
 
+/** Every stored choice a row on this page stands for, for the line at the top. */
+private val SPORTS_PAGE_KEYS = listOf(
+    "live/sports#autoCheckChannels",
+    "live/sports#checkChannelsDuringPlayback",
+    "live/sports_mine",
+    "live/sports#leagueOrder",
+    "live/sports#hiddenLeagues",
+    "live/sports#region",
+    "live/sports#hideScores",
+    "live/sports#scoreDelaySeconds",
+    "live/sports#cardDesign",
+    "live/sports#scoreOnInfoBar",
+    "live/sports#cornerCard",
+    "live/sports#pinnedScores",
+    "live/sports#goalPopups",
+    "live/sports#videoWindow",
+    "live/sports#plainGameRows",
+    "live/sports#jumpBetweenCards",
+    "live/sports#onlyOnMyChannels",
+    "live/sports#includeHiddenGroups",
+    "live/sports#bestChannelFirst",
+    "live/sports#gameAutoplay",
+    "live/sports#gameAutoplayChecks",
+    "live/sports#remindMyTeams",
+    "live/sports#remindMinutes",
+    "live/sports#autoSwitch",
+    "live/sports#scoringAlerts",
+    "live/backup_group_by",
+    "live/backup_group_order",
+    "live/backup_quality_order",
+    "live/backup_source_order",
+    "live/sports#channelRegion",
+    "live/sports#preferredGroups",
+    "live/sports#networkChannels",
+    "live/sports#teamChannels",
+    "live/sports#leagueChannels",
+    "live/sports#eventChannels",
+    "live/sports#showHighlights",
+    "live/sports#showCondensed",
+)
+
 /** Sports, in Nuvio's settings (next to Live TV). */
 @Composable
 fun SportsSettingsContent(
@@ -161,6 +202,7 @@ fun SportsSettingsContent(
                         )
                     }
                 }
+                if (s.showInSidebar) item(key = "page") { ChoicePageLine(SPORTS_PAGE_KEYS) }
                 item(key = "teams") {
                     SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
                         val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
