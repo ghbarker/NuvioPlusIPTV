@@ -122,6 +122,8 @@ class LiveTvRepository @Inject constructor(
     private val epgDir = File(baseDir, "epg")
     /** Where the next guide file's early read waits to be stored (see [GuideAhead]). */
     private val aheadDir = File(context.cacheDir, "guide-ahead")
+    /** Free storage where the guide is read ahead and stored. Replaced in tests. */
+    internal var freeStorage: () -> Long = { context.cacheDir.usableSpace }
 
     private val _channels = MutableStateFlow<List<LiveChannel>>(emptyList())
     val channels: StateFlow<List<LiveChannel>> = _channels.asStateFlow()
@@ -2765,7 +2767,7 @@ class LiveTvRepository @Inject constructor(
                 if (guideInDb) guideDb.putChannelRange(ch.key, from, to, merged)
                 if (guideInDb && PlaybackMemory.compact.value) return@withCurrentPlaylist
                 val current = _programs.value[ch.key].orEmpty()
-                val all = (current + merged).associateBy { it.startMs }.values.sortedBy { it.startMs }
+                val all = addShows(current, merged)
                 if (guideInDb) {
                     guideRangeCache.track(ch.key)
                     guideNowNext.record(listOf(ch.key), guideDb.nowNext(displayAt, channels = listOf(ch.key)), displayAt)
@@ -2863,7 +2865,7 @@ class LiveTvRepository @Inject constructor(
      * kept as they are, the rest go in, in start order. The one way every read adds listings,
      * so the guide and overlay mode always have the same shows.
      */
-    private fun addShows(cur: List<EpgProgram>?, list: List<EpgProgram>): List<EpgProgram> = mergeGuideShows(cur, list)
+    private fun addShows(cur: List<EpgProgram>?, list: List<EpgProgram>): List<EpgProgram> = updateGuideShows(cur, list)
 
     /** Everything the matched guide depends on; a different value means the cache is stale. */
     private suspend fun guideFingerprint(settings: LiveTvSettings, targets: List<EpgTarget>): String {
@@ -3971,7 +3973,7 @@ class LiveTvRepository @Inject constructor(
             if (com.nuvio.tv.BuildConfig.IS_DEBUG_BUILD) {
                 LIVE_REPORT.add("Guide \"${target.name}\": starting XMLTV staging")
             }
-            val writer = runCatching { guideDb.startSource(src) }
+            val writer = runCatching { guideDb.startSource(src) { !somethingPlaying() } }
                 .onFailure { Log.w(TAG, "Couldn't start storing ${target.name}", it) }.getOrNull()
             if (writer == null) { LIVE_REPORT.add("Guide \"${target.name}\": couldn't be stored"); return fallBack() }
             var selected: Set<String>? = null
@@ -4222,6 +4224,15 @@ class LiveTvRepository @Inject constructor(
                 }
                 val read = readGuide(order, target, force = forceRead, ahead = mine)
                 early.remove(target.fileId)?.discard()
+                // Old listings normally wait for the next guide's store. Where storage is short that
+                // leaves no room to read a guide ahead, so they're removed before going on.
+                val coming = targets.drop(order + 1).filter { needsRead(it) }
+                if (coming.isNotEmpty() && freeStorage() <
+                    AHEAD_FREE_BYTES + coming.maxOf { epgFile(it.fileId).length() } * 10 + guideDb.fileBytes()
+                ) {
+                    LIVE_REPORT.add("Guide: storage is short, removing the old listings before going on")
+                    runCatching { guideDb.clearUpNow() }
+                }
                 if (read == null) continue
                 reads[target.fileId] = read
                 val meta = read.meta
