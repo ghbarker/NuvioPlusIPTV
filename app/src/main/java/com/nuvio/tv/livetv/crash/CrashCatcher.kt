@@ -58,6 +58,8 @@ object CrashCatcher {
     fun install(context: Context) {
         val app = context.applicationContext
         appContext = app
+        // Before the report below is put together: it reads the last run's samples.
+        MemorySamples.start(app)
         // Reports from last time (freeze, or Android closing the app) are put together off the
         // main thread and saved. Nothing pops up: the report waits in Settings › Live TV ›
         // Help › Crash report, for when someone is asked to send it.
@@ -363,6 +365,7 @@ object CrashCatcher {
                 val mi = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
                 appendLine("Device total RAM: ${mi.totalMem / (1024 * 1024)} MiB, Java heap class ${am.memoryClass} MiB / large ${am.largeMemoryClass} MiB")
             }
+            appendLine(MemorySamples.report(app, last.pid))
             if (last.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) {
                 runCatching { previousProcessLog() }.getOrNull()?.let { (_, lines) ->
                     appendLine("Last lines before it closed:")
