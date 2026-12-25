@@ -167,7 +167,7 @@ internal fun extrasPlace(
         ?: all.firstOrNull()
 }
 
-/** True while a page shows below the category title and headings, so it leaves its own title off. */
+/** True while a page shows below its category's title, so it leaves its own title off. */
 internal val LocalExtrasEmbedded = compositionLocalOf { false }
 
 /** The sections of the page that belong under the heading being shown; null shows the whole page. */
@@ -236,11 +236,6 @@ internal fun ExtrasPaneHost(
     SideEffect { state.lastGroup = group.title }
     var selected by remember(place) { mutableIntStateOf(start) }
     val heading = group.pages.getOrElse(selected) { group.pages.first() }
-    // A category that is one whole page needs neither a title of its own nor headings.
-    if (group.pages.size == 1 && heading.sections == null) {
-        page(heading.category)
-        return
-    }
     val headings = group.pages.size > 1
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(title = stringResource(group.title), subtitle = "")

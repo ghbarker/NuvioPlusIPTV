@@ -150,7 +150,11 @@ internal fun settingsHeaderInset(): Dp = when (NuvioTheme.settingsUiStyle) {
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun settingsRowShape(): RoundedCornerShape = when (NuvioTheme.settingsUiStyle) {
-    SettingsUiStyle.CLASSIC -> RoundedCornerShape(SettingsPillRadius)
+    // With large text a noted row is so tall that round ends would cut into its words.
+    SettingsUiStyle.CLASSIC ->
+        if (LocalSettingsRowNote.current != null && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) {
+            RoundedCornerShape(SettingsSecondaryCardRadius)
+        } else RoundedCornerShape(SettingsPillRadius)
     SettingsUiStyle.ZEN -> SettingsZenRowShape
     SettingsUiStyle.HORIZON -> SettingsHorizonRowShape
 }

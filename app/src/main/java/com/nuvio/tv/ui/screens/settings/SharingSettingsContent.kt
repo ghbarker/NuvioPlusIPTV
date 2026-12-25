@@ -192,7 +192,10 @@ internal fun SharingSettingsContent(
     val deeper = Modifier.padding(start = NuvioTheme.spacing.lg * 2)
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        SettingsDetailHeader(title = title, subtitle = stringResource(if (view == SharingView.MAIN) R.string.sharing_page_subtitle else R.string.sharing_copy_subtitle))
+        // Under "Live TV & extras" the category names the first view; the copy steps keep their titles.
+        androidx.compose.runtime.CompositionLocalProvider(LocalExtrasEmbedded provides (LocalExtrasEmbedded.current && view == SharingView.MAIN)) {
+            SettingsDetailHeader(title = title, subtitle = stringResource(if (view == SharingView.MAIN) R.string.sharing_page_subtitle else R.string.sharing_copy_subtitle))
+        }
         val listState = rememberSettingsSearchListState()
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
             message?.let { m -> item(key = "message") {
@@ -504,7 +507,6 @@ private fun ExpandRow(
     if (requester != null) m = m.focusRequester(requester)
     SettingsActionRow(
         title = title, subtitle = summary,
-        value = stringResource(if (isOpen) R.string.layout_open else R.string.layout_closed),
         onClick = onClick, leadingIcon = icon,
         trailingIcon = if (isOpen) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
         modifier = m
