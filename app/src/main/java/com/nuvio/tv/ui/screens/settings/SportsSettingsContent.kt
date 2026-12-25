@@ -121,45 +121,56 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
 }
 
 /** Every stored choice a row on this page stands for, for the line at the top. */
-private val SPORTS_PAGE_KEYS = listOf(
-    "live/sports#autoCheckChannels",
-    "live/sports#checkChannelsDuringPlayback",
-    "live/sports_mine",
-    "live/sports#leagueOrder",
-    "live/sports#hiddenLeagues",
-    "live/sports#region",
-    "live/sports#hideScores",
-    "live/sports#scoreDelaySeconds",
-    "live/sports#cardDesign",
-    "live/sports#scoreOnInfoBar",
-    "live/sports#cornerCard",
-    "live/sports#pinnedScores",
-    "live/sports#goalPopups",
-    "live/sports#videoWindow",
-    "live/sports#plainGameRows",
-    "live/sports#jumpBetweenCards",
-    "live/sports#onlyOnMyChannels",
-    "live/sports#includeHiddenGroups",
-    "live/sports#bestChannelFirst",
-    "live/sports#gameAutoplay",
-    "live/sports#gameAutoplayChecks",
-    "live/sports#remindMyTeams",
-    "live/sports#remindMinutes",
-    "live/sports#autoSwitch",
-    "live/sports#scoringAlerts",
-    "live/backup_group_by",
-    "live/backup_group_order",
-    "live/backup_quality_order",
-    "live/backup_source_order",
-    "live/sports#channelRegion",
-    "live/sports#preferredGroups",
-    "live/sports#networkChannels",
-    "live/sports#teamChannels",
-    "live/sports#leagueChannels",
-    "live/sports#eventChannels",
-    "live/sports#showHighlights",
-    "live/sports#showCondensed",
+private val SPORTS_SECTION_KEYS: Map<String, List<String>> = mapOf(
+    "teams" to listOf(
+        "live/sports_mine",
+        "live/sports#leagueOrder",
+        "live/sports#hiddenLeagues",
+        "live/sports#region",
+    ),
+    "watching" to listOf(
+        "live/sports#hideScores",
+        "live/sports#scoreDelaySeconds",
+        "live/sports#cardDesign",
+        "live/sports#scoreOnInfoBar",
+        "live/sports#cornerCard",
+        "live/sports#pinnedScores",
+        "live/sports#goalPopups",
+        "live/sports#videoWindow",
+        "live/sports#plainGameRows",
+        "live/sports#jumpBetweenCards",
+        "live/sports#onlyOnMyChannels",
+        "live/sports#includeHiddenGroups",
+        "live/sports#bestChannelFirst",
+        "live/sports#gameAutoplay",
+        "live/sports#gameAutoplayChecks",
+        "live/sports#autoCheckChannels",
+        "live/sports#checkChannelsDuringPlayback",
+    ),
+    "reminders" to listOf(
+        "live/sports#remindMyTeams",
+        "live/sports#remindMinutes",
+        "live/sports#autoSwitch",
+        "live/sports#scoringAlerts",
+    ),
+    "channels" to listOf(
+        "live/backup_group_by",
+        "live/backup_group_order",
+        "live/backup_quality_order",
+        "live/backup_source_order",
+        "live/sports#channelRegion",
+        "live/sports#preferredGroups",
+        "live/sports#networkChannels",
+        "live/sports#teamChannels",
+        "live/sports#leagueChannels",
+        "live/sports#eventChannels",
+    ),
+    "replays" to listOf(
+        "live/sports#showHighlights",
+        "live/sports#showCondensed",
+    ),
 )
+private val SPORTS_PAGE_KEYS = SPORTS_SECTION_KEYS.values.flatten()
 
 /** Sports, in Nuvio's settings (next to Live TV). */
 @Composable
@@ -175,6 +186,9 @@ fun SportsSettingsContent(
     val shownCount = SportsCatalog.leagues.count { SportsCatalog.shown(it, s) }
     val links = s.networkChannels.size + s.teamChannels.size + s.leagueChannels.size + s.eventChannels.size
     val fixes = links + s.blocked.size
+    /** Inside "Live TV & extras" one heading's sections show at a time. */
+    val only = LocalExtrasSections.current
+    fun shows(section: String) = only == null || section in only
 
 
     Column(
@@ -202,8 +216,10 @@ fun SportsSettingsContent(
                         )
                     }
                 }
-                if (s.showInSidebar) item(key = "page") { ChoicePageLine(SPORTS_PAGE_KEYS) }
-                item(key = "teams") {
+                if (s.showInSidebar) item(key = "page") {
+                    ChoicePageLine(remember(only) { only?.flatMap { SPORTS_SECTION_KEYS[it].orEmpty() } ?: SPORTS_PAGE_KEYS })
+                }
+                if (shows("teams")) item(key = "teams") {
                     SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
                         val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
                         ChoiceRow(stringResource(R.string.iptv_sports_teams_leagues_follow), "live/sports_mine") {
@@ -236,7 +252,7 @@ fun SportsSettingsContent(
                         }
                     }
                 }
-                item(key = "watching") {
+                if (shows("watching")) item(key = "watching") {
                     SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching)) {
                         ChoiceRow(stringResource(R.string.sports_hub_hide_scores), "live/sports#hideScores") {
                             SettingsToggleRow(
@@ -373,7 +389,7 @@ fun SportsSettingsContent(
                         ChannelChecksSetting(viewModel.repo)
                     }
                 }
-                item(key = "reminders") {
+                if (shows("reminders")) item(key = "reminders") {
                     SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders)) {
                         ChoiceRow(stringResource(R.string.iptv_sports_remind_my_teams), "live/sports#remindMyTeams") {
                             SettingsToggleRow(
@@ -410,7 +426,7 @@ fun SportsSettingsContent(
                         }
                     }
                 }
-                item(key = "channels") {
+                if (shows("channels")) item(key = "channels") {
                     SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title)) {
                         // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
                         ChoiceRow(stringResource(R.string.iptv_backup_order_title), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
@@ -465,7 +481,7 @@ fun SportsSettingsContent(
                         )
                     }
                 }
-                item(key = "replays") {
+                if (shows("replays")) item(key = "replays") {
                     SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title)) {
                         ChoiceRow(stringResource(R.string.iptv_sports_show_highlights), "live/sports#showHighlights") {
                             SettingsToggleRow(
@@ -485,7 +501,7 @@ fun SportsSettingsContent(
                         }
                     }
                 }
-                item(key = "about") {
+                if (shows("about")) item(key = "about") {
                     Text(
                         text = stringResource(R.string.iptv_sports_data_credit),
                         style = MaterialTheme.typography.bodySmall,

@@ -160,4 +160,36 @@ class SettingsCatalogTest {
                 }
             }
         }
+
+    @Test
+    fun `every section of the Live TV and Sports pages sits under one heading`() {
+        fun sections(file: String) = Regex("item\\(key = \"([a-z_]+)\"\\)")
+            .findAll(java.io.File("src/main/java/com/nuvio/tv/ui/screens/settings/$file").readText())
+            .map { it.groupValues[1] }.toSet()
+        fun headed(category: SettingsCategory) =
+            EXTRAS_GROUPS.flatMap { it.pages }.filter { it.category == category }.flatMap { it.sections.orEmpty() }
+
+        // On Demand is its own page; the others are the lines and shortcuts above the sections.
+        val live = sections("LiveTvSettingsContent.kt")
+            .filterNot { it.startsWith("page_") || it == "sync_shortcut" || it == "on_demand" }
+        assertEquals(live.sorted(), headed(SettingsCategory.LIVE_TV).sorted())
+        val sports = sections("SportsSettingsContent.kt")
+            .intersect(setOf("teams", "watching", "reminders", "channels", "replays", "about"))
+        assertEquals(sports.sorted(), headed(SettingsCategory.SPORTS).sorted())
+    }
+
+    @Test
+    fun `a search result opens the category and heading that holds its row`() {
+        val groups = extrasGroups(EXTRAS_PAGES)
+        fun heading(category: SettingsCategory, section: String?, lastGroup: Int = 0): Set<String>? {
+            val destination = section?.let { SettingsSearchDestination(category, it) }
+            val (group, index) = extrasPlace(groups, category, destination, lastGroup)!!
+            return group.pages[index].sections
+        }
+        assertEquals(setOf("parental"), heading(SettingsCategory.LIVE_TV, "parental"))
+        assertEquals(setOf("connection", "help"), heading(SettingsCategory.LIVE_TV, "connection"))
+        assertEquals(setOf("watching"), heading(SettingsCategory.SPORTS, "watching"))
+        // With nothing to go by, the category last opened.
+        assertEquals(setOf("recordings"), heading(SettingsCategory.LIVE_TV, null, com.nuvio.tv.R.string.extras_recordings))
+    }
 }

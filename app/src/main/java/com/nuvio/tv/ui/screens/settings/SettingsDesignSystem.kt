@@ -609,6 +609,8 @@ internal fun SettingsDetailHeader(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    // A page under "Live TV & extras" sits below that menu's category title and headings.
+    if (LocalExtrasEmbedded.current) return
     when (NuvioTheme.settingsUiStyle) {
         SettingsUiStyle.ZEN -> Column(
             modifier = modifier

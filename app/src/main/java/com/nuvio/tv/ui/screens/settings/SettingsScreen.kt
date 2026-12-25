@@ -447,7 +447,10 @@ fun SettingsScreen(
     }
     val extrasPane: @Composable () -> Unit = {
         val focus = contentFocusRequesters[SettingsCategory.EXTRAS].takeIf { allowDetailAutofocus }
-        ExtrasHubContent(extrasState, visibleCategories.toSet(), focus, onOpen = showPage)
+        ExtrasHubContent(extrasState, visibleCategories.toSet(), focus, onOpen = { showPage(it, null) })
+    }
+    val extrasHost: @Composable (SettingsCategory, @Composable (SettingsCategory) -> Unit) -> Unit = { opened, page ->
+        ExtrasPaneHost(opened, extrasState, visibleCategories.toSet(), contentFocusRequesters[opened], page)
     }
     BackHandler(enabled = detailHasFocus) {
         // From one of the added pages, Back goes to the category list, not the menu.
@@ -808,6 +811,7 @@ fun SettingsScreen(
                                 selectedCategory = animatedCategory,
                                 searchPane = searchPane,
                                 extrasPane = extrasPane,
+                                extrasHost = extrasHost,
                                 searchJump = searchJump?.takeIf { it.destination.category == animatedCategory },
                                 isEssentialMode = isEssentialMode,
                                 isAddonManagementReadOnly = isAddonManagementReadOnly,
@@ -976,6 +980,7 @@ fun SettingsScreen(
                         selectedCategory = selectedCategory,
                         searchPane = searchPane,
                         extrasPane = extrasPane,
+                        extrasHost = extrasHost,
                         searchJump = searchJump?.takeIf { it.destination.category == selectedCategory },
                         isEssentialMode = isEssentialMode,
                         isAddonManagementReadOnly = isAddonManagementReadOnly,
@@ -1019,6 +1024,7 @@ private fun SettingsDetailPane(
     selectedCategory: SettingsCategory,
     searchPane: @Composable () -> Unit,
     extrasPane: @Composable () -> Unit,
+    extrasHost: @Composable (SettingsCategory, @Composable (SettingsCategory) -> Unit) -> Unit,
     searchJump: SettingsSearchJump?,
     isEssentialMode: Boolean,
     isAddonManagementReadOnly: Boolean,
@@ -1046,6 +1052,7 @@ private fun SettingsDetailPane(
     onNavigateToWatchParty: () -> Unit,
 ) {
     CompositionLocalProvider(LocalSettingsSearchJump provides searchJump) {
+    extrasHost(selectedCategory) { selectedCategory ->
     when (selectedCategory) {
         SettingsCategory.SEARCH -> searchPane()
         SettingsCategory.EXTRAS -> extrasPane()
@@ -1259,6 +1266,7 @@ private fun SettingsDetailPane(
                 null
             }
         )
+    }
     }
 }
 }

@@ -1,37 +1,56 @@
+@file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
+
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.vpn.android.R as VpnR
 
 /**
  * "Live TV & extras": the one entry in Nuvio's settings menu for everything this app adds. It lists
- * plain categories; each opens one of the existing pages. Those pages keep their own
- * [SettingsCategory], so search and links from elsewhere still land on them.
+ * plain categories; each opens as one screen with its headings in a row. The settings themselves
+ * are the existing pages, which keep their own [SettingsCategory] for search and links.
  */
 internal val EXTRAS_PAGES: Set<SettingsCategory> = setOf(
     SettingsCategory.SHARING, SettingsCategory.SIDE_MENU, SettingsCategory.REMOTE_BUTTONS,
@@ -44,32 +63,60 @@ internal val EXTRAS_PAGES: Set<SettingsCategory> = setOf(
 internal val SettingsCategory.railCategory: SettingsCategory
     get() = if (this in EXTRAS_PAGES) SettingsCategory.EXTRAS else this
 
-/** One page a category leads to. [liveTab] and [liveSection] pick the place inside Live TV. */
+/**
+ * One heading inside a category: a page, or only the [sections] of it that belong here.
+ * [liveTab] is where a search result lands when it names Live TV's tab and no section.
+ */
 internal data class ExtrasPage(
     val category: SettingsCategory,
     @StringRes val title: Int,
+    val sections: Set<String>? = null,
     val liveTab: LiveTvPage? = null,
-    val liveSection: String? = null,
 )
 
 internal data class ExtrasGroup(@StringRes val title: Int, val pages: List<ExtrasPage>)
 
-private fun liveTab(tab: LiveTvPage, @StringRes title: Int) = ExtrasPage(SettingsCategory.LIVE_TV, title, tab)
+private fun live(@StringRes title: Int, tab: LiveTvPage, vararg sections: String) =
+    ExtrasPage(SettingsCategory.LIVE_TV, title, sections.toSet(), tab)
+
+private fun sports(@StringRes title: Int, vararg sections: String) =
+    ExtrasPage(SettingsCategory.SPORTS, title, sections.toSet())
 
 internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
-    ExtrasGroup(R.string.extras_channels, listOf(liveTab(LiveTvPage.MAIN, R.string.extras_channels))),
-    ExtrasGroup(R.string.extras_guide, listOf(liveTab(LiveTvPage.GUIDE, R.string.extras_guide))),
+    ExtrasGroup(
+        R.string.extras_channels, listOf(
+            live(R.string.iptv_settings_playlists_guides, LiveTvPage.MAIN, "sources"),
+            live(R.string.iptv_settings_channels, LiveTvPage.MAIN, "channels"),
+            live(R.string.iptv_settings_groups, LiveTvPage.MAIN, "groups"),
+        )
+    ),
+    ExtrasGroup(
+        R.string.extras_guide, listOf(
+            live(R.string.iptv_settings_guide_layout, LiveTvPage.GUIDE, "layout"),
+            live(R.string.iptv_settings_guide_listings, LiveTvPage.GUIDE, "listings"),
+            live(R.string.iptv_settings_reminders, LiveTvPage.GUIDE, "reminders"),
+        )
+    ),
     ExtrasGroup(
         R.string.extras_watching, listOf(
-            liveTab(LiveTvPage.PLAYBACK, R.string.extras_picture_sound),
+            live(R.string.iptv_settings_opening_channel_surfing, LiveTvPage.PLAYBACK, "watching"),
+            live(R.string.iptv_settings_picture_sound_clock, LiveTvPage.PLAYBACK, "picture"),
             ExtrasPage(SettingsCategory.REMOTE_BUTTONS, R.string.remote_buttons_title),
         )
     ),
-    ExtrasGroup(R.string.iptv_settings_sports, listOf(ExtrasPage(SettingsCategory.SPORTS, R.string.iptv_settings_sports))),
+    ExtrasGroup(
+        R.string.iptv_settings_sports, listOf(
+            sports(R.string.iptv_sports_your_teams, "teams"),
+            sports(R.string.livetv_backups_watching, "watching"),
+            sports(R.string.iptv_sports_reminders, "reminders"),
+            sports(R.string.home_rows_channels_title, "channels"),
+            sports(R.string.iptv_sports_replays_highlights_title, "replays", "about"),
+        )
+    ),
     ExtrasGroup(R.string.extras_movies, listOf(ExtrasPage(SettingsCategory.ON_DEMAND, R.string.extras_movies))),
     ExtrasGroup(
         R.string.extras_recordings, listOf(
-            liveTab(LiveTvPage.RECORDINGS, R.string.iptv_settings_recordings),
+            live(R.string.iptv_settings_recordings, LiveTvPage.RECORDINGS, "recordings"),
             ExtrasPage(SettingsCategory.DOWNLOADS, R.string.dls_title),
         )
     ),
@@ -83,14 +130,16 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
         R.string.extras_home, listOf(
             ExtrasPage(SettingsCategory.SIDE_MENU, R.string.iptv_settings_menu_and_features),
             ExtrasPage(SettingsCategory.CALENDAR, R.string.calendar_title),
-            liveTab(LiveTvPage.INTEGRATION, R.string.extras_live_in_nuvio),
+            live(R.string.extras_live_in_nuvio, LiveTvPage.INTEGRATION, "nuvio", "search_streams"),
         )
     ),
+    ExtrasGroup(R.string.extras_parental, listOf(live(R.string.extras_parental, LiveTvPage.MAIN, "parental"))),
     ExtrasGroup(
-        R.string.extras_parental,
-        listOf(ExtrasPage(SettingsCategory.LIVE_TV, R.string.extras_parental, LiveTvPage.MAIN, "parental"))
+        R.string.extras_internet, listOf(
+            ExtrasPage(SettingsCategory.VPN, VpnR.string.vpn_profiles_title),
+            live(R.string.extras_connection_help, LiveTvPage.MAIN, "connection", "help"),
+        )
     ),
-    ExtrasGroup(R.string.extras_internet, listOf(ExtrasPage(SettingsCategory.VPN, VpnR.string.vpn_profiles_title))),
     ExtrasGroup(R.string.extras_sync, listOf(ExtrasPage(SettingsCategory.SHARING, R.string.settings_sharing_title))),
 )
 
@@ -99,45 +148,45 @@ internal fun extrasGroups(available: Set<SettingsCategory>): List<ExtrasGroup> =
     EXTRAS_GROUPS.map { group -> group.copy(pages = group.pages.filter { it.category in available }) }
         .filter { it.pages.isNotEmpty() }
 
-/** What the list remembers while one of its pages shows, so Back returns to the row it was opened from. */
-internal class ExtrasHubState {
-    var expanded by mutableStateOf<Int?>(null)
-    var lastRow: Int = 0
-}
-
 /**
- * How to arrive at the right place inside a page: Live TV's tab, and the parental section. It reuses
- * the settings search's jump; a tab alone needs no row to land on, so it starts as already landed.
+ * The category and heading to show for a page opened from the list, from a search result or from a
+ * link elsewhere. A result's section decides first, then the category last opened, then its tab.
  */
-internal fun ExtrasPage.jump(sectionTitle: String): SettingsSearchJump? {
-    val tab = liveTab ?: return null
-    val destination = SettingsSearchDestination(category, liveSection, tab)
-    return if (liveSection != null) SettingsSearchJump(destination, sectionTitle)
-    else SettingsSearchJump(destination, "").apply { placed = true; landed = true }
+internal fun extrasPlace(
+    groups: List<ExtrasGroup>,
+    category: SettingsCategory,
+    destination: SettingsSearchDestination?,
+    lastGroup: Int,
+): Pair<ExtrasGroup, Int>? {
+    val all = groups.flatMap { group -> group.pages.indices.map { group to it } }
+        .filter { (group, i) -> group.pages[i].category == category }
+    fun page(place: Pair<ExtrasGroup, Int>) = place.first.pages[place.second]
+    return all.firstOrNull { destination?.section != null && page(it).sections?.contains(destination.section) == true }
+        ?: all.firstOrNull { destination == null && it.first.title == lastGroup }
+        ?: all.firstOrNull { destination?.livePage != null && page(it).liveTab == destination.livePage }
+        ?: all.firstOrNull()
 }
 
-private data class ExtrasRow(val key: Int, @StringRes val title: Int, val page: ExtrasPage?, val group: Int, val indented: Boolean)
+/** True while a page shows below the category title and headings, so it leaves its own title off. */
+internal val LocalExtrasEmbedded = compositionLocalOf { false }
+
+/** The sections of the page that belong under the heading being shown; null shows the whole page. */
+internal val LocalExtrasSections = compositionLocalOf<Set<String>?> { null }
+
+/** What the list remembers, so Back returns to the category it was opened from. */
+internal class ExtrasHubState {
+    var lastGroup: Int = 0
+}
 
 @Composable
 internal fun ExtrasHubContent(
     state: ExtrasHubState,
     available: Set<SettingsCategory>,
     initialFocusRequester: FocusRequester?,
-    onOpen: (SettingsCategory, SettingsSearchJump?) -> Unit,
+    onOpen: (SettingsCategory) -> Unit,
 ) {
     val groups = extrasGroups(available)
-    val parentalTitle = stringResource(R.string.iptv_settings_parental_controls)
-    val rows = buildList {
-        groups.forEach { group ->
-            val only = group.pages.singleOrNull()
-            add(ExtrasRow(group.title, group.title, only, group.title, false))
-            if (only == null && state.expanded == group.title) {
-                // A page can carry its category's name, so child keys are kept apart from the categories'.
-                group.pages.forEach { add(ExtrasRow(-it.title, it.title, it, group.title, true)) }
-            }
-        }
-    }
-    val last = rows.indexOfFirst { it.key == state.lastRow }.coerceAtLeast(0)
+    val last = groups.indexOfFirst { it.title == state.lastGroup }.coerceAtLeast(0)
     val list = rememberLazyListState(initialFirstVisibleItemIndex = remember { (last - 2).coerceAtLeast(0) })
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(title = stringResource(R.string.extras_title), subtitle = stringResource(R.string.extras_subtitle))
@@ -147,25 +196,105 @@ internal fun ExtrasHubContent(
             contentPadding = PaddingValues(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
         ) {
-            itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
-                val focus = if (index == last && initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+            itemsIndexed(groups, key = { _, group -> group.title }) { index, group ->
                 SettingsActionRow(
-                    title = stringResource(row.title),
+                    title = stringResource(group.title),
                     subtitle = null,
-                    modifier = focus.padding(start = if (row.indented) 32.dp else 0.dp),
-                    trailingIcon = when {
-                        row.page != null -> Icons.Default.ChevronRight
-                        state.expanded == row.group -> Icons.Default.ExpandLess
-                        else -> Icons.Default.ExpandMore
-                    },
+                    modifier = if (index == last && initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier,
+                    trailingIcon = Icons.Default.ChevronRight,
                     onClick = {
-                        state.lastRow = row.key
-                        val page = row.page
-                        if (page != null) onOpen(page.category, page.jump(parentalTitle))
-                        else state.expanded = if (state.expanded == row.group) null else row.group
+                        state.lastGroup = group.title
+                        onOpen(group.pages.first().category)
                     },
                 )
             }
+        }
+    }
+}
+
+/**
+ * Shows [opened]. A page that belongs to "Live TV & extras" is drawn as its category: the title,
+ * the headings in a row, and the settings of the heading picked. [page] draws one settings page.
+ */
+@Composable
+internal fun ExtrasPaneHost(
+    opened: SettingsCategory,
+    state: ExtrasHubState,
+    available: Set<SettingsCategory>,
+    first: FocusRequester?,
+    page: @Composable (SettingsCategory) -> Unit,
+) {
+    val jump = LocalSettingsSearchJump.current
+    val place = if (opened in EXTRAS_PAGES) {
+        remember(opened, jump, available) { extrasPlace(extrasGroups(available), opened, jump?.destination, state.lastGroup) }
+    } else null
+    if (place == null) {
+        page(opened)
+        return
+    }
+    val (group, start) = place
+    SideEffect { state.lastGroup = group.title }
+    var selected by remember(place) { mutableIntStateOf(start) }
+    val heading = group.pages.getOrElse(selected) { group.pages.first() }
+    // A category that is one whole page needs neither a title of its own nor headings.
+    if (group.pages.size == 1 && heading.sections == null) {
+        page(heading.category)
+        return
+    }
+    val headings = group.pages.size > 1
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+        SettingsDetailHeader(title = stringResource(group.title), subtitle = "")
+        if (headings) HeadingRow(group.pages, selected, first) { selected = it }
+        Box(
+            Modifier.fillMaxWidth().weight(1f)
+                .then(if (!headings && first != null) Modifier.focusRequester(first).focusGroup() else Modifier)
+        ) {
+            key(heading) {
+                CompositionLocalProvider(
+                    LocalExtrasEmbedded provides true,
+                    LocalExtrasSections provides heading.sections,
+                ) { page(heading.category) }
+            }
+        }
+    }
+}
+
+/** The category's headings; moving onto one shows it. Long translations scroll sideways. */
+@Composable
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun HeadingRow(pages: List<ExtrasPage>, selected: Int, first: FocusRequester?, onSelect: (Int) -> Unit) {
+    // Coming up from the settings below lands on the heading you're on, not whichever is nearest.
+    var rowHasFocus by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .onFocusChanged { rowHasFocus = it.hasFocus }
+            .focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        pages.forEachIndexed { index, page ->
+            var focused by remember { mutableStateOf(false) }
+            val on = index == selected
+            Text(
+                stringResource(page.title),
+                color = if (focused) NuvioTheme.colors.OnSecondary else if (on) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                modifier = Modifier
+                    .then(if (on && first != null) Modifier.focusRequester(first) else Modifier)
+                    .focusProperties { canFocus = on || rowHasFocus }
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        when {
+                            focused -> NuvioTheme.colors.Secondary
+                            on -> Color.White.copy(alpha = 0.14f)
+                            else -> Color.White.copy(alpha = 0.06f)
+                        }
+                    )
+                    .onFocusChanged { focused = it.isFocused; if (it.isFocused) onSelect(index) }
+                    .clickable { onSelect(index) }
+                    .padding(horizontal = 18.dp, vertical = 9.dp),
+            )
         }
     }
 }
