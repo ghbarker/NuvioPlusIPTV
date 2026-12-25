@@ -244,4 +244,15 @@ class MuiSportsNavigationTest {
         assertEquals("245 & 180/3 – 312", shortScore("245 & 180/3 (41 ov)", "312"))
         assertEquals("109 – 114", shortScore("109", "114"))
     }
+
+    @Test
+    fun thePanelsScoreGetsTheLargestLettersThatFit() {
+        val sizes = listOf(32, 24, 18)
+        // Letters about half as wide as they are high.
+        fun size(score: String) = largestThatFits(sizes, 170) { it * score.length / 2 }
+        assertEquals(32, size("109 – 114"))
+        assertEquals(24, size("191/8 – 161/7"))
+        assertNull(size("245 & 180/3 – 312 & 113/6"))
+        assertEquals("245 & 180/3 –\n312 & 113/6", shortScore("245 & 180/3 (41 ov)", "312 & 113/6", between = " –\n"))
+    }
 }
