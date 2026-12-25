@@ -31,6 +31,13 @@ class GuideMeasureReceiver : BroadcastReceiver() {
             "readers" -> CoroutineScope(Dispatchers.IO).launch { ReaderTrial.run(context.applicationContext, intent.getStringExtra("base")!!) }
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
+            // A second playlist that uses more of the guides' channels; only it is downloaded.
+            "more" -> CoroutineScope(Dispatchers.IO).launch {
+                val base = intent.getStringExtra("base")!!
+                parts.preferences().updatePlaylists { it.filter { p -> p.id != "measure2" } + PlaylistSource("measure2", "Measure 2", "$base/list2.m3u", useEmbeddedEpg = false) }
+                LiveTvLoadReport.add("Measure: second playlist saved")
+                parts.repository().reloadAfterSync(setOf("measure2"))
+            }
             "setup" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
                 parts.preferences().updatePlaylists { listOf(PlaylistSource("measure", "Measure", "$base/list.m3u", useEmbeddedEpg = false)) }
