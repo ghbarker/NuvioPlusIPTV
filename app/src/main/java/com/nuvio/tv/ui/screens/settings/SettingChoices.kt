@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -75,7 +74,6 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
     val rules by viewModel.rules.collectAsState()
     val active by viewModel.profileManager.activeProfileId.collectAsState()
     val profiles by viewModel.profileList.collectAsState()
-    val busy by viewModel.busy.collectAsState()
     val message by viewModel.message.collectAsState()
     val cloud by viewModel.cloud.collectAsState()
     var request by remember { mutableStateOf<ChoiceRequest?>(null) }
@@ -124,7 +122,8 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
 
     NuvioDialog(onDismiss = { request = null }, title = open.title, width = 560.dp) {
         Column(
-            modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            // Takes what the title and Close leave, so Close keeps its full height.
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
         ) {
             var focusTaken = false
@@ -134,19 +133,20 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
             message?.let { ChoiceNote(stringResource(SharingMessages.of(it))) }
             if (state.canChangeProfiles) {
                 ChoiceNote(stringResource(R.string.choice_who))
-                if (canShare) ChoiceOption(stringResource(R.string.sharing_all_profiles), scope == SharingScope.ALL_PROFILES, !busy, firstModifier()) {
+                ChoiceOption(stringResource(R.string.sharing_all_profiles), scope == SharingScope.ALL_PROFILES, canShare, if (canShare) firstModifier() else Modifier) {
                     viewModel.run { setScopeAll(open.fields, SharingScope.ALL_PROFILES) }
                 }
-                ChoiceOption(stringResource(R.string.choice_only_profile, name), scope == SharingScope.THIS_PROFILE, !busy, firstModifier()) {
+                ChoiceOption(stringResource(R.string.choice_only_profile, name), scope == SharingScope.THIS_PROFILE, true, firstModifier()) {
                     viewModel.run { setScopeAll(open.fields, SharingScope.THIS_PROFILE) }
                 }
+                if (!canShare) ChoiceNote(stringResource(R.string.choice_main_profile_only))
             }
             if (state.canChangeDevices) {
                 ChoiceNote(stringResource(R.string.choice_which_devices))
-                ChoiceOption(stringResource(R.string.choice_all_devices), sent == true, !busy, firstModifier()) {
+                ChoiceOption(stringResource(R.string.choice_all_devices), sent == true, true, firstModifier()) {
                     viewModel.run { setSyncAll(open.fields, true) }
                 }
-                ChoiceOption(stringResource(R.string.choice_only_this_tv), sent == false, !busy, firstModifier()) {
+                ChoiceOption(stringResource(R.string.choice_only_this_tv), sent == false, true, firstModifier()) {
                     viewModel.run { setSyncAll(open.fields, false) }
                 }
                 if (open.fields.any { it.performance }) ChoiceNote(stringResource(R.string.sharing_sync_performance_note))
