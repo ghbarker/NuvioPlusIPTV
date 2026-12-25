@@ -737,7 +737,8 @@ private fun GameHeader(
                 if (ev.hasScore && !hideScores) {
                     Text(
                         text = "${sides[0].score} – ${sides[1].score}",
-                        modifier = Modifier.fillMaxWidth(),
+                        // A gap from the logos: beside the video window the score fills all the room between them.
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                         color = Mui.Text,
                         fontWeight = FontWeight.Normal,
                         textAlign = TextAlign.Center,
