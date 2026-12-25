@@ -61,8 +61,9 @@ internal fun byCountry(
     val home = all.filter { it.key !in abroadKeys }
     val sections = organize(home)
     val repeated = sections.distinctBy { it.title }.size < sections.size
-    if (abroad.isEmpty() && !repeated) return sections
-    val title = if (abroad.isEmpty() && own.isEmpty()) "" else countryName(own)
+    if (abroad.isEmpty() && sections.size >= 2 && !repeated) return sections
+    // One country and nothing to tell apart: no heading at all.
+    val title = if (abroad.isEmpty() && (!repeated || own.isEmpty())) "" else countryName(own)
     val first = BackupSection("all", title, false, sections.flatMap { it.channels }.ifEmpty { home })
     return listOf(first) + abroad.groupBy(::countryOf).map { (code, list) ->
         val ordered = organize(list).flatMap { it.channels }
