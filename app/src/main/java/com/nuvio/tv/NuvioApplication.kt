@@ -143,6 +143,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
         }
         MemoryBudget.init(this)
+        com.nuvio.tv.livetv.data.RoomyBox.init(this)
         RemoteMotion.configure(MemoryBudget.isLowRamTier ||
             (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice)
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
@@ -199,8 +200,9 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         val lowRam = MemoryBudget.isLowRamTier
         val imageOkHttpClient by lazy {
             val imageDispatcher = okhttp3.Dispatcher().apply {
-                maxRequests = if (lowRam) 2 else 32
-                maxRequestsPerHost = if (lowRam) 2 else 16
+                val (all, perHost) = com.nuvio.tv.livetv.data.RoomyBox.imageDownloads(lowRam, com.nuvio.tv.livetv.data.RoomyBox.roomy)
+                maxRequests = all
+                maxRequestsPerHost = perHost
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)

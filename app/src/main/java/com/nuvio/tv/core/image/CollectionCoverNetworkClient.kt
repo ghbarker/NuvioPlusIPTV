@@ -19,7 +19,9 @@ internal class CollectionCoverNetworkClient(
     private val delegate: NetworkClient
 ) : NetworkClient {
     // This client is used for artwork only. Both cache tiers are checked before it is reached.
-    private val network = Semaphore(if (com.nuvio.tv.RemoteMotion.constrained) 3 else 6)
+    private val network = Semaphore(if (com.nuvio.tv.RemoteMotion.constrained && !com.nuvio.tv.livetv.data.RoomyBox.roomy) 3 else 6)
+    // A roomy box goes back to two at a time while video plays.
+    private val whilePlaying = Semaphore(2)
     private val slots = Semaphore(MAX_ACTIVE_COLLECTION_COVER_FETCHES)
 
     override suspend fun <T> executeRequest(
@@ -28,7 +30,10 @@ internal class CollectionCoverNetworkClient(
     ): T {
         suspend fun fetch(): T {
             com.nuvio.tv.RemoteMotion.awaitIdle()
-            return network.withPermit { delegate.executeRequest(request, block) }
+            suspend fun load(): T = network.withPermit { delegate.executeRequest(request, block) }
+            val hold = com.nuvio.tv.livetv.data.RoomyBox.holdsPictures(
+                com.nuvio.tv.livetv.data.RoomyBox.roomy, com.nuvio.tv.livetv.data.RoomyBox.videoPlaying)
+            return if (hold) whilePlaying.withPermit { load() } else load()
         }
         if (request.extras[collectionCoverKey] != true) return fetch()
 
