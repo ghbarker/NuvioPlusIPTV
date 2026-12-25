@@ -8,6 +8,7 @@
     <string name="choice_always">always</string>
     <string name="choice_who">Who is it for?</string>
     <string name="choice_which_devices">Which devices?</string>
+    <string name="choice_applies_to">Applies to</string>
     <string name="choice_change">Change who %1$s is for</string>
     <string name="choice_sync_setup">This takes effect when syncing between devices is on. See Profiles &amp; Sync.</string>
     <string name="choice_main_profile_only">Only the main profile can choose All profiles.</string>
