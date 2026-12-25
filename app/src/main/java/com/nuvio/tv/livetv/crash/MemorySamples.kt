@@ -4,9 +4,19 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Debug
 import android.os.Process
+import android.os.SystemClock
 import android.util.AtomicFile
+import android.util.Log
 import com.nuvio.tv.livetv.data.BackgroundWork
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 /** One look at what the app's memory is made of. Null where the box wouldn't say. */
 internal data class MemorySample(
@@ -20,7 +30,6 @@ internal data class MemorySample(
     val freeKb: Long?,
     val boxLow: Boolean?,
     val onScreen: Boolean,
-    val moviePlaying: Boolean,
 ) {
     fun line(): String {
         fun mb(kb: Long?) = kb?.let { (it / 1024).toString() } ?: "?"
@@ -32,12 +41,12 @@ internal data class MemorySample(
         return "    ${secondsOpen / 60}m${(secondsOpen % 60).toString().padStart(2, '0')}s: " +
             "total ${mb(totalKb)} = Java ${mb(javaKb)} + native ${mb(nativeKb)} + graphics ${mb(graphicsKb)} " +
             "+ code ${mb(codeKb)} + other ${mb(other)} · swapped ${mb(swapKb)} · box free ${mb(freeKb)}$low" +
-            (if (moviePlaying) " · movie" else "") + (if (onScreen) "" else " · background")
+            (if (onScreen) "" else " · background")
     }
 }
 
 /**
- * What the app's memory was made of over the run, so a report about Android closing the app can
+ * What the app's memory was made of while movies and episodes were open, so a report about Android closing the app can
  * tell what grew, and whether it crept up or jumped. Sizes only: nothing about what was watched.
  * Kept short: the first sample, one in five after that, and the latest ten.
  */
@@ -68,33 +77,76 @@ internal class MemoryHistory {
     }
 }
 
+/**
+ * Samples only while a movie or episode is open in Nuvio's player: one as it opens, then one a
+ * minute. Changing source or episode keeps the player open, so the history carries straight on.
+ * Each sample is saved at once, because an app Android kills gets no chance to save later.
+ */
 internal object MemorySamples {
+    private const val TAG = "MemorySamples"
     private const val FILE = "memory_samples.txt"
     private const val PREVIOUS = "memory_samples_previous.txt"
-    private const val FIRST_AFTER_MS = 30_000L
-    private const val EVERY_MS = 60_000L
+    internal const val EVERY_MS = 60_000L
+    internal const val CLOSED = "    (movie or episode closed: nothing is sampled until one opens)"
 
-    /** Sets the last run's samples aside, then takes this run's: one a minute, on its own quiet thread. */
     fun start(app: Context) {
+        rotate(app)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            record(
+                open = BackgroundWork.onDemandPlaying,
+                sample = { timed(app) },
+                save = { save(File(app.filesDir, FILE), Process.myPid(), it) },
+            )
+        }
+    }
+
+    /** Sets the last run's samples aside for the report. */
+    fun rotate(app: Context) {
         runCatching {
             val previous = File(app.filesDir, PREVIOUS)
             previous.delete()
             File(app.filesDir, FILE).renameTo(previous)
         }
-        Thread({
-            val history = MemoryHistory()
-            var wait = FIRST_AFTER_MS
-            while (true) {
-                try { Thread.sleep(wait) } catch (_: InterruptedException) { return@Thread }
-                wait = EVERY_MS
-                // Like the freeze checker, this must never be what closes the app.
-                try {
-                    history.add(sample(app))
-                    save(File(app.filesDir, FILE), Process.myPid(), history.lines())
-                } catch (_: Throwable) {
-                }
+    }
+
+    /** Runs until cancelled; does nothing at all until [open] turns true. */
+    suspend fun record(open: Flow<Boolean>, sample: () -> MemorySample, save: (List<String>) -> Unit) {
+        val history = MemoryHistory()
+        // Like the freeze checker, this must never be what closes the app.
+        fun quietly(step: () -> Unit) {
+            try {
+                step()
+            } catch (_: Throwable) {
             }
-        }, "MemorySamples").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+        }
+        open.distinctUntilChanged().collectLatest { playing ->
+            if (!playing) {
+                // Says why the lines stop, for a kill that comes later.
+                val lines = history.lines()
+                if (lines.isNotEmpty()) quietly { save(lines + CLOSED) }
+                return@collectLatest
+            }
+            while (true) {
+                quietly {
+                    history.add(sample())
+                    save(history.lines())
+                }
+                delay(EVERY_MS)
+            }
+        }
+    }
+
+    /** One sample, with what it cost written to the app's log. */
+    private fun timed(app: Context): MemorySample {
+        val started = SystemClock.elapsedRealtimeNanos()
+        val processor = SystemClock.currentThreadTimeMillis()
+        return sample(app).also {
+            Log.i(
+                TAG,
+                "sample took ${(SystemClock.elapsedRealtimeNanos() - started) / 1_000_000} ms " +
+                    "(${SystemClock.currentThreadTimeMillis() - processor} ms of processor)",
+            )
+        }
     }
 
     private fun sample(app: Context): MemorySample {
@@ -119,7 +171,6 @@ internal object MemorySamples {
             freeKb = box?.availMem?.div(1024),
             boxLow = box?.lowMemory,
             onScreen = onScreen,
-            moviePlaying = BackgroundWork.onDemandPlaying.value,
         )
     }
 
@@ -143,8 +194,8 @@ internal object MemorySamples {
     fun section(saved: String?, pid: Int): String {
         val lines = saved?.lines().orEmpty()
         if (lines.firstOrNull()?.toIntOrNull() != pid || lines.size < 2) {
-            return "Memory over this run: no samples (the first is taken half a minute after the app starts)."
+            return "Memory during movies and episodes: no samples (taken only while one is open)."
         }
-        return "Memory over this run (MB; ? = couldn't be read):\n" + lines.drop(1).joinToString("\n").trimEnd()
+        return "Memory while a movie or episode was open (MB, by time since the app started; ? = couldn't be read):\n" + lines.drop(1).joinToString("\n").trimEnd()
     }
 }
