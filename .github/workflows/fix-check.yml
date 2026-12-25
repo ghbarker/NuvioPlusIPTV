@@ -55,7 +55,7 @@ jobs:
           set -o pipefail
           touch local.properties
           run() { bash gradlew :app:testFullDebugUnitTest --continue --build-cache "-Pkotlin.daemon.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1024m" "$@" 2>&1 | tee -a gradle.log; }
-          code=0; run --tests 'com.nuvio.tv.livetv.crash.*' || code=$?
+          code=0; run || code=$?
           # Failed classes run once more by themselves, so one unsteady test does not cost a whole second run.
           results=app/build/test-results/testFullDebugUnitTest
           if [ "$code" != 0 ] && [ -d "$results" ]; then
