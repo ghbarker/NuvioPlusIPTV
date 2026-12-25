@@ -365,7 +365,8 @@ object CrashCatcher {
                 val mi = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
                 appendLine("Device total RAM: ${mi.totalMem / (1024 * 1024)} MiB, Java heap class ${am.memoryClass} MiB / large ${am.largeMemoryClass} MiB")
             }
-            appendLine(MemorySamples.report(app, last.pid))
+            // The rest of the report matters more: it goes out even if this part can't be made.
+            runCatching { appendLine(MemorySamples.report(app, last.pid)) }
             if (last.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) {
                 runCatching { previousProcessLog() }.getOrNull()?.let { (_, lines) ->
                     appendLine("Last lines before it closed:")
