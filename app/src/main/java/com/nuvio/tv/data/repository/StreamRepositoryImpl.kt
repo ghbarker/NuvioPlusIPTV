@@ -37,6 +37,7 @@ import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.StreamRepository
 import com.nuvio.tv.livetv.model.SourceLookupReport
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,7 @@ class StreamRepositoryImpl @Inject constructor(
 ) : StreamRepository {
     private val streamSearchSessions = StreamSearchSessionCache(networkGeneration = { networkRecovery.generation.value })
     private val addonSearchIds = AtomicInteger()
-    private val addonSlots = if (com.nuvio.tv.livetv.data.RoomyBox.limitsWork) Semaphore(2) else null
+    private val addonSlots = if (MemoryBudget.isLowRamTier) Semaphore(2) else null
     override val sourceNetworkRecovery: Flow<Long> get() = networkRecovery.generation
 
     override suspend fun needsSourceRecovery(type: String, videoId: String, season: Int?, episode: Int?, priorityBingeGroup: String?): Boolean =

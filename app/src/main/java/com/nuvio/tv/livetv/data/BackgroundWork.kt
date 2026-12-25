@@ -29,7 +29,7 @@ object BackgroundWork {
     // Only derived indexes use this dispatcher. Guide reads and playback stay independent.
     internal val channelIndexing by lazy {
         val cpu = kotlinx.coroutines.Dispatchers.Default
-        if (RoomyBox.limitsWork) cpu.limitedParallelism(1) else cpu
+        if (MemoryBudget.isLowRamTier) cpu.limitedParallelism(1) else cpu
     }
 
     @Volatile private var liveTuneUntil: TimeMark? = null

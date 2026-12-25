@@ -143,7 +143,6 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             sharingPrefs.edit().putString(com.nuvio.tv.settings.sharing.SharingPolicy.KEY,it).commit()
         }
         MemoryBudget.init(this)
-        com.nuvio.tv.livetv.data.RoomyBox.init(this)
         RemoteMotion.configure(MemoryBudget.isLowRamTier ||
             (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice)
         com.nuvio.tv.livetv.sports.SportsLeagueLogos.install(this)
@@ -198,12 +197,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     override fun newImageLoader(context: android.content.Context): ImageLoader {
         val lowRam = MemoryBudget.isLowRamTier
-        // Loading a few pictures at a time is for small boxes only; the cache is still sized by lowRam.
-        val fewAtOnce = com.nuvio.tv.livetv.data.RoomyBox.limitsWork
         val imageOkHttpClient by lazy {
             val imageDispatcher = okhttp3.Dispatcher().apply {
-                maxRequests = if (fewAtOnce) 2 else 32
-                maxRequestsPerHost = if (fewAtOnce) 2 else 16
+                maxRequests = if (lowRam) 2 else 32
+                maxRequestsPerHost = if (lowRam) 2 else 16
             }
             OkHttpClient.Builder()
                 .dispatcher(imageDispatcher)
@@ -241,7 +238,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         return ImageLoader.Builder(this)
             .apply {
                 // Cache hits still bypass the decoder. Keep only two decodes active on small TVs.
-                if (fewAtOnce) decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Default.limitedParallelism(2))
+                if (lowRam) decoderCoroutineContext(kotlinx.coroutines.Dispatchers.Default.limitedParallelism(2))
             }
             .components {
                 add(HardwareBitmapSettingInterceptor { imagePerformancePreferences.hardwareBitmapsEnabled })
@@ -307,7 +304,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)
             .allowRgb565(imagePerformancePreferences.rgb565Enabled)
-            .bitmapFactoryMaxParallelism(if (RemoteMotion.constrained && !com.nuvio.tv.livetv.data.RoomyBox.roomy) 2 else 4)
+            .bitmapFactoryMaxParallelism(if (RemoteMotion.constrained) 2 else 4)
             .build()
     }
 }
