@@ -20,12 +20,14 @@ class SettingsCatalogTest {
                 SettingsCategory.SEARCH,
                 SettingsCategory.ACCOUNT,
                 SettingsCategory.SHARING,
+                SettingsCategory.PROFILES,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.LAYOUT,
                 SettingsCategory.SIDE_MENU,
                 SettingsCategory.CONTENT_DISCOVERY,
                 SettingsCategory.PLAYBACK,
                 SettingsCategory.REMOTE_BUTTONS,
+                SettingsCategory.EXTRAS,
                 SettingsCategory.LIVE_TV,
                 SettingsCategory.ON_DEMAND,
                 SettingsCategory.DOWNLOADS,
@@ -102,7 +104,7 @@ class SettingsCatalogTest {
             listOf(
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.CONTENT_DISCOVERY,
-                SettingsCategory.LIVE_TV,
+                SettingsCategory.EXTRAS,
                 SettingsCategory.INTEGRATION,
                 SettingsCategory.ADVANCED
             ),
@@ -131,9 +133,21 @@ class SettingsCatalogTest {
             assertFalse(SettingsCategory.WATCH_PARTY in unavailable)
         }
         assertEquals(
-            listOf(SettingsCategory.SEARCH, SettingsCategory.ACCOUNT, SettingsCategory.SHARING, SettingsCategory.WATCH_PARTY),
-            visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false, isWatchPartyAvailable = true).take(4)
+            listOf(SettingsCategory.SEARCH, SettingsCategory.ACCOUNT, SettingsCategory.SHARING, SettingsCategory.PROFILES, SettingsCategory.WATCH_PARTY),
+            visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false, isWatchPartyAvailable = true).take(5)
         )
+    }
+
+    @Test
+    fun `everything added is behind one menu entry`() {
+        val all = visibleSettingsCategories(true, isEssentialMode = false, isDebugBuild = false)
+        val menu = all.filterNot { it in EXTRAS_PAGES }
+        assertTrue(SettingsCategory.EXTRAS in menu)
+        EXTRAS_PAGES.forEach { assertEquals(SettingsCategory.EXTRAS, it.railCategory) }
+        assertEquals(11, extrasGroups(all.toSet()).size)
+        // Every added page can be reached from the list.
+        val reachable = extrasGroups(all.toSet()).flatMap { it.pages }.map { it.category }.toSet()
+        assertEquals(EXTRAS_PAGES.intersect(all.toSet()), reachable)
     }
 
     private fun allCombinations(): List<List<SettingsCategory>> =

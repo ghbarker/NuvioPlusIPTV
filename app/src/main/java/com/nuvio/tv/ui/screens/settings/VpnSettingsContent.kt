@@ -179,6 +179,8 @@ fun VpnSettingsContent(initialFocusRequester: FocusRequester? = null) {
                     }
                 }
             }
+            item(key = "choices") { SettingChoices { ChoicePageLine(listOf("live/vpn_profiles_v1")) } }
+
             item(key = "import") {
                 SettingsGroupCard(title = stringResource(VpnR.string.vpn_import_title)) {
                     SettingsActionRow(

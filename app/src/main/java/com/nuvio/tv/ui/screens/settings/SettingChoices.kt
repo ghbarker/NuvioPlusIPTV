@@ -192,6 +192,28 @@ internal fun ChoiceRow(title: String, vararg keys: String, row: @Composable () -
     }
 }
 
+/**
+ * The line at the top of a page: says who the whole page is for, and changes every choice on it
+ * at once. [keys] are all the stored choices the page's rows stand for.
+ */
+@Composable
+internal fun ChoicePageLine(keys: List<String>) {
+    val host = LocalChoiceHost.current ?: return
+    val fields = remember(keys) { keys.mapNotNull(SharingCatalog.byId::get) }
+    if (fields.isEmpty() || !host.editable(fields)) return
+    val title = stringResource(R.string.choice_whole_page)
+    SettingsGroupCard {
+        CompositionLocalProvider(LocalSettingsRowNote provides host.words(fields)) {
+            SettingsActionRow(
+                title = title,
+                subtitle = null,
+                value = stringResource(R.string.choice_change_page),
+                onClick = { host.open(ChoiceRequest(title, fields)) },
+            )
+        }
+    }
+}
+
 @Composable
 private fun ChoiceOption(label: String, chosen: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     SettingsActionRow(

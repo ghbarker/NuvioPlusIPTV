@@ -19,6 +19,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.calendar.CalendarEntryPoint
 import com.nuvio.tv.livetv.model.LiveTvSettings
+import com.nuvio.tv.ui.screens.settings.ChoicePageLine
+import com.nuvio.tv.ui.screens.settings.ChoiceRow
+import com.nuvio.tv.ui.screens.settings.SettingChoices
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
 import com.nuvio.tv.ui.screens.settings.SettingsDetailHeader
 import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
@@ -39,69 +42,81 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
     val scope = rememberCoroutineScope()
     fun update(t: (LiveTvSettings) -> LiveTvSettings) = scope.launch { prefs.updateSettings(t) }
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-    ) {
-        SettingsDetailHeader(
-            title = stringResource(R.string.media_music_enabled),
-            subtitle = stringResource(R.string.media_music_hint)
-        )
-        SettingsGroupCard {
-            SettingsToggleRow(
+    SettingChoices {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+        ) {
+            SettingsDetailHeader(
                 title = stringResource(R.string.media_music_enabled),
-                subtitle = stringResource(R.string.media_music_hint),
-                checked = s.musicEnabled,
-                onToggle = { update { it.copy(musicEnabled = !it.musicEnabled) } },
-                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                subtitle = stringResource(R.string.media_music_hint)
             )
-            if (s.musicEnabled) {
-                SettingsToggleRow(
-                    title = stringResource(R.string.media_music_while_browsing),
-                    subtitle = stringResource(R.string.media_browse_hint),
-                    checked = s.musicWhileBrowsing,
-                    onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.media_music_background_play),
-                    subtitle = stringResource(R.string.media_music_background_play_hint),
-                    checked = s.musicBackgroundPlay,
-                    onToggle = { update { it.copy(musicBackgroundPlay = !it.musicBackgroundPlay) } }
-                )
-            }
-        }
-        // The switch can update before the profile session arrives. Opening Settings
-        // must not start the Music account, player or library.
-        val session = LocalMediaAccess.current?.music
-        if (s.musicEnabled && session != null) {
-            key(session) {
-                com.nuvio.tv.music.MusicSettingsBody(
-                    profile = session.profile,
-                    runtime = session.online,
-                    first = null,
-                    choice = { title, detail, options, selected, onSelect, _ ->
-                        SettingsActionRow(
-                            title = title,
-                            subtitle = detail,
-                            value = options.getOrElse(selected) { "" },
-                            onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
+            ChoicePageLine(remember {
+                listOf("live/music_enabled", "live/music_while_browsing", "live/music_background_play") +
+                    com.nuvio.tv.settings.sharing.SharingCatalog.byOwner["media:music"].orEmpty().map { it.id }
+            })
+            SettingsGroupCard {
+                ChoiceRow(stringResource(R.string.media_music_enabled), "live/music_enabled") {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.media_music_enabled),
+                        subtitle = stringResource(R.string.media_music_hint),
+                        checked = s.musicEnabled,
+                        onToggle = { update { it.copy(musicEnabled = !it.musicEnabled) } },
+                        modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                    )
+                }
+                if (s.musicEnabled) {
+                    ChoiceRow(stringResource(R.string.media_music_while_browsing), "live/music_while_browsing") {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.media_music_while_browsing),
+                            subtitle = stringResource(R.string.media_browse_hint),
+                            checked = s.musicWhileBrowsing,
+                            onToggle = { update { it.copy(musicWhileBrowsing = !it.musicWhileBrowsing) } }
                         )
-                    },
-                    group = { title, content -> SettingsGroupCard(title = title, content = content) },
-                )
-            }
-            // Where downloaded songs are saved: Settings › Downloads.
-            // Last.fm, music sources and your own server, like the Music page's ⚙. They open on the Music page.
-            val access = LocalMediaAccess.current
-            SettingsGroupCard(title = stringResource(R.string.music_integrations_title)) {
-                SettingsActionRow(
-                    title = stringResource(R.string.music_integrations_title),
-                    subtitle = stringResource(R.string.music_integrations_subtitle),
-                    onClick = {
-                        com.nuvio.tv.music.MusicLaunch.openIntegrations()
-                        access?.openMusic?.invoke()
                     }
-                )
+                    ChoiceRow(stringResource(R.string.media_music_background_play), "live/music_background_play") {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.media_music_background_play),
+                            subtitle = stringResource(R.string.media_music_background_play_hint),
+                            checked = s.musicBackgroundPlay,
+                            onToggle = { update { it.copy(musicBackgroundPlay = !it.musicBackgroundPlay) } }
+                        )
+                    }
+                }
+            }
+            // The switch can update before the profile session arrives. Opening Settings
+            // must not start the Music account, player or library.
+            val session = LocalMediaAccess.current?.music
+            if (s.musicEnabled && session != null) {
+                key(session) {
+                    com.nuvio.tv.music.MusicSettingsBody(
+                        profile = session.profile,
+                        runtime = session.online,
+                        first = null,
+                        choice = { title, detail, options, selected, onSelect, _ ->
+                            SettingsActionRow(
+                                title = title,
+                                subtitle = detail,
+                                value = options.getOrElse(selected) { "" },
+                                onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
+                            )
+                        },
+                        group = { title, content -> SettingsGroupCard(title = title, content = content) },
+                    )
+                }
+                // Where downloaded songs are saved: Settings › Downloads.
+                // Last.fm, music sources and your own server, like the Music page's ⚙. They open on the Music page.
+                val access = LocalMediaAccess.current
+                SettingsGroupCard(title = stringResource(R.string.music_integrations_title)) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.music_integrations_title),
+                        subtitle = stringResource(R.string.music_integrations_subtitle),
+                        onClick = {
+                            com.nuvio.tv.music.MusicLaunch.openIntegrations()
+                            access?.openMusic?.invoke()
+                        }
+                    )
+                }
             }
         }
     }
