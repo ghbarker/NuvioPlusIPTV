@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import okhttp3.Dispatcher
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A box with plenty of memory fitted whose limit for one app is still small (384 MB on a 4 GB
@@ -88,17 +89,22 @@ internal object RoomyBox {
  * already holding a slot finishes and nothing new starts until the count is back under it.
  */
 internal class PacedSlots(private val limit: () -> Int) {
-    private val held = MutableStateFlow(0)
+    private val held = AtomicInteger()
+    // Only ever grows, so a waiter woken late still sees that a slot was freed meanwhile. The
+    // held count itself can go down and back up before a waiter looks, which would hide it.
+    private val freed = MutableStateFlow(0L)
 
     suspend fun acquire() {
         while (true) {
-            val now = held.value
-            // Waiting looks at the newest count against the newest limit: several waiters woken
-            // together must not wait for a count they have already seen pass.
-            if (now >= limit()) held.first { it < limit() }
+            val seen = freed.value
+            val now = held.get()
+            if (now >= limit()) freed.first { it != seen }
             else if (held.compareAndSet(now, now + 1)) return
         }
     }
 
-    fun release() = held.update { it - 1 }
+    fun release() {
+        held.decrementAndGet()
+        freed.update { it + 1 }
+    }
 }
