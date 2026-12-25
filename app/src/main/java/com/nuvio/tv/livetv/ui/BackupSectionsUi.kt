@@ -43,8 +43,9 @@ internal fun countryNames(): (String) -> String {
 }
 
 /**
- * The first copy's country keeps the headings [organize] gives (with any game channels); each
- * other country follows under its own name, in the order the copies came. One country: as before.
+ * One country under headings that differ: the headings [organize] gives (with any game
+ * channels). Several countries, or headings that read the same (playlists sharing a name):
+ * one heading per country, the first copy's own first, then in the order the copies came.
  */
 internal fun byCountry(
     all: List<LiveChannel>,
@@ -59,11 +60,11 @@ internal fun byCountry(
     val abroadKeys = abroad.mapTo(HashSet()) { it.key }
     val home = all.filter { it.key !in abroadKeys }
     val sections = organize(home)
-    val first = if (sections.size < 2) {
-        val title = if (abroad.isEmpty()) "" else countryName(own)
-        listOf(BackupSection("all", title, false, sections.firstOrNull()?.channels ?: home))
-    } else sections
-    return first + abroad.groupBy(::countryOf).map { (code, list) ->
+    val repeated = sections.distinctBy { it.title }.size < sections.size
+    if (abroad.isEmpty() && !repeated) return sections
+    val title = if (abroad.isEmpty() && own.isEmpty()) "" else countryName(own)
+    val first = BackupSection("all", title, false, sections.flatMap { it.channels }.ifEmpty { home })
+    return listOf(first) + abroad.groupBy(::countryOf).map { (code, list) ->
         val ordered = organize(list).flatMap { it.channels }
         BackupSection("c:$code", countryName(code), false, ordered.ifEmpty { list })
     }
