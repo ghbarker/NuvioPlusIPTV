@@ -19,7 +19,6 @@
     <string name="extras_channels">Channels &amp; playlists</string>
     <string name="extras_guide">TV guide</string>
     <string name="extras_watching">Watching</string>
-    <string name="extras_picture_sound">Picture, sound &amp; pausing</string>
     <string name="extras_movies">Movies &amp; shows</string>
     <string name="extras_recordings">Recordings &amp; downloads</string>
     <string name="extras_media">Music &amp; NuTube</string>
@@ -28,4 +27,5 @@
     <string name="extras_parental">Parental lock</string>
     <string name="extras_internet">Internet &amp; app</string>
     <string name="extras_sync">Profiles, sync &amp; backup</string>
+    <string name="extras_connection_help">Connection &amp; help</string>
 </resources>

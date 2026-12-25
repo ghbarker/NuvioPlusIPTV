@@ -68,7 +68,6 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_check_playlists_for_updates_every, R.string.iptv_settings_how_often_channel_lists_are_downloaded_again_from)
         row(R.string.iptv_settings_check_guides_for_updates_every, R.string.iptv_settings_how_often_tv_listings_are_downloaded_again)
         row(R.string.iptv_settings_show_update_banners, R.string.iptv_settings_show_playlist_epg_and_on_demand_update_progress)
-        row(R.string.iptv_settings_dns, R.string.iptv_settings_dns_subtitle)
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "channels") {
         row(R.string.iptv_settings_channel_name_cleanup, R.string.iptv_settings_words_to_take_off_the_start_or_end)
@@ -195,6 +194,9 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_when_storage_runs_low)
         row(R.string.iptv_recording_optimization, R.string.iptv_recording_optimization_note)
     }
+    live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "connection") {
+        row(R.string.iptv_settings_dns, R.string.iptv_settings_dns_subtitle)
+    }
     live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "help") {
         row(R.string.iptv_settings_crash_report, R.string.iptv_settings_the_last_time_the_app_crashed_froze_or)
         row(R.string.iptv_settings_start_up_report, R.string.iptv_settings_what_live_tv_did_while_loading_this_time)
@@ -212,11 +214,13 @@ internal fun settingsSearchCatalogue(
         row(VpnR.string.vpn_apply_title)
         row(VpnR.string.vpn_allow_lan, VpnR.string.vpn_allow_lan_detail)
     }
-    group(SettingsCategory.SPORTS) {
-        row(R.string.iptv_sports_channel_checks, R.string.iptv_sports_channel_checks_hint)
+    group(SettingsCategory.SPORTS, "teams") {
         row(R.string.iptv_sports_teams_leagues_follow)
         row(R.string.iptv_sports_arrange_my_sports, R.string.iptv_sports_arrange_my_sports_hint)
         row(R.string.iptv_sports_your_region, R.string.iptv_sports_your_region_hint)
+    }
+    group(SettingsCategory.SPORTS, "watching") {
+        row(R.string.iptv_sports_channel_checks, R.string.iptv_sports_channel_checks_hint)
         row(R.string.sports_hub_hide_scores, R.string.iptv_sports_hide_scores_hint)
         row(R.string.iptv_sports_score_info_bar, R.string.iptv_sports_score_info_bar_hint)
         row(R.string.iptv_sports_pinned_scoreboards, R.string.iptv_sports_pinned_scoreboards_hint)
@@ -224,14 +228,20 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_sports_video_window, R.string.iptv_sports_video_window_hint)
         row(R.string.iptv_sports_only_my_channels, R.string.iptv_sports_only_my_channels_hint)
         row(R.string.iptv_sports_best_channel_first, R.string.iptv_sports_best_channel_first_hint)
+    }
+    group(SettingsCategory.SPORTS, "reminders") {
         row(R.string.iptv_sports_remind_my_teams, R.string.iptv_sports_remind_my_teams_hint)
         row(R.string.iptv_sports_auto_switch_game, R.string.iptv_sports_auto_switch_game_hint)
         row(R.string.iptv_sports_scoring_alerts, R.string.iptv_sports_scoring_alerts_hint)
+    }
+    group(SettingsCategory.SPORTS, "channels") {
         row(R.string.iptv_sports_find_channels_again, R.string.iptv_sports_find_channels_again_hint)
         row(R.string.iptv_sports_channels_from_title)
         row(R.string.iptv_sports_preferred_groups)
         row(R.string.iptv_sports_your_channel_links, R.string.iptv_sports_your_channel_links_hint)
         row(R.string.iptv_sports_forget_fixes, R.string.iptv_sports_forget_fixes_hint)
+    }
+    group(SettingsCategory.SPORTS, "replays") {
         row(R.string.iptv_sports_show_highlights, R.string.iptv_sports_show_highlights_hint)
         row(R.string.iptv_sports_show_condensed, R.string.iptv_sports_show_condensed_hint)
     }
