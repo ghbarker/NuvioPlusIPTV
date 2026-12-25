@@ -149,6 +149,20 @@ class GuideRefreshRepositoryTest {
         assertNotEquals(before["c0"], after["c0"])
     }
 
+    @Test fun aGuideOnlyAFewHoursLongerIsNotReadAgain() = runBlocking {
+        storeTwoGuides()
+        val before = guideRows("second")
+        // 30 hours against the second guide's 40: a half-day line lies between them, but the
+        // second guide is less than half a day longer, so the stored first guide stays in use.
+        bodies["/first.xml"] = { "<tv>" + named(0..39) + (0..39).joinToString("") {
+            show(it, fixtureNow - 60_000, fixtureNow + (if (it == 0) 30 else 72) * 3_600_000L, "First guide")
+        } + "</tv>" }
+        update(GuideRefreshRequest(forceIds = setOf("first")))
+        assertEquals(0, LiveTvLoadReport.lines.value.count { "read again, " in it })
+        assertEquals(mapOf("First guide" to 40), titleCounts())
+        assertEquals(before, guideRows("second"))
+    }
+
     @Test fun aFileThatChangedIsReadInFull() = runBlocking {
         storeTwoGuides()
         val file = File(RuntimeEnvironment.getApplication().filesDir, "livetv/epg/second.xml")
@@ -308,6 +322,24 @@ class GuideRefreshRepositoryTest {
         assertTrue(database.nowNext(fixtureNow).values.all { it.first().title == title })
         assertNotNull(database.sourceState("other"))
         assertEquals(emptyList<File>(), aheadFiles())
+    }
+
+    @Test fun whereStorageIsShortOldListingsGoBeforeTheNextGuide() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 0L }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertTrue(reported("storage is short, removing the old listings"), LiveTvLoadReport.lines.value.joinToString("\n"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+    }
+
+    @Test fun withStorageToSpareOldListingsWait() = runBlocking {
+        plentyOfMemory()
+        addSecondGuide()
+        repository.freeStorage = { 100L shl 30 }
+        update(GuideRefreshRequest(forceEpg = true))
+        assertFalse(reported("storage is short"))
+        assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
     @Test fun nothingIsReadAheadWhenMemoryIsLow() = runBlocking {
@@ -615,4 +647,21 @@ class GuideRefreshRepositoryTest {
         assertEquals(40, database.nowNext(fixtureNow).size)
     }
 
+    @Test fun moreChannelsFromAnUnchangedGuideAreReadWithoutTheRest() = runBlocking {
+        val both = sources
+        sources = both.take(1)
+        update(GuideRefreshRequest(forceEpg = true))
+        assertEquals(20, database.nowNext(fixtureNow).size)
+        val before = guideRows("guide")
+        LiveTvLoadReport.lines.value = emptyList()
+        // A second playlist uses 20 more of the guide's channels. The guide file is the same.
+        sources = both
+        update(GuideRefreshRequest(forcePlaylists = true))
+        assertEquals(40, database.nowNext(fixtureNow).size)
+        assertEquals(1, LiveTvLoadReport.lines.value.count { "file unchanged, read only the 20 more" in it })
+        assertEquals(0, LiveTvLoadReport.lines.value.count { Regex("Guide \"Guide\": read and stored in [0-9]") in it })
+        // The first 20 guide channels were left as they were stored.
+        val after = guideRows("guide")
+        assertEquals(before.filterKeys { it.removePrefix("c").toInt() < 20 }, after.filterKeys { it.removePrefix("c").toInt() < 20 })
+    }
 }

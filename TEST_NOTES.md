@@ -9,6 +9,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Posters in the guide, play bar, overlay and Recordings now come from your custom poster source like the rest of the app, also for titles your add-ons don't have, titles picked with Fix match, and 24/7 channels that play one show or film. Changing the source changes them without clearing posters, and a title the source has no picture for keeps its normal poster. To test: Matilda in the guide, a title with Fix match, a 24/7 channel, then change or remove the poster source and open the guide again.
 - Seek thumbnails: the preview card now shows on the first ◀ / ▶ press too, even when that press is what brings the bar up. To test: let the bar hide in catch-up, a recording and rewind, press ◀ once, and check the card appears with the picture or "Making thumbnails…".
 - Move several channels or groups at once (Discord #233): hold OK on a channel in Favorites, one of your own groups or a playlist group and choose Reorder channels…, or hold OK on a group and choose Reorder groups…. Hold OK ticks more than one, OK picks them up, Up / Down moves them together, Left / Right sends them to the top or bottom, OK puts them down and Back saves. To test: move a few favorites that aren't next to each other, a long list, groups with playlist headings on, and Group duplicate channels on.
 - Assign EPG shows its buttons and guide tabs again (Discord #280): Search, Unassigned, Full scan, Unassign, Next and Previous channel, and a tab for each guide now stay above the list instead of being scrolled out of sight. Right in the list jumps to Search, and Search starts with the channel's name. To test: open it on a channel far down a big guide, switch guide tabs, search, and assign a few channels in a row with Next channel.
@@ -135,3 +136,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Ukrainian: fixed words with an apostrophe, which stopped the last test build and could show a stray backslash.
 - Search: fixed a mistake in the Search page's code that stopped the last test build.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
+- Building the app gets more memory, because the last test build took twice as long as usual. Nothing changes in the app.
+- Sports › All leagues: leagues like FIBA, EuroLeague, EuroCup, Liga ACB and non-league football are now listed, so you can hold OK to pin them. NBL (Australia) has its flag.
+- My Sports: leagues you follow no longer go missing from the row at the bottom when the page opens quickly.
+- Guide: "Program info" and "Fix match" now have icons in the menu you get when you hold OK on a show.
