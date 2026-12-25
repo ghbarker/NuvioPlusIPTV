@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Cloud
@@ -121,21 +122,24 @@ internal enum class LiveTvPage(
 
 private val LIVE_TABS = listOf(LiveTvPage.MAIN, LiveTvPage.GUIDE, LiveTvPage.PLAYBACK, LiveTvPage.RECORDINGS, LiveTvPage.INTEGRATION)
 
-/** Every stored choice the rows of each tab stand for, for the line at its top. */
-private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
-    LiveTvPage.MAIN to listOf(
-        "live/clean_channel_names",
+/** Every stored choice the rows of each section stand for, for the line at the top. */
+private val LIVE_SECTION_KEYS: Map<String, List<String>> = mapOf(
+    "sources" to listOf(
         "live/playlist_refresh_hours",
         "live/epg_refresh_hours",
         "live/show_import_progress",
-        "shared:livetv_dns/choice",
+    ),
+    "channels" to listOf(
         "live/name_removals",
+        "live/clean_channel_names",
         "live/clean_group_names",
         "live/clean_vod_group_names",
         "live/hide_stray_entries",
         "live/hidden_channels",
         "live/hidden_groups",
         "live/custom_groups",
+    ),
+    "groups" to listOf(
         "live/show_favorites_group",
         "live/show_recent_group",
         "live/show_all_group",
@@ -147,15 +151,14 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/channel_sort",
         "live/sequential_numbers",
     ),
-    LiveTvPage.ON_DEMAND to listOf(
+    "on_demand" to listOf(
         "live/vod_default_sort",
         "live/vod_merge_duplicates",
         "live/vod_hide_non_english",
         "live/on_demand_play_direct",
         "live/on_demand_addon_posters",
     ),
-    LiveTvPage.GUIDE to listOf(
-        "live/detailed_guide_rows",
+    "layout" to listOf(
         "live/modern_size",
         "live/modern_full_bar",
         "live/modern_flags",
@@ -166,6 +169,7 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/show_playlist_in_info",
         "live/guide_info_hidden",
         "live/show_channel_names",
+        "live/detailed_guide_rows",
         "live/two_line_channel_names",
         "live/show_channel_numbers",
         "live/show_channel_logos",
@@ -177,10 +181,8 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/show_frame_rate",
         "live/guide_backdrop",
         "live/clock_24h",
-        "live/epg_future_days",
-        "live/epg_past_hours",
     ),
-    LiveTvPage.PLAYBACK to listOf(
+    "watching" to listOf(
         "live/open_group",
         "live/open_live_tv_tab",
         "live/resume_in_preview",
@@ -208,6 +210,8 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/backup_source_order",
         "live/panel_background",
         "live/banner_seconds",
+    ),
+    "picture" to listOf(
         "live/clock_mode",
         "live/clock_position",
         "live/clock_size",
@@ -228,7 +232,11 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/auto_reconnect",
         "live/auto_backup_channel",
     ),
-    LiveTvPage.INTEGRATION to listOf(
+    "listings" to listOf(
+        "live/epg_future_days",
+        "live/epg_past_hours",
+    ),
+    "nuvio" to listOf(
         "live/launcher_card_shape",
         "live/home_row_hidden_profiles",
         "live/home_row_source",
@@ -238,12 +246,14 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/home_row_opens_guide",
         "live/home_row_show_next",
         "live/home_row_compact",
+    ),
+    "search_streams" to listOf(
         "live/search_preview",
         "live/on_demand_in_streams",
         "live/on_demand_streams_position",
         "live/on_demand_auto_play",
     ),
-    LiveTvPage.RECORDINGS to listOf(
+    "recordings" to listOf(
         "live/recording_storage",
         "live/network_folder",
         "live/show_commercial_skip",
@@ -255,7 +265,19 @@ private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
         "live/recording_optimization",
         "live/recording_keep_days",
     ),
+    "connection" to listOf(
+        "shared:livetv_dns/choice",
+    ),
 )
+
+private val LIVE_PAGE_KEYS: Map<LiveTvPage, List<String>> = mapOf(
+    LiveTvPage.MAIN to listOf("sources", "channels", "groups", "connection"),
+    LiveTvPage.ON_DEMAND to listOf("on_demand"),
+    LiveTvPage.GUIDE to listOf("layout", "listings"),
+    LiveTvPage.PLAYBACK to listOf("watching", "picture"),
+    LiveTvPage.INTEGRATION to listOf("nuvio", "search_streams"),
+    LiveTvPage.RECORDINGS to listOf("recordings"),
+).mapValues { (_, sections) -> sections.flatMap(LIVE_SECTION_KEYS::getValue) }
 
 /** The row of tabs across the top of Live TV settings; moving onto one shows it. */
 @Composable
@@ -525,9 +547,12 @@ internal fun LiveTvSettingsContent(
     val hub = page == LiveTvPage.HUB
     val jump = LocalSettingsSearchJump.current
     var tab by remember(jump) { mutableStateOf(jump?.destination?.livePage ?: LiveTvPage.MAIN) }
+    /** Inside "Live TV & extras": only these sections, under that menu's own title and headings. */
+    val only = LocalExtrasSections.current
     @Suppress("NAME_SHADOWING") val page = if (hub) tab else page
-    fun show(p: LiveTvPage) = page == LiveTvPage.ALL || page == p
-    val flat = page != LiveTvPage.ALL && page != LiveTvPage.MAIN
+    fun show(p: LiveTvPage) = only == null && (page == LiveTvPage.ALL || page == p)
+    fun showSection(p: LiveTvPage, key: String) = if (only != null) key in only else show(p)
+    val flat = only != null || (page != LiveTvPage.ALL && page != LiveTvPage.MAIN)
     /** The first section takes the focus when you come in from the list on the left (the tab row does, in a hub). */
     val firstRequester = if (hub) null else initialFocusRequester
     fun firstFocus(p: LiveTvPage): FocusRequester? = firstRequester.takeIf { page == p }
@@ -584,7 +609,7 @@ internal fun LiveTvSettingsContent(
                 )
             }
         }
-        if (hub) LiveTabRow(selected = tab, first = initialFocusRequester, onSelect = { tab = it })
+        if (hub && only == null) LiveTabRow(selected = tab, first = initialFocusRequester, onSelect = { tab = it })
         SettingChoices {
             androidx.compose.runtime.key(page) {
             androidx.compose.runtime.CompositionLocalProvider(LocalLiveFlat provides flat) {
@@ -629,10 +654,13 @@ internal fun LiveTvSettingsContent(
                     )
                 }
 
+                if (s.showInSidebar && only != null) item(key = "page_heading") {
+                    ChoicePageLine(remember(only) { only.flatMap { LIVE_SECTION_KEYS[it].orEmpty() } })
+                }
                 if (s.showInSidebar && show(LiveTvPage.MAIN)) item(key = "page_main") { ChoicePageLine(LIVE_PAGE_KEYS.getValue(LiveTvPage.MAIN)) }
 
             // ------------------------------------------------------------ Playlists & Guides
-                if (show(LiveTvPage.MAIN)) item(key = "sources") {
+                if (showSection(LiveTvPage.MAIN, "sources")) item(key = "sources") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_playlists_guides),
                         summary = if (status.loading) (status.message ?: context.getString(R.string.iptv_settings_updating))
@@ -739,19 +767,11 @@ internal fun LiveTvSettingsContent(
                                 { update { it.copy(showImportProgress = !it.showImportProgress) } }
                             )
                         }
-                        SubHeading(context.getString(R.string.iptv_settings_connection))
-                        ChoiceRow(context.getString(R.string.iptv_settings_dns), "shared:livetv_dns/choice") {
-                            SettingsActionRow(
-                                context.getString(R.string.iptv_settings_dns),
-                                context.getString(R.string.iptv_settings_dns_subtitle),
-                                dnsLabel(context, dnsChoice), onClick = { dialog = LiveDialog.Dns }
-                            )
-                        }
                     }
                 }
 
                 // ------------------------------------------------------------ Channels
-                if (show(LiveTvPage.MAIN)) item(key = "channels") {
+                if (showSection(LiveTvPage.MAIN, "channels")) item(key = "channels") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_channels),
                         summary = context.getString(R.string.iptv_settings_name_cleanup_hidden_channels_and_groups_your_groups),
@@ -864,7 +884,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Groups
-                if (show(LiveTvPage.MAIN)) item(key = "groups") {
+                if (showSection(LiveTvPage.MAIN, "groups")) item(key = "groups") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_groups),
                         summary = context.getString(R.string.iptv_settings_the_group_list_on_the_left_of_the),
@@ -965,11 +985,11 @@ internal fun LiveTvSettingsContent(
                         }
                     }
                 }
-            if (show(LiveTvPage.ON_DEMAND)) item(key = "page_on_demand") { ChoicePageLine(LIVE_PAGE_KEYS.getValue(LiveTvPage.ON_DEMAND)) }
+            if (showSection(LiveTvPage.ON_DEMAND, "page_on_demand")) item(key = "page_on_demand") { ChoicePageLine(LIVE_PAGE_KEYS.getValue(LiveTvPage.ON_DEMAND)) }
 
 
                 // ------------------------------------------------------------ On Demand
-                if (show(LiveTvPage.ON_DEMAND)) item(key = "on_demand") {
+                if (showSection(LiveTvPage.ON_DEMAND, "on_demand")) item(key = "on_demand") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_on_demand),
                         summary = when {
@@ -1074,7 +1094,7 @@ internal fun LiveTvSettingsContent(
 
 
                 // ------------------------------------------------------------ Guide Layout
-                if (show(LiveTvPage.GUIDE)) item(key = "layout") {
+                if (showSection(LiveTvPage.GUIDE, "layout")) item(key = "layout") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_guide_layout),
                         summary = context.getString(R.string.iptv_settings_what_the_guide_shows_and_how_much_fits),
@@ -1378,7 +1398,7 @@ internal fun LiveTvSettingsContent(
 
 
                 // ------------------------------------------------------------ Watching
-                if (show(LiveTvPage.PLAYBACK)) item(key = "watching") {
+                if (showSection(LiveTvPage.PLAYBACK, "watching")) item(key = "watching") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_opening_channel_surfing),
                         summary = context.getString(R.string.iptv_settings_opening_live_tv_changing_channels_the_info_bar),
@@ -1580,7 +1600,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Picture, Sound & Clock
-                if (show(LiveTvPage.PLAYBACK)) item(key = "picture") {
+                if (showSection(LiveTvPage.PLAYBACK, "picture")) item(key = "picture") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_picture_sound_clock),
                         summary = context.getString(R.string.iptv_settings_the_clock_frame_rate_pausing_and_catch_up),
@@ -1792,7 +1812,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Guide Listings
-                if (show(LiveTvPage.GUIDE)) item(key = "listings") {
+                if (showSection(LiveTvPage.GUIDE, "listings")) item(key = "listings") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_guide_listings),
                         summary = context.getString(R.string.iptv_settings_how_far_the_guide_reaches),
@@ -1834,7 +1854,7 @@ internal fun LiveTvSettingsContent(
 
 
                 // ------------------------------------------------------------ Home Screen & Nuvio
-                if (show(LiveTvPage.INTEGRATION)) item(key = "nuvio") {
+                if (showSection(LiveTvPage.INTEGRATION, "nuvio")) item(key = "nuvio") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_home_screen_nuvio),
                         summary = context.getString(R.string.iptv_settings_the_live_tv_row_inside_nuvio_s_home),
@@ -1976,7 +1996,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Search & Streams
-                if (show(LiveTvPage.INTEGRATION)) item(key = "search_streams") {
+                if (showSection(LiveTvPage.INTEGRATION, "search_streams")) item(key = "search_streams") {
                     var pickingStreamsPosition by remember { mutableStateOf(false) }
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_search_streams),
@@ -2034,7 +2054,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Parental Controls
-                if (show(LiveTvPage.MAIN)) item(key = "parental") {
+                if (showSection(LiveTvPage.MAIN, "parental")) item(key = "parental") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_parental_controls),
                         summary = if (hasPin) context.getString(R.string.iptv_settings_on_1_s_locked, user.lockedGroups.size) else context.getString(R.string.playback_afr_off),
@@ -2083,7 +2103,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 // ------------------------------------------------------------ Reminders
-                if (show(LiveTvPage.GUIDE)) item(key = "reminders") {
+                if (showSection(LiveTvPage.GUIDE, "reminders")) item(key = "reminders") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_reminders),
                         summary = if (user.reminders.isEmpty()) context.getString(R.string.iptv_settings_none_set) else context.getString(R.string.iptv_settings_1_s_upcoming, user.reminders.size),
@@ -2103,7 +2123,7 @@ internal fun LiveTvSettingsContent(
 
 
                 // ------------------------------------------------------------ Recordings
-                if (show(LiveTvPage.RECORDINGS)) item(key = "recordings") {
+                if (showSection(LiveTvPage.RECORDINGS, "recordings")) item(key = "recordings") {
                     val recContext = androidx.compose.ui.platform.LocalContext.current
                     // Drives come and go: read again whenever the section is opened (or the network folder changes).
                     var networkVersion by remember { mutableStateOf(0) }
@@ -2492,8 +2512,27 @@ internal fun LiveTvSettingsContent(
 
                 // Downloads (where they save, quality): Settings › Downloads.
 
+                // ------------------------------------------------------------ Connection
+                if (showSection(LiveTvPage.MAIN, "connection")) item(key = "connection") {
+                    LiveSection(
+                        title = context.getString(R.string.iptv_settings_connection),
+                        summary = context.getString(R.string.iptv_settings_dns_subtitle),
+                        icon = Icons.Default.Public,
+                        open = "connection" in open,
+                        onToggle = { toggle("connection") }
+                    ) {
+                        ChoiceRow(context.getString(R.string.iptv_settings_dns), "shared:livetv_dns/choice") {
+                            SettingsActionRow(
+                                context.getString(R.string.iptv_settings_dns),
+                                context.getString(R.string.iptv_settings_dns_subtitle),
+                                dnsLabel(context, dnsChoice), onClick = { dialog = LiveDialog.Dns }
+                            )
+                        }
+                    }
+                }
+
                 // ------------------------------------------------------------ Help
-                if (show(LiveTvPage.MAIN)) item(key = "help") {
+                if (showSection(LiveTvPage.MAIN, "help")) item(key = "help") {
                     val crashContext = androidx.compose.ui.platform.LocalContext.current
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_help),
