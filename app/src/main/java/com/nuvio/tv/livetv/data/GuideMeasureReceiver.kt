@@ -31,6 +31,8 @@ class GuideMeasureReceiver : BroadcastReceiver() {
             "readers" -> CoroutineScope(Dispatchers.IO).launch { ReaderTrial.run(context.applicationContext, intent.getStringExtra("base")!!) }
             "load" -> parts.repository().ensureLoaded()
             "update" -> parts.repository().refreshEpgOnly()
+            // What "Update Everything Now" does: downloads everything, reads only guide files that changed.
+            "everything" -> parts.repository().refreshAll()
             "setup" -> CoroutineScope(Dispatchers.IO).launch {
                 val base = intent.getStringExtra("base")!!
                 parts.preferences().updatePlaylists { listOf(PlaylistSource("measure", "Measure", "$base/list.m3u", useEmbeddedEpg = false)) }
