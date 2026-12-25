@@ -8,14 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -31,16 +32,18 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
-import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
@@ -184,8 +187,21 @@ internal fun ChoiceRow(title: String, vararg keys: String, row: @Composable () -
                 shape = CardDefaults.shape(settingsRowShape()),
                 scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
             ) {
-                Box(Modifier.size(width = 56.dp, height = 62.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.SwapHoriz, contentDescription = stringResource(R.string.choice_change, title), tint = NuvioTheme.colors.TextPrimary)
+                val spoken = stringResource(R.string.choice_change, title)
+                // Words, so it says what it changes. A longer translation or large text wraps to two lines.
+                Box(
+                    Modifier.widthIn(min = 72.dp, max = 132.dp).heightIn(min = 62.dp)
+                        .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm)
+                        .semantics { contentDescription = spoken },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.choice_applies_to),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = NuvioTheme.colors.TextPrimary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                    )
                 }
             }
         }

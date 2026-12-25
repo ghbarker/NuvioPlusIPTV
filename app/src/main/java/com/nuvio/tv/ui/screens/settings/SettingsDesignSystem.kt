@@ -744,7 +744,10 @@ internal val LocalSettingsRowNote = androidx.compose.runtime.compositionLocalOf<
 private fun settingsRowSidePadding(): Dp = if (LocalSettingsRowNote.current == null) 18.dp else 28.dp
 
 @Composable
-private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 4
+private fun settingsTitleLines(): Int = if (LocalSettingsRowNote.current == null) 1 else 2
+
+@Composable
+private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 8
 
 @Composable
 private fun SettingsRowNote(alpha: Float) {
@@ -810,7 +813,7 @@ internal fun SettingsToggleRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = settingsTitleLines(),
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -915,7 +918,7 @@ internal fun SettingsActionRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = settingsTitleLines(),
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
