@@ -42,9 +42,6 @@ jobs:
           })
           allprojects {
               tasks.configureEach { t ->
-                  if (t.name.startsWith('compile') && t.name.endsWith('Kotlin') && t.hasProperty('compilerOptions')) {
-                      t.compilerOptions.freeCompilerArgs.add('-Xbackend-threads=0')
-                  }
                   if (t instanceof Test) {
                       t.maxParallelForks = 3
                       t.systemProperty 'robolectric.dependency.repo.url', mirror
@@ -71,9 +68,9 @@ jobs:
           # Without this, two builds hung in the shrinking step on 2026-12-25.
           (while sleep 60; do echo "MEM $(free -m | awk 'NR>1{print $1,$3,$7}' | tr '\n' ' ')"; done) &
           watch=$!
-          bash gradlew :app:compileFullReleaseKotlin --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true
+          bash gradlew :app:compileFullReleaseKotlin --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=2048m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true
           bash gradlew --stop; pkill -f KotlinCompileDaemon || true
-          bash gradlew :app:assembleFullRelease --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true \
+          bash gradlew :app:assembleFullRelease --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=2048m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true \
             -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
           kill $watch || true
       - name: Check the app id
