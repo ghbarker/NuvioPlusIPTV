@@ -18,6 +18,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -112,6 +113,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -119,6 +121,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -273,6 +276,8 @@ internal fun MuiSportsScreen(
     androidx.compose.runtime.SideEffect { if (raw != null) LastShown.keep(known, data, profile) }
 
     val pageFocus = remember { FocusRequester() }
+    val firstPill = remember { FocusRequester() }
+    val rightToLeft = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     var pageFocused by remember { mutableStateOf(false) }
     val leftOn = rememberLeftOn { drawer?.id ?: if (pageFocused) ReturnCard.current.orEmpty() else null }
     remember(leftOn) { leftOn.card.also { if (it != null && returnEvent == null) ReturnCard.id = it } }
@@ -283,7 +288,7 @@ internal fun MuiSportsScreen(
             androidx.compose.runtime.snapshotFlow { pageFocused }.first { it }
         } else androidx.compose.runtime.withFrameNanos { }
         if (ReturnCard.id == leftOn.card) ReturnCard.id = null
-        if (!pageFocused) runCatching { pageFocus.requestFocus() }
+        if (!pageFocused) runCatching { (if (rightToLeft) firstPill else pageFocus).requestFocus() }
     }
 
     DisposableEffect(Unit) {
@@ -485,7 +490,19 @@ internal fun MuiSportsScreen(
                 }
             }
             // While a drawer (or the follow list) is open nothing on the page behind can take focus, however focus got lost.
-            .focusProperties { enter = { if (drawer != null || followOpen) FocusRequester.Cancel else FocusRequester.Default } }
+            .focusProperties {
+                enter = { from ->
+                    // When whatever had the highlight goes away (the side menu, a game's drawer), Android asks for the item
+                    // nearest the top left, as if Down was pressed. In Arabic and Hebrew that is the settings button at the
+                    // end of the bar, so there it goes to My Sports by name. A card asked for by name (Enter) still gets it.
+                    val byName = from == FocusDirection.Enter
+                    when {
+                        drawer != null || followOpen -> FocusRequester.Cancel
+                        rightToLeft && !byName -> firstPill
+                        else -> FocusRequester.Default
+                    }
+                }
+            }
             .focusRequester(pageFocus).onFocusChanged { pageFocused = it.hasFocus }
             .focusGroup()) {
           // While a game's drawer is open the page behind it stays in place (and comes back as it was), seen
@@ -507,7 +524,7 @@ internal fun MuiSportsScreen(
                 // icons after them scroll, so these three are never pushed off the screen.
                 // Hold OK on My Sports: which buttons the top bar shows.
                 Row(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, vector = Icons.Filled.Star, height = MuiTopBarHeight,
+                    MuiPill(stringResource(R.string.mui_my_sports), view == "home" && chip == CHIP_MINE, requester = firstPill, vector = Icons.Filled.Star, height = MuiTopBarHeight,
                         onLong = { manageOpen = true },
                         onClick = { chipSaved = CHIP_MINE; view = "home"; sportPick = null; leaguePick = null })
                     if (showAll) MuiPill(stringResource(R.string.mui_all_events), view == "home" && chip == CHIP_ALL && sportPick == null, vector = Icons.Filled.Schedule, height = MuiTopBarHeight,
@@ -1342,6 +1359,8 @@ private fun Sections(
     ).filter { it.second.isNotEmpty() }
     val circles = d.allSport == Sport.FOOTBALL.name
     val listState = rememberSportsColumnState()
+    var listFocused by remember { mutableStateOf(false) }
+    StayAtTop(listState, groups.firstOrNull()?.first) { listFocused }
     val headerCount = if (leagueObj != null || (circles && d.sportLeagues.isNotEmpty())) 1 else 0
     val plainRows = LocalPlainGameRows.current
     val artwork = rememberSportsArtwork(listState, groups to plainRows, headerCount) { index, positions ->
@@ -1364,7 +1383,7 @@ private fun Sections(
     Box(Modifier.weight(1f).fillMaxHeight()) {
     CardShelfRoom(artwork.shelf, listState)
     SportsColumn(
-        Modifier.fillMaxSize().glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
+        Modifier.fillMaxSize().onFocusChanged { listFocused = it.hasFocus }.glowRoom().gameListFade(right = panel != null, bottom = listState.canScrollForward),
         state = listState,
         verticalAnimation = verticalAnimation,
         gamesOnly = true,
@@ -1713,6 +1732,23 @@ private fun Modifier.landingGroup(key: String): Modifier {
     val target = remember { FocusRequester() }
     RegisterLanding(key, target)
     return trackSportsRow(key).focusRequester(target).focusGroup()
+}
+
+/**
+ * A list keeps its place by the row that's first on screen, so "Live matches" arriving after the other rows was added
+ * above the screen. While the list rests at its top and nothing in it has the highlight, it stays at the top.
+ */
+@Composable
+private fun StayAtTop(state: LazyListState, firstRow: String?, hasFocus: () -> Boolean) {
+    val shown = remember(state) { arrayOfNulls<String>(1) }
+    // Runs before the changed list is measured.
+    SideEffect {
+        if (shown[0] == firstRow) return@SideEffect
+        shown[0] = firstRow
+        Snapshot.withoutReadObservation {
+            if (!hasFocus() && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+        }
+    }
 }
 
 /**
