@@ -283,6 +283,7 @@ internal object SharingCatalog {
         SharingField("live","on_demand_in_sidebar","On Demand in the menu",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),false,null,"b",false),
         SharingField("live","on_demand_in_streams","On Demand in stream lists",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","on_demand_play_direct","Play On Demand directly",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"b",false),
+        SharingField("live","show_download_button","Show Download button",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","on_demand_streams_position","Position in stream lists",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","title_match_fixes","Title match fixes",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","vod_default_sort","On Demand order",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,"str",false),
