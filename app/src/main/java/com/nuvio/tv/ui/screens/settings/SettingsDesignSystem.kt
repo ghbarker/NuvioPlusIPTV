@@ -736,6 +736,16 @@ internal fun SettingsGroupCard(
     }
 }
 
+/** A line a row shows under its text: who the setting is for and which devices get it. */
+internal val LocalSettingsRowNote = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.text.AnnotatedString?> { null }
+
+@Composable
+private fun SettingsRowNote(alpha: Float) {
+    val note = LocalSettingsRowNote.current ?: return
+    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+    Text(text = note, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextTertiary.copy(alpha = alpha))
+}
+
 @Composable
 internal fun SettingsToggleRow(
     title: String,
@@ -817,6 +827,7 @@ internal fun SettingsToggleRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                SettingsRowNote(contentAlpha)
             }
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
             SettingsTogglePill(
@@ -921,6 +932,7 @@ internal fun SettingsActionRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                SettingsRowNote(contentAlpha)
             }
 
             if (!value.isNullOrBlank()) {

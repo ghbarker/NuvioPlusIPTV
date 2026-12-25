@@ -93,13 +93,15 @@ internal fun ChannelChecksSetting(repo: com.nuvio.tv.livetv.sports.SportsReposit
         s.checkChannelsDuringPlayback -> ChannelCheckMode.WHILE_WATCHING
         else -> ChannelCheckMode.IDLE
     }
-    SettingsActionRow(
-        title = stringResource(R.string.iptv_sports_channel_checks),
-        subtitle = stringResource(R.string.iptv_sports_channel_checks_hint),
-        value = stringResource(channelCheckMode.shortLabelRes),
-        leadingIcon = Icons.Default.Tune,
-        onClick = { open = true }
-    )
+    ChoiceRow(stringResource(R.string.iptv_sports_channel_checks), "live/sports#autoCheckChannels", "live/sports#checkChannelsDuringPlayback") {
+        SettingsActionRow(
+            title = stringResource(R.string.iptv_sports_channel_checks),
+            subtitle = stringResource(R.string.iptv_sports_channel_checks_hint),
+            value = stringResource(channelCheckMode.shortLabelRes),
+            leadingIcon = Icons.Default.Tune,
+            onClick = { open = true }
+        )
+    }
     if (open) SettingsSingleChoiceDialog(
         title = stringResource(R.string.iptv_sports_channel_checks),
         options = ChannelCheckMode.entries.map { SettingsPickerOption(it, stringResource(it.titleRes), description = stringResource(it.descriptionRes)) },
@@ -142,255 +144,313 @@ fun SportsSettingsContent(
             title = stringResource(R.string.iptv_settings_sports),
             subtitle = stringResource(R.string.iptv_sports_settings_subtitle)
         )
-        LazyColumn(
-            state = rememberSettingsSearchListState(),
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-        ) {
-            if (!s.showInSidebar) item(key = "off") {
-                SettingsGroupCard {
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_turned_off),
-                        subtitle = stringResource(R.string.iptv_sports_turned_off_hint),
-                        value = stringResource(R.string.iptv_settings_turn_on),
-                        onClick = { update { it.copy(showInSidebar = true) } }
-                    )
-                }
-            }
-            item(key = "teams") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
-                    val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_teams_leagues_follow),
-                        subtitle = if (names.isEmpty()) stringResource(R.string.iptv_sports_follow_none)
-                        else names.take(6).joinToString(", ") + if (names.size > 6) stringResource(R.string.iptv_sports_follow_more, names.size - 6) else "",
-                        value = if (names.isEmpty()) null else names.size.toString(),
-                        leadingIcon = Icons.Default.Star,
-                        onClick = { dialog = "teams" },
-                        modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_arrange_my_sports),
-                        subtitle = stringResource(R.string.iptv_sports_arrange_my_sports_hint),
-                        leadingIcon = Icons.Default.Tune,
-                        onClick = { dialog = "arrange" }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_your_region),
-                        subtitle = stringResource(R.string.iptv_sports_your_region_hint),
-                        value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, stringResource(SportsCatalog.regionNameRes(region))) else stringResource(SportsCatalog.regionNameRes(region)),
-                        leadingIcon = Icons.Default.Public,
-                        onClick = { dialog = "region" }
-                    )
-                }
-            }
-            item(key = "watching") {
-                SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching)) {
-                    SettingsToggleRow(
-                        stringResource(R.string.sports_hub_hide_scores),
-                        stringResource(R.string.iptv_sports_hide_scores_hint),
-                        s.hideScores,
-                        { update { it.copy(hideScores = !it.hideScores) } }
-                    )
-                    if (!s.hideScores) {
+        SettingChoices {
+            LazyColumn(
+                state = rememberSettingsSearchListState(),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                if (!s.showInSidebar) item(key = "off") {
+                    SettingsGroupCard {
                         SettingsActionRow(
-                            title = stringResource(R.string.iptv_sports_score_delay),
-                            subtitle = stringResource(R.string.iptv_sports_score_delay_hint),
-                            value = stringResource(SportsScoreDelay.labelRes(s.scoreDelaySeconds), SportsScoreDelay.labelArg(s.scoreDelaySeconds)),
-                            leadingIcon = Icons.Default.Timer,
-                            onClick = { dialog = "scoreDelay" }
+                            title = stringResource(R.string.iptv_sports_turned_off),
+                            subtitle = stringResource(R.string.iptv_sports_turned_off_hint),
+                            value = stringResource(R.string.iptv_settings_turn_on),
+                            onClick = { update { it.copy(showInSidebar = true) } }
                         )
                     }
-                    val designs = listOf(
-                        "gradient" to stringResource(R.string.mui_sports_card_gradient),
-                        "split" to stringResource(R.string.mui_sports_card_split)
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.mui_sports_card_design),
-                        subtitle = stringResource(R.string.mui_sports_card_design_hint),
-                        value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
-                        leadingIcon = Icons.Default.Tune,
-                        onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_score_info_bar),
-                        stringResource(R.string.iptv_sports_score_info_bar_hint),
-                        s.scoreOnInfoBar,
-                        { update { it.copy(scoreOnInfoBar = !it.scoreOnInfoBar) } }
-                    )
-                    if (s.scoreOnInfoBar) {
-                        SettingsToggleRow(
-                            stringResource(R.string.iptv_sports_game_card_panel),
-                            stringResource(R.string.iptv_sports_game_card_panel_hint),
-                            s.cornerCard,
-                            { update { it.copy(cornerCard = !it.cornerCard) } }
-                        )
+                }
+                item(key = "teams") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
+                        val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
+                        ChoiceRow(stringResource(R.string.iptv_sports_teams_leagues_follow), "live/sports_mine") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_teams_leagues_follow),
+                                subtitle = if (names.isEmpty()) stringResource(R.string.iptv_sports_follow_none)
+                                else names.take(6).joinToString(", ") + if (names.size > 6) stringResource(R.string.iptv_sports_follow_more, names.size - 6) else "",
+                                value = if (names.isEmpty()) null else names.size.toString(),
+                                leadingIcon = Icons.Default.Star,
+                                onClick = { dialog = "teams" },
+                                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_arrange_my_sports), "live/sports#leagueOrder", "live/sports#hiddenLeagues") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_arrange_my_sports),
+                                subtitle = stringResource(R.string.iptv_sports_arrange_my_sports_hint),
+                                leadingIcon = Icons.Default.Tune,
+                                onClick = { dialog = "arrange" }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_your_region), "live/sports#region") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_your_region),
+                                subtitle = stringResource(R.string.iptv_sports_your_region_hint),
+                                value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, stringResource(SportsCatalog.regionNameRes(region))) else stringResource(SportsCatalog.regionNameRes(region)),
+                                leadingIcon = Icons.Default.Public,
+                                onClick = { dialog = "region" }
+                            )
+                        }
                     }
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_pinned_scoreboards),
-                        stringResource(R.string.iptv_sports_pinned_scoreboards_hint),
-                        s.pinnedScores,
-                        { update { it.copy(pinnedScores = !it.pinnedScores) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_goal_popups),
-                        stringResource(R.string.iptv_sports_goal_popups_hint),
-                        s.goalPopups,
-                        { update { it.copy(goalPopups = !it.goalPopups) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_video_window),
-                        stringResource(R.string.iptv_sports_video_window_hint),
-                        s.videoWindow,
-                        { update { it.copy(videoWindow = !it.videoWindow) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_plain_rows),
-                        stringResource(R.string.iptv_sports_plain_rows_hint),
-                        s.plainGameRows,
-                        { update { it.copy(plainGameRows = !it.plainGameRows) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_jump_cards),
-                        stringResource(R.string.iptv_sports_jump_cards_hint),
-                        s.jumpBetweenCards,
-                        { update { it.copy(jumpBetweenCards = !it.jumpBetweenCards) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_only_my_channels),
-                        stringResource(R.string.iptv_sports_only_my_channels_hint),
-                        s.onlyOnMyChannels,
-                        { update { it.copy(onlyOnMyChannels = !it.onlyOnMyChannels) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_include_hidden_groups),
-                        stringResource(R.string.iptv_sports_include_hidden_groups_hint),
-                        s.includeHiddenGroups,
-                        { update { it.copy(includeHiddenGroups = !it.includeHiddenGroups) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_best_channel_first),
-                        stringResource(R.string.iptv_sports_best_channel_first_hint),
-                        s.bestChannelFirst,
-                        { update { it.copy(bestChannelFirst = !it.bestChannelFirst) } }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_autoplay),
-                        subtitle = stringResource(R.string.iptv_sports_autoplay_hint),
-                        value = stringResource(s.gameAutoplay.titleResource()),
-                        onClick = { dialog = "gameAutoplay" },
-                    )
-                    if (s.gameAutoplay == SportsAutoplayMode.CHECK) {
+                }
+                item(key = "watching") {
+                    SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching)) {
+                        ChoiceRow(stringResource(R.string.sports_hub_hide_scores), "live/sports#hideScores") {
+                            SettingsToggleRow(
+                                stringResource(R.string.sports_hub_hide_scores),
+                                stringResource(R.string.iptv_sports_hide_scores_hint),
+                                s.hideScores,
+                                { update { it.copy(hideScores = !it.hideScores) } }
+                            )
+                        }
+                        if (!s.hideScores) {
+                            ChoiceRow(stringResource(R.string.iptv_sports_score_delay), "live/sports#scoreDelaySeconds") {
+                                SettingsActionRow(
+                                    title = stringResource(R.string.iptv_sports_score_delay),
+                                    subtitle = stringResource(R.string.iptv_sports_score_delay_hint),
+                                    value = stringResource(SportsScoreDelay.labelRes(s.scoreDelaySeconds), SportsScoreDelay.labelArg(s.scoreDelaySeconds)),
+                                    leadingIcon = Icons.Default.Timer,
+                                    onClick = { dialog = "scoreDelay" }
+                                )
+                            }
+                        }
+                        val designs = listOf(
+                            "gradient" to stringResource(R.string.mui_sports_card_gradient),
+                            "split" to stringResource(R.string.mui_sports_card_split)
+                        )
+                        ChoiceRow(stringResource(R.string.mui_sports_card_design), "live/sports#cardDesign") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.mui_sports_card_design),
+                                subtitle = stringResource(R.string.mui_sports_card_design_hint),
+                                value = designs.firstOrNull { it.first == s.cardDesign }?.second ?: stringResource(R.string.mui_sports_card_gradient),
+                                leadingIcon = Icons.Default.Tune,
+                                onClick = { update { it.copy(cardDesign = designs[(designs.indexOfFirst { d -> d.first == it.cardDesign } + 1).mod(designs.size)].first) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_score_info_bar), "live/sports#scoreOnInfoBar") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_score_info_bar),
+                                stringResource(R.string.iptv_sports_score_info_bar_hint),
+                                s.scoreOnInfoBar,
+                                { update { it.copy(scoreOnInfoBar = !it.scoreOnInfoBar) } }
+                            )
+                        }
+                        if (s.scoreOnInfoBar) {
+                            ChoiceRow(stringResource(R.string.iptv_sports_game_card_panel), "live/sports#cornerCard") {
+                                SettingsToggleRow(
+                                    stringResource(R.string.iptv_sports_game_card_panel),
+                                    stringResource(R.string.iptv_sports_game_card_panel_hint),
+                                    s.cornerCard,
+                                    { update { it.copy(cornerCard = !it.cornerCard) } }
+                                )
+                            }
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_pinned_scoreboards), "live/sports#pinnedScores") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_pinned_scoreboards),
+                                stringResource(R.string.iptv_sports_pinned_scoreboards_hint),
+                                s.pinnedScores,
+                                { update { it.copy(pinnedScores = !it.pinnedScores) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_goal_popups), "live/sports#goalPopups") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_goal_popups),
+                                stringResource(R.string.iptv_sports_goal_popups_hint),
+                                s.goalPopups,
+                                { update { it.copy(goalPopups = !it.goalPopups) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_video_window), "live/sports#videoWindow") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_video_window),
+                                stringResource(R.string.iptv_sports_video_window_hint),
+                                s.videoWindow,
+                                { update { it.copy(videoWindow = !it.videoWindow) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_plain_rows), "live/sports#plainGameRows") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_plain_rows),
+                                stringResource(R.string.iptv_sports_plain_rows_hint),
+                                s.plainGameRows,
+                                { update { it.copy(plainGameRows = !it.plainGameRows) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_jump_cards), "live/sports#jumpBetweenCards") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_jump_cards),
+                                stringResource(R.string.iptv_sports_jump_cards_hint),
+                                s.jumpBetweenCards,
+                                { update { it.copy(jumpBetweenCards = !it.jumpBetweenCards) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_only_my_channels), "live/sports#onlyOnMyChannels") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_only_my_channels),
+                                stringResource(R.string.iptv_sports_only_my_channels_hint),
+                                s.onlyOnMyChannels,
+                                { update { it.copy(onlyOnMyChannels = !it.onlyOnMyChannels) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_include_hidden_groups), "live/sports#includeHiddenGroups") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_include_hidden_groups),
+                                stringResource(R.string.iptv_sports_include_hidden_groups_hint),
+                                s.includeHiddenGroups,
+                                { update { it.copy(includeHiddenGroups = !it.includeHiddenGroups) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_best_channel_first), "live/sports#bestChannelFirst") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_best_channel_first),
+                                stringResource(R.string.iptv_sports_best_channel_first_hint),
+                                s.bestChannelFirst,
+                                { update { it.copy(bestChannelFirst = !it.bestChannelFirst) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_autoplay), "live/sports#gameAutoplay") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_autoplay),
+                                subtitle = stringResource(R.string.iptv_sports_autoplay_hint),
+                                value = stringResource(s.gameAutoplay.titleResource()),
+                                onClick = { dialog = "gameAutoplay" },
+                            )
+                        }
+                        if (s.gameAutoplay == SportsAutoplayMode.CHECK) {
+                            ChoiceRow(stringResource(R.string.iptv_sports_autoplay_limit), "live/sports#gameAutoplayChecks") {
+                                SettingsActionRow(
+                                    title = stringResource(R.string.iptv_sports_autoplay_limit),
+                                    subtitle = stringResource(R.string.iptv_sports_autoplay_limit_hint),
+                                    value = s.gameAutoplayChecks.toString(),
+                                    onClick = { dialog = "gameAutoplayChecks" },
+                                )
+                            }
+                        }
+                        ChannelChecksSetting(viewModel.repo)
+                    }
+                }
+                item(key = "reminders") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders)) {
+                        ChoiceRow(stringResource(R.string.iptv_sports_remind_my_teams), "live/sports#remindMyTeams") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_remind_my_teams),
+                                stringResource(R.string.iptv_sports_remind_my_teams_hint),
+                                s.remindMyTeams,
+                                { update { it.copy(remindMyTeams = !it.remindMyTeams) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_how_early), "live/sports#remindMinutes") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_how_early),
+                                subtitle = stringResource(R.string.iptv_sports_how_early_hint),
+                                value = remindLabel(s.remindMinutes),
+                                leadingIcon = Icons.Default.Notifications,
+                                onClick = { dialog = "remind" }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_auto_switch_game), "live/sports#autoSwitch") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_auto_switch_game),
+                                stringResource(R.string.iptv_sports_auto_switch_game_hint),
+                                s.autoSwitch,
+                                { update { it.copy(autoSwitch = !it.autoSwitch) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_scoring_alerts), "live/sports#scoringAlerts") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_scoring_alerts),
+                                stringResource(R.string.iptv_sports_scoring_alerts_hint),
+                                s.scoringAlerts,
+                                { update { it.copy(scoringAlerts = !it.scoringAlerts) } }
+                            )
+                        }
+                    }
+                }
+                item(key = "channels") {
+                    SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title)) {
+                        // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
+                        ChoiceRow(stringResource(R.string.iptv_backup_order_title), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_backup_order_title),
+                                subtitle = stringResource(R.string.iptv_backup_order_row_subtitle),
+                                leadingIcon = Icons.Default.Tune,
+                                onClick = { dialog = "channelOrder" }
+                            )
+                        }
+                        val updatingSports = stringResource(R.string.iptv_sports_updating)
                         SettingsActionRow(
-                            title = stringResource(R.string.iptv_sports_autoplay_limit),
-                            subtitle = stringResource(R.string.iptv_sports_autoplay_limit_hint),
-                            value = s.gameAutoplayChecks.toString(),
-                            onClick = { dialog = "gameAutoplayChecks" },
+                            title = stringResource(R.string.iptv_sports_find_channels_again),
+                            subtitle = stringResource(R.string.iptv_sports_find_channels_again_hint),
+                            leadingIcon = Icons.Default.Refresh,
+                            onClick = { viewModel.repo.refreshNow(); LiveTvNotice.show(updatingSports) }
+                        )
+                        ChoiceRow(stringResource(R.string.iptv_sports_channels_from_title), "live/sports#channelRegion") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_channels_from_title),
+                                subtitle = stringResource(R.string.iptv_sports_channels_from_hint),
+                                value = ChannelRegions.shortNameRes(s.channelRegion)?.let { stringResource(it) } ?: ChannelRegions.shortName(s.channelRegion),
+                                leadingIcon = Icons.Default.Public,
+                                onClick = { dialog = "channelRegion" }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_preferred_groups), "live/sports#preferredGroups") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_preferred_groups),
+                                subtitle = stringResource(R.string.iptv_sports_preferred_groups_hint),
+                                value = if (s.preferredGroups.isEmpty()) stringResource(R.string.iptv_settings_none) else s.preferredGroups.size.toString(),
+                                leadingIcon = Icons.Default.Star,
+                                onClick = { dialog = "groups" }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_your_channel_links), "live/sports#networkChannels", "live/sports#teamChannels", "live/sports#leagueChannels", "live/sports#eventChannels") {
+                            SettingsActionRow(
+                                title = stringResource(R.string.iptv_sports_your_channel_links),
+                                subtitle = stringResource(R.string.iptv_sports_your_channel_links_hint),
+                                value = if (links == 0) stringResource(R.string.iptv_settings_none) else links.toString(),
+                                leadingIcon = Icons.Default.LiveTv,
+                                onClick = { dialog = "links" }
+                            )
+                        }
+                        SettingsActionRow(
+                            title = stringResource(R.string.iptv_sports_forget_fixes),
+                            subtitle = stringResource(R.string.iptv_sports_forget_fixes_hint),
+                            value = if (fixes == 0) stringResource(R.string.iptv_settings_none) else fixes.toString(),
+                            leadingIcon = Icons.Default.Refresh,
+                            enabled = fixes > 0,
+                            onClick = { dialog = "clear" }
                         )
                     }
-                    ChannelChecksSetting(viewModel.repo)
                 }
-            }
-            item(key = "reminders") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders)) {
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_remind_my_teams),
-                        stringResource(R.string.iptv_sports_remind_my_teams_hint),
-                        s.remindMyTeams,
-                        { update { it.copy(remindMyTeams = !it.remindMyTeams) } }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_how_early),
-                        subtitle = stringResource(R.string.iptv_sports_how_early_hint),
-                        value = remindLabel(s.remindMinutes),
-                        leadingIcon = Icons.Default.Notifications,
-                        onClick = { dialog = "remind" }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_auto_switch_game),
-                        stringResource(R.string.iptv_sports_auto_switch_game_hint),
-                        s.autoSwitch,
-                        { update { it.copy(autoSwitch = !it.autoSwitch) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_scoring_alerts),
-                        stringResource(R.string.iptv_sports_scoring_alerts_hint),
-                        s.scoringAlerts,
-                        { update { it.copy(scoringAlerts = !it.scoringAlerts) } }
+                item(key = "replays") {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title)) {
+                        ChoiceRow(stringResource(R.string.iptv_sports_show_highlights), "live/sports#showHighlights") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_show_highlights),
+                                stringResource(R.string.iptv_sports_show_highlights_hint),
+                                s.showHighlights,
+                                { update { it.copy(showHighlights = !it.showHighlights) } }
+                            )
+                        }
+                        ChoiceRow(stringResource(R.string.iptv_sports_show_condensed), "live/sports#showCondensed") {
+                            SettingsToggleRow(
+                                stringResource(R.string.iptv_sports_show_condensed),
+                                stringResource(R.string.iptv_sports_show_condensed_hint),
+                                s.showCondensed,
+                                { update { it.copy(showCondensed = !it.showCondensed) } }
+                            )
+                        }
+                    }
+                }
+                item(key = "about") {
+                    Text(
+                        text = stringResource(R.string.iptv_sports_data_credit),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.colors.TextTertiary,
+                        modifier = Modifier.padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg)
                     )
                 }
-            }
-            item(key = "channels") {
-                SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title)) {
-                    // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_backup_order_title),
-                        subtitle = stringResource(R.string.iptv_backup_order_row_subtitle),
-                        leadingIcon = Icons.Default.Tune,
-                        onClick = { dialog = "channelOrder" }
-                    )
-                    val updatingSports = stringResource(R.string.iptv_sports_updating)
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_find_channels_again),
-                        subtitle = stringResource(R.string.iptv_sports_find_channels_again_hint),
-                        leadingIcon = Icons.Default.Refresh,
-                        onClick = { viewModel.repo.refreshNow(); LiveTvNotice.show(updatingSports) }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_channels_from_title),
-                        subtitle = stringResource(R.string.iptv_sports_channels_from_hint),
-                        value = ChannelRegions.shortNameRes(s.channelRegion)?.let { stringResource(it) } ?: ChannelRegions.shortName(s.channelRegion),
-                        leadingIcon = Icons.Default.Public,
-                        onClick = { dialog = "channelRegion" }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_preferred_groups),
-                        subtitle = stringResource(R.string.iptv_sports_preferred_groups_hint),
-                        value = if (s.preferredGroups.isEmpty()) stringResource(R.string.iptv_settings_none) else s.preferredGroups.size.toString(),
-                        leadingIcon = Icons.Default.Star,
-                        onClick = { dialog = "groups" }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_your_channel_links),
-                        subtitle = stringResource(R.string.iptv_sports_your_channel_links_hint),
-                        value = if (links == 0) stringResource(R.string.iptv_settings_none) else links.toString(),
-                        leadingIcon = Icons.Default.LiveTv,
-                        onClick = { dialog = "links" }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.iptv_sports_forget_fixes),
-                        subtitle = stringResource(R.string.iptv_sports_forget_fixes_hint),
-                        value = if (fixes == 0) stringResource(R.string.iptv_settings_none) else fixes.toString(),
-                        leadingIcon = Icons.Default.Refresh,
-                        enabled = fixes > 0,
-                        onClick = { dialog = "clear" }
-                    )
-                }
-            }
-            item(key = "replays") {
-                SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title)) {
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_show_highlights),
-                        stringResource(R.string.iptv_sports_show_highlights_hint),
-                        s.showHighlights,
-                        { update { it.copy(showHighlights = !it.showHighlights) } }
-                    )
-                    SettingsToggleRow(
-                        stringResource(R.string.iptv_sports_show_condensed),
-                        stringResource(R.string.iptv_sports_show_condensed_hint),
-                        s.showCondensed,
-                        { update { it.copy(showCondensed = !it.showCondensed) } }
-                    )
-                }
-            }
-            item(key = "about") {
-                Text(
-                    text = stringResource(R.string.iptv_sports_data_credit),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextTertiary,
-                    modifier = Modifier.padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg)
-                )
             }
         }
     }

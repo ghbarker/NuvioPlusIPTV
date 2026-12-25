@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Only %1$s</string>
+    <string name="choice_profiles_differ">Profiles differ</string>
+    <string name="choice_all_devices">All devices</string>
+    <string name="choice_only_this_tv">Only this TV</string>
+    <string name="choice_devices_differ">Devices differ</string>
+    <string name="choice_always">always</string>
+    <string name="choice_who">Who is it for?</string>
+    <string name="choice_which_devices">Which devices?</string>
+    <string name="choice_change">Change who %1$s is for</string>
+    <string name="choice_sync_setup">Syncing between devices is turned on in Profiles &amp; Sync.</string>
+</resources>
