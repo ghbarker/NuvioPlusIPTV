@@ -93,7 +93,9 @@ internal class PacedSlots(private val limit: () -> Int) {
     suspend fun acquire() {
         while (true) {
             val now = held.value
-            if (now >= limit()) held.first { it < now }
+            // Waiting looks at the newest count against the newest limit: several waiters woken
+            // together must not wait for a count they have already seen pass.
+            if (now >= limit()) held.first { it < limit() }
             else if (held.compareAndSet(now, now + 1)) return
         }
     }
