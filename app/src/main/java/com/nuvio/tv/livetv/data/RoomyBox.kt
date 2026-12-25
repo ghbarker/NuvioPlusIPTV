@@ -5,6 +5,9 @@ import android.content.Context
 import com.nuvio.tv.livetv.player.LiveWatching
 import com.nuvio.tv.livetv.startup.AppSettled
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import okhttp3.Dispatcher
 
 /**
@@ -56,6 +59,13 @@ internal object RoomyBox {
         if (dispatcher.maxRequestsPerHost != perHost) dispatcher.maxRequestsPerHost = perHost
     }
 
+    /** How many add-ons a small-limit box asks for streams at once. */
+    internal fun addonsAtOnce(roomy: Boolean, videoPlaying: Boolean): Int = if (roomy && !videoPlaying) 6 else 2
+
+    /** The stream search's limit, or null on a large box, which has none. */
+    internal fun addonSlots(lowTier: Boolean): PacedSlots? =
+        if (lowTier) PacedSlots { addonsAtOnce(roomy, videoPlaying) } else null
+
     /** Whether Sports asks for one league at a time. */
     internal fun oneLeagueAtATime(smallMemory: Boolean, roomy: Boolean, videoPlaying: Boolean): Boolean =
         smallMemory && (!roomy || videoPlaying)
@@ -71,4 +81,22 @@ internal object RoomyBox {
 
     internal fun isRoomy(lowRamDevice: Boolean, physicalRamBytes: Long, maxHeapBytes: Long): Boolean =
         !lowRamDevice && physicalRamBytes >= MIN_RAM_BYTES && maxHeapBytes >= MIN_HEAP_BYTES
+}
+
+/**
+ * A semaphore whose size is asked for each time a slot is wanted. When the size shrinks, work
+ * already holding a slot finishes and nothing new starts until the count is back under it.
+ */
+internal class PacedSlots(private val limit: () -> Int) {
+    private val held = MutableStateFlow(0)
+
+    suspend fun acquire() {
+        while (true) {
+            val now = held.value
+            if (now >= limit()) held.first { it < now }
+            else if (held.compareAndSet(now, now + 1)) return
+        }
+    }
+
+    fun release() = held.update { it - 1 }
 }
