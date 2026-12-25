@@ -262,7 +262,10 @@ internal fun PanelScoreBand(ev: SportsEvent, now: Long, use24h: Boolean, hideSco
     val ctx = LocalContext.current
     val league = SportsCatalog.league(ev.leagueId)
     val sport = league?.sport ?: Sport.OTHER
-    val sides = ev.ordered(sport)
+    // Test build only: basketball games show a made-up Test match score.
+    val sides = ev.ordered(sport).let { real ->
+        if (sport == Sport.BASKETBALL && real.size == 2) listOf(real[0].copy(score = "245 & 180/3 (41 ov)"), real[1].copy(score = "312 & 113/6 (30 ov)")) else real
+    }
     val two = sides.size == 2 && sport != Sport.TENNIS
     val c1 = if (two) rememberTeamPaint(sides[0].team) else officialLeagueColor(league)
     val c2 = if (two) rememberTeamPaint(sides[1].team) else companion(officialLeagueColor(league))
