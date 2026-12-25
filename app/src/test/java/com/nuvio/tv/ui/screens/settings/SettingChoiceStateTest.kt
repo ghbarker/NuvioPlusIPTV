@@ -50,4 +50,12 @@ class SettingChoiceStateTest {
         assertTrue(named.size > 20)
         assertEquals(emptyList<String>(), named.filter { it !in SharingCatalog.byId })
     }
+
+    @Test fun theSportsPageLineCoversExactlyWhatItsRowsDo() {
+        val source = java.io.File("src/main/java/com/nuvio/tv/ui/screens/settings/SportsSettingsContent.kt").readText()
+        fun keys(text: String) = Regex("\"(live/[a-z_]+(#[A-Za-z]+)?)\"").findAll(text).map { it.groupValues[1] }.toSet()
+        val listed = source.substringAfter("SPORTS_PAGE_KEYS = listOf(").substringBefore("\n)")
+        val rows = source.lines().filter { "ChoiceRow(" in it }.joinToString("\n")
+        assertEquals(keys(rows), keys(listed))
+    }
 }
