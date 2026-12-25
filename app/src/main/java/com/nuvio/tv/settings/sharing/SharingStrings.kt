@@ -408,6 +408,7 @@ internal object SharingStrings {
         "live/on_demand_in_sidebar" to R.string.sharing_f_live_on_demand_in_sidebar,
         "live/on_demand_in_streams" to R.string.sharing_f_live_on_demand_in_streams,
         "live/on_demand_play_direct" to R.string.sharing_f_live_on_demand_play_direct,
+        "live/show_download_button" to R.string.dls_show_button,
         "live/on_demand_streams_position" to R.string.sharing_f_live_on_demand_streams_position,
         "live/title_match_fixes" to R.string.sharing_f_live_title_match_fixes,
         "live/vod_default_sort" to R.string.sharing_f_live_vod_default_sort,

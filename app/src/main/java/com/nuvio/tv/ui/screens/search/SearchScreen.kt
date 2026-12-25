@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.livetv.mui.muiScreenBackground
 import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -86,6 +87,7 @@ import com.nuvio.tv.ui.util.dpadRepeatThrottle
 import com.nuvio.tv.ui.util.ImeTeardownKeyBypass
 import com.nuvio.tv.ui.util.imeTeardownKeyBypass
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -641,6 +643,9 @@ fun SearchScreen(
     }
 
     val imeTeardownKeyBypass = remember { ImeTeardownKeyBypass() }
+    val searchOrigin by com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.collectAsStateWithLifecycle()
+    val fromOurPages = searchOrigin == com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE ||
+        searchOrigin == com.nuvio.tv.livetv.ui.LiveTvSearchBridge.ON_DEMAND
 
     Box(
         modifier = Modifier
@@ -654,7 +659,8 @@ fun SearchScreen(
                 }
                 false
             }
-            .background(NuvioTheme.colors.Background),
+            // Live TV fork: opened from the guide or On Demand, it keeps their background.
+            .then(if (fromOurPages) Modifier.muiScreenBackground() else Modifier.background(NuvioTheme.colors.Background)),
         contentAlignment = Alignment.TopCenter
     ) {
         // Live TV fork: a channel picked in the results plays behind them (TiviMate style).
