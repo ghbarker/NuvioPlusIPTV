@@ -40,118 +40,124 @@ internal fun QualityRulesRows(
     val rules = settings.streamQualityRules
     fun save(next: DebridStreamPreferences) = onUpdate { setStreamQualityRules(next) }
 
-    SettingsActionRow(
-        title = stringResource(R.string.quality_rules_title),
-        subtitle = stringResource(R.string.quality_rules_subtitle),
-        value = stringResource(if (expanded) R.string.quality_rules_close else R.string.quality_rules_open),
-        onClick = { expanded = !expanded }
-    )
-
-    SettingsActionRow(
-        title = stringResource(R.string.stream_sort_sources),
-        subtitle = stringResource(R.string.stream_sort_sources_sub),
-        value = stringResource(
-            if (settings.streamListSort == StreamListSort.BEST_QUALITY_FIRST) R.string.stream_sort_best_first
-            else R.string.stream_sort_source_order
-        ),
-        onClick = { picker = QualityPicker.ListSort }
-    )
-
-    if (expanded) {
-        SettingsActionRow(
-            title = stringResource(R.string.quality_low_groups_title),
-            subtitle = stringResource(R.string.quality_low_groups_subtitle),
-            value = lowQualityLabel(settings.streamLowQualityGroups),
-            onClick = { picker = QualityPicker.LowQuality }
-        )
-        SettingsActionRow(
-            title = stringResource(R.string.quality_trusted_groups_title),
-            subtitle = stringResource(R.string.quality_trusted_groups_subtitle),
-            value = selectionCountLabel(rules.preferredReleaseGroups, context),
-            onClick = { picker = QualityPicker.TrustedGroups }
-        )
-        SettingsActionRow(
-            title = stringResource(R.string.debrid_stream_size_range_title),
-            subtitle = stringResource(R.string.debrid_stream_size_range_subtitle),
-            value = sizeRangeLabel(rules.sizeMinGb, rules.sizeMaxGb, context),
-            onClick = { picker = QualityPicker.SizeRange }
-        )
-        ruleRows(rules, context).forEach { row ->
+    SettingChoices {
+        ChoiceRow(stringResource(R.string.quality_rules_title), "profile:player_settings/stream_quality_rules") {
             SettingsActionRow(
-                title = row.title,
-                subtitle = row.subtitle,
-                value = row.value,
-                onClick = { picker = QualityPicker.Rule(row.picker) }
+                title = stringResource(R.string.quality_rules_title),
+                subtitle = stringResource(R.string.quality_rules_subtitle),
+                value = stringResource(if (expanded) R.string.quality_rules_close else R.string.quality_rules_open),
+                onClick = { expanded = !expanded }
             )
         }
-        SettingsActionRow(
-            title = stringResource(R.string.quality_rules_reset_title),
-            subtitle = stringResource(R.string.quality_rules_reset_subtitle),
-            value = stringResource(R.string.layout_reset_default),
-            onClick = { onUpdate { resetStreamQualityRules() } }
-        )
-    }
 
-    when (val p = picker) {
-        QualityPicker.ListSort -> SettingsSingleChoiceDialog(
-            title = stringResource(R.string.stream_sort_sources),
-            options = listOf(
-                SettingsPickerOption(
-                    StreamListSort.SOURCE_ORDER,
-                    stringResource(R.string.stream_sort_source_order),
-                    stringResource(R.string.stream_sort_source_order_desc)
+        ChoiceRow(stringResource(R.string.stream_sort_sources), "profile:player_settings/stream_list_sort") {
+            SettingsActionRow(
+                title = stringResource(R.string.stream_sort_sources),
+                subtitle = stringResource(R.string.stream_sort_sources_sub),
+                value = stringResource(
+                    if (settings.streamListSort == StreamListSort.BEST_QUALITY_FIRST) R.string.stream_sort_best_first
+                    else R.string.stream_sort_source_order
                 ),
-                SettingsPickerOption(
-                    StreamListSort.BEST_QUALITY_FIRST,
-                    stringResource(R.string.stream_sort_best_first),
-                    stringResource(R.string.stream_sort_best_first_desc)
+                onClick = { picker = QualityPicker.ListSort }
+            )
+        }
+
+        if (expanded) {
+            SettingsActionRow(
+                title = stringResource(R.string.quality_low_groups_title),
+                subtitle = stringResource(R.string.quality_low_groups_subtitle),
+                value = lowQualityLabel(settings.streamLowQualityGroups),
+                onClick = { picker = QualityPicker.LowQuality }
+            )
+            SettingsActionRow(
+                title = stringResource(R.string.quality_trusted_groups_title),
+                subtitle = stringResource(R.string.quality_trusted_groups_subtitle),
+                value = selectionCountLabel(rules.preferredReleaseGroups, context),
+                onClick = { picker = QualityPicker.TrustedGroups }
+            )
+            SettingsActionRow(
+                title = stringResource(R.string.debrid_stream_size_range_title),
+                subtitle = stringResource(R.string.debrid_stream_size_range_subtitle),
+                value = sizeRangeLabel(rules.sizeMinGb, rules.sizeMaxGb, context),
+                onClick = { picker = QualityPicker.SizeRange }
+            )
+            ruleRows(rules, context).forEach { row ->
+                SettingsActionRow(
+                    title = row.title,
+                    subtitle = row.subtitle,
+                    value = row.value,
+                    onClick = { picker = QualityPicker.Rule(row.picker) }
                 )
-            ),
-            selectedValue = settings.streamListSort,
-            onOptionSelected = { value ->
-                onUpdate { setStreamListSort(value) }
-                picker = null
-            },
-            onDismiss = { picker = null },
-            width = 480.dp
-        )
-        QualityPicker.LowQuality -> SettingsSingleChoiceDialog(
-            title = stringResource(R.string.quality_low_groups_title),
-            options = LowQualityGroups.entries.map { SettingsPickerOption(it, lowQualityLabel(it)) },
-            selectedValue = settings.streamLowQualityGroups,
-            onOptionSelected = { value ->
-                onUpdate { setStreamLowQualityGroups(value) }
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        QualityPicker.TrustedGroups -> DebridTextListDialog(
-            title = stringResource(R.string.quality_trusted_groups_title),
-            selectedValues = rules.preferredReleaseGroups,
-            onSelected = { value ->
-                save(rules.copy(preferredReleaseGroups = value.ifEmpty { TrashReleaseGroups.PREFERRED_LADDER }))
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        QualityPicker.SizeRange -> DebridSizeRangeDialog(
-            selectedValue = rules.sizeMinGb to rules.sizeMaxGb,
-            onSelected = { value ->
-                save(rules.copy(sizeMinGb = value.first, sizeMaxGb = value.second))
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        is QualityPicker.Rule -> RuleDialog(
-            picker = p.picker,
-            rules = rules,
-            onSave = { next ->
-                save(next)
-                picker = null
-            },
-            onDismiss = { picker = null }
-        )
-        null -> Unit
+            }
+            SettingsActionRow(
+                title = stringResource(R.string.quality_rules_reset_title),
+                subtitle = stringResource(R.string.quality_rules_reset_subtitle),
+                value = stringResource(R.string.layout_reset_default),
+                onClick = { onUpdate { resetStreamQualityRules() } }
+            )
+        }
+
+        when (val p = picker) {
+            QualityPicker.ListSort -> SettingsSingleChoiceDialog(
+                title = stringResource(R.string.stream_sort_sources),
+                options = listOf(
+                    SettingsPickerOption(
+                        StreamListSort.SOURCE_ORDER,
+                        stringResource(R.string.stream_sort_source_order),
+                        stringResource(R.string.stream_sort_source_order_desc)
+                    ),
+                    SettingsPickerOption(
+                        StreamListSort.BEST_QUALITY_FIRST,
+                        stringResource(R.string.stream_sort_best_first),
+                        stringResource(R.string.stream_sort_best_first_desc)
+                    )
+                ),
+                selectedValue = settings.streamListSort,
+                onOptionSelected = { value ->
+                    onUpdate { setStreamListSort(value) }
+                    picker = null
+                },
+                onDismiss = { picker = null },
+                width = 480.dp
+            )
+            QualityPicker.LowQuality -> SettingsSingleChoiceDialog(
+                title = stringResource(R.string.quality_low_groups_title),
+                options = LowQualityGroups.entries.map { SettingsPickerOption(it, lowQualityLabel(it)) },
+                selectedValue = settings.streamLowQualityGroups,
+                onOptionSelected = { value ->
+                    onUpdate { setStreamLowQualityGroups(value) }
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            QualityPicker.TrustedGroups -> DebridTextListDialog(
+                title = stringResource(R.string.quality_trusted_groups_title),
+                selectedValues = rules.preferredReleaseGroups,
+                onSelected = { value ->
+                    save(rules.copy(preferredReleaseGroups = value.ifEmpty { TrashReleaseGroups.PREFERRED_LADDER }))
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            QualityPicker.SizeRange -> DebridSizeRangeDialog(
+                selectedValue = rules.sizeMinGb to rules.sizeMaxGb,
+                onSelected = { value ->
+                    save(rules.copy(sizeMinGb = value.first, sizeMaxGb = value.second))
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            is QualityPicker.Rule -> RuleDialog(
+                picker = p.picker,
+                rules = rules,
+                onSave = { next ->
+                    save(next)
+                    picker = null
+                },
+                onDismiss = { picker = null }
+            )
+            null -> Unit
+        }
     }
 }
 
