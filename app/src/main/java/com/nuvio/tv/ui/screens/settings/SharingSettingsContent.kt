@@ -138,8 +138,12 @@ internal fun SharingSettingsContent(
     fun categoryTitle(c: SharingCategory) = context.getString(SharingStrings.category(c))
     fun partTitle(p: SyncPart) = syncPartLabels(context, p).first
     fun count(n: Int) = context.resources.getQuantityString(R.plurals.sharing_settings_count, n, n)
-    fun syncValue(f: SharingField) = context.getString(if (rules.canSync(f, active)) R.string.sharing_syncs else R.string.sharing_no_sync)
-    fun scopeValue(f: SharingField) = context.getString(if (!f.profiled || rules.scope(f, active) == SharingScope.ALL_PROFILES) R.string.sharing_all_profiles else R.string.sharing_this_profile)
+    // The same words the settings pages use under each row.
+    val onlyProfile = context.getString(R.string.choice_only_profile, profiles.firstOrNull { it.id == active }?.name.orEmpty())
+    fun scopeName(scope: SharingScope) = if (scope == SharingScope.THIS_PROFILE) onlyProfile else context.getString(R.string.sharing_all_profiles)
+    fun syncName(syncs: Boolean) = context.getString(if (syncs) R.string.choice_all_devices else R.string.choice_only_this_tv)
+    fun syncValue(f: SharingField) = syncName(rules.canSync(f, active))
+    fun scopeValue(f: SharingField) = scopeName(if (f.profiled) rules.scope(f, active) else SharingScope.ALL_PROFILES)
     fun confirm(title: String, message: String, label: String, action: () -> Unit) { dialog = SyncDialog.Confirm(title, message, label, action) }
     fun withLogins(go: () -> Unit) {
         if (com.nuvio.tv.livetv.parental.ParentalControls.loginsLocked(liveSettings)) { pinWrong = false; dialog = SyncDialog.LoginPin(go) } else go()
@@ -159,7 +163,7 @@ internal fun SharingSettingsContent(
     fun groupSyncs(fs: List<SharingField>) = fs.filter { !it.ownerManaged && it.deviceOnly == null }.map { rules.canSync(it, active) }.toSet()
     fun groupValue(fs: List<SharingField>): String {
         val syncs = groupSyncs(fs)
-        val sync = mixedOr(syncs.map { context.getString(if (it) R.string.sharing_syncs else R.string.sharing_no_sync) }.toSet(), context.getString(R.string.sharing_device_only))
+        val sync = mixedOr(syncs.map(::syncName).toSet(), context.getString(R.string.sharing_device_only))
         return context.getString(R.string.sharing_value_pair, groupScope(fs), sync)
     }
     val syncStatus = when {
@@ -421,12 +425,12 @@ internal fun SharingSettingsContent(
             val current = all.map { rules.scope(it, active) }.toSet().singleOrNull()
             SettingsSingleChoiceDialog<SharingScope?>(context.getString(R.string.sharing_use_for),
                 options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary }
-                    .map { SettingsPickerOption<SharingScope?>(it, context.getString(if (it == SharingScope.THIS_PROFILE) R.string.sharing_this_profile else R.string.sharing_all_profiles)) },
+                    .map { SettingsPickerOption<SharingScope?>(it, scopeName(it)) },
                 selectedValue = current, onOptionSelected = { value -> picker = null; if (value != null) vm.run { setScopeAll(all, value) } }, onDismiss = { picker = null })
         }
         "scope" -> field?.let { f -> SettingsSingleChoiceDialog(context.getString(R.string.sharing_use_for),
             options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary || f.id in rules.allProfiles }
-                .map { SettingsPickerOption(it, context.getString(if (it == SharingScope.THIS_PROFILE) R.string.sharing_this_profile else R.string.sharing_all_profiles)) },
+                .map { SettingsPickerOption(it, scopeName(it)) },
             selectedValue = rules.scope(f, active), onOptionSelected = { value -> picker = null; vm.run { setScope(f, value) } }, onDismiss = { picker = null }) }
         "source" -> SettingsSingleChoiceDialog(context.getString(R.string.sharing_copy_from), options = profiles.map { SettingsPickerOption(it.id, it.name) }, selectedValue = source,
             onOptionSelected = { source = it; targets = targets - it; picker = null }, onDismiss = { picker = null })

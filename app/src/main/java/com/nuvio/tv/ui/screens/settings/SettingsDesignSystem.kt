@@ -739,6 +739,13 @@ internal fun SettingsGroupCard(
 /** A line a row shows under its text: who the setting is for and which devices get it. */
 internal val LocalSettingsRowNote = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.text.AnnotatedString?> { null }
 
+/** A row with a note is taller and, beside its button, narrower: keep its text clear of the round ends. */
+@Composable
+private fun settingsRowSidePadding(): Dp = if (LocalSettingsRowNote.current == null) 18.dp else 28.dp
+
+@Composable
+private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 4
+
 @Composable
 private fun SettingsRowNote(alpha: Float) {
     val note = LocalSettingsRowNote.current ?: return
@@ -793,7 +800,7 @@ internal fun SettingsToggleRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = settingsRowSidePadding(), vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -823,7 +830,7 @@ internal fun SettingsToggleRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else 3,
+                        maxLines = if (expandSubtitleOnFocus && isFocused) 8 else settingsSubtitleLines(),
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -885,7 +892,7 @@ internal fun SettingsActionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = if (leadingIcon == null && leadingRawIconRes == null) settingsRowSidePadding() else 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingRawIconRes != null) {
@@ -928,7 +935,7 @@ internal fun SettingsActionRow(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
-                        maxLines = 3,
+                        maxLines = settingsSubtitleLines(),
                         overflow = TextOverflow.Ellipsis
                     )
                 }
