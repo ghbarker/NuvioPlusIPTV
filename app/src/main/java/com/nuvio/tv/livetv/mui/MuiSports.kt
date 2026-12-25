@@ -2585,9 +2585,10 @@ private const val RETURN_WAIT_MS = 6_000L
 @Composable
 private fun ReturnFocusTo(id: String, opener: FocusRequester) {
     if (ReturnCard.id != id) return
+    val target by androidx.compose.runtime.rememberUpdatedState(opener)
     LaunchedEffect(id) {
         delay(250)
-        if (ReturnCard.id == id) { ReturnCard.id = null; val r = runCatching { opener.requestFocus() }; android.util.Log.e("Return409", "card asked for: $r") }
+        if (ReturnCard.id == id) { ReturnCard.id = null; val r = runCatching { target.requestFocus() }; android.util.Log.e("Return409", "card asked for: $r") }
     }
 }
 

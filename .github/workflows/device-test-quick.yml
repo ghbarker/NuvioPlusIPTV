@@ -1,7 +1,7 @@
-name: Device test APK
+name: Device test APK, not shrunk
 on:
   push:
-    branches: [ci/device-test-game]
+    branches: [ci/device-test-quick]
 permissions:
   contents: read
 jobs:
@@ -42,9 +42,6 @@ jobs:
           })
           allprojects {
               tasks.configureEach { t ->
-                  if (t.name.startsWith('compile') && t.name.endsWith('Kotlin') && t.hasProperty('compilerOptions')) {
-                      t.compilerOptions.freeCompilerArgs.add('-Xbackend-threads=0')
-                  }
                   if (t instanceof Test) {
                       t.maxParallelForks = 3
                       t.systemProperty 'robolectric.dependency.repo.url', mirror
@@ -60,6 +57,12 @@ jobs:
           for f in app/src/full/res/values*/livetv_app_name.xml; do
             sed -i "s#>\([^<]*\)</string>#>Nuvio device test $kind</string>#" "$f"
           done
+      # Only in this copy: the branch for Brian keeps shrinking on.
+      - name: Shrinking off
+        run: |
+          sed -i '/^        release {/,/^        }/{s/isMinifyEnabled = true/isMinifyEnabled = false/;s/isShrinkResources = true/isShrinkResources = false/}' app/build.gradle.kts
+          git diff -- app/build.gradle.kts
+          [ "$(sed -n '/^        release {/,/^        }/p' app/build.gradle.kts | grep -cE 'isMinifyEnabled = false|isShrinkResources = false')" = 2 ]
       - name: Build
         env:
           NUVIO_RELEASE_KEY_ALIAS: livetv
@@ -67,12 +70,9 @@ jobs:
           NUVIO_RELEASE_STORE_PASSWORD: livetvfork
         run: |
           export NUVIO_RELEASE_STORE_FILE="$PWD/keystore/livetv-fork.jks"
-          # Compile first, then stop the helpers, so shrinking the app has the memory to itself.
           (while sleep 60; do echo "MEM $(free -m | awk 'NR>1{print $1,$3,$7}' | tr '\n' ' ')"; done) &
           watch=$!
-          bash gradlew :app:compileFullReleaseKotlin --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true
-          bash gradlew --stop; pkill -f KotlinCompileDaemon || true
-          bash gradlew :app:assembleFullRelease --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true \
+          bash gradlew :app:assembleFullRelease --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true \
             -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
           kill $watch || true
       - name: Check the app id
@@ -83,7 +83,7 @@ jobs:
           (cd out && sha256sum *.apk | tee SHA256SUMS && ls -l)
       - uses: actions/upload-artifact@v4
         with:
-          name: device-test-game
+          name: device-test-quick
           path: out/
           if-no-files-found: error
           retention-days: 14
