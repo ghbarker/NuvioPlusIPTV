@@ -304,6 +304,29 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     .build()
             }
             .crossfade(false)
+            // Test build only: when each picture was asked for, where it came from and how long it took.
+            .eventListener(object : coil3.EventListener() {
+                private val started = java.util.concurrent.ConcurrentHashMap<coil3.request.ImageRequest, Long>()
+                private fun name(r: coil3.request.ImageRequest) = r.data.toString().substringAfterLast('/').take(40)
+                private fun ms(r: coil3.request.ImageRequest) = started.remove(r)?.let { android.os.SystemClock.uptimeMillis() - it } ?: -1
+                override fun onStart(request: coil3.request.ImageRequest) {
+                    started[request] = android.os.SystemClock.uptimeMillis()
+                    android.util.Log.i("NuvioImg", "start ${name(request)}")
+                }
+                override fun resolveSizeEnd(request: coil3.request.ImageRequest, size: coil3.size.Size) {
+                    android.util.Log.i("NuvioImg", "size ${name(request)} $size")
+                }
+                override fun onSuccess(request: coil3.request.ImageRequest, result: coil3.request.SuccessResult) {
+                    val cache = imageLoaderRef().memoryCache
+                    android.util.Log.i("NuvioImg", "done ${name(request)} ${result.dataSource} ${ms(request)}ms ${result.image.width}x${result.image.height} cache ${(cache?.size ?: 0) shr 10}/${(cache?.maxSize ?: 0) shr 10}KB")
+                }
+                override fun onError(request: coil3.request.ImageRequest, result: coil3.request.ErrorResult) {
+                    android.util.Log.i("NuvioImg", "error ${name(request)} ${ms(request)}ms")
+                }
+                override fun onCancel(request: coil3.request.ImageRequest) {
+                    android.util.Log.i("NuvioImg", "cancel ${name(request)} ${ms(request)}ms")
+                }
+            })
             .precision(coil3.size.Precision.INEXACT)
             .allowHardware(false)
             .allowRgb565(imagePerformancePreferences.rgb565Enabled)

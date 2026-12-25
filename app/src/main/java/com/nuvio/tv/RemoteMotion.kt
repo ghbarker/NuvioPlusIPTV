@@ -45,6 +45,7 @@ internal object RemoteMotion {
 
     fun observe(event: KeyEvent) {
         if (event.action != KeyEvent.ACTION_DOWN) return
+        android.util.Log.i("NuvioImg", "key ${event.keyCode} repeat ${event.repeatCount}")
         if (!constrained) GpuWake.onPress(android.os.SystemClock.uptimeMillis())
         val horizontal = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> true
