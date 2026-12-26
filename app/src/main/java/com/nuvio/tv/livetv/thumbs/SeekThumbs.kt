@@ -743,6 +743,8 @@ object SeekThumbs {
                     LiveTvLoadReport.add("Seek thumbnails: the fast reader couldn't open this video, using Android's")
                 } else {
                     val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H, precise)
+                    // TEST BUILD ONLY: a fast reader that only sees black, for videos named so.
+                    if (url.contains("blackfast")) bmp?.eraseColor(android.graphics.Color.BLACK)
                     readerNote = if (bmp != null) "the fast reader" else "fast reader error ${reader.lastError}"
                     if (precise) return bmp
                     if (bmp != null) { nativeMade++; return bmp }
