@@ -36,6 +36,15 @@ class SettingChoiceStateTest {
         assertEquals(ChoiceDevices.MIXED, choiceState(checks, rules, 1).devices)
     }
 
+    @Test fun choicesThatStartOutDifferentAreNotCalledDifferentUntilSomeoneChangesThem() {
+        val kept = SharingCatalog.byId.values.first { it.id.startsWith("live/") && it.performance && it.deviceOnly == null && !it.ownerManaged }
+        val sent = field("live/sports#autoCheckChannels")
+        assertEquals(ChoiceDevices.USUAL, choiceState(listOf(kept, sent), SharingRules(), 1).devices)
+        val changed = SharingRules().withSync(sent, 1, false)
+        val other = field("live/sports#checkChannelsDuringPlayback")
+        assertEquals(ChoiceDevices.MIXED, choiceState(listOf(sent, other), changed, 1).devices)
+    }
+
     @Test fun theParentalLockIsShownButNotChangeable() {
         val state = choiceState(listOf(field("live/parental_pin")), SharingRules(), 1)
         assertTrue(state.always)
