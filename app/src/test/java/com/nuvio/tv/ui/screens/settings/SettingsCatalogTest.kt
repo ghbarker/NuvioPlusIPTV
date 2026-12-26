@@ -171,8 +171,9 @@ class SettingsCatalogTest {
 
         // On Demand is its own page; the others are the lines and shortcuts above the sections.
         val live = sections("LiveTvSettingsContent.kt")
-            .filterNot { it.startsWith("page_") || it == "sync_shortcut" || it == "on_demand" || it == "__all__" }
+            .filterNot { it.startsWith("page_") || it == "sync_shortcut" || it.startsWith("on_demand") || it == "__all__" }
         assertEquals(live.sorted(), headed(SettingsCategory.LIVE_TV).sorted())
+        assertEquals(listOf("on_demand", "on_demand_more"), headed(SettingsCategory.ON_DEMAND).filter { it.startsWith("on_demand") })
         val sports = sections("SportsSettingsContent.kt")
             .intersect(setOf("teams", "watching", "reminders", "channels", "replays", "about"))
         assertEquals(sports.sorted(), headed(SettingsCategory.SPORTS).sorted())

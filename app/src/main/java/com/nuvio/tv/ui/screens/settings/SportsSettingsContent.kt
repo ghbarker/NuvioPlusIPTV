@@ -242,9 +242,9 @@ fun SportsSettingsContent(
                                 onClick = { dialog = "arrange" }
                             )
                         }
-                        ChoiceRow(stringResource(R.string.iptv_sports_your_region), "live/sports#region") {
+                        ChoiceRow(stringResource(R.string.choice_name_leagues_from), "live/sports#region") {
                             SettingsActionRow(
-                                title = stringResource(R.string.iptv_sports_your_region),
+                                title = stringResource(R.string.choice_name_leagues_from),
                                 subtitle = stringResource(R.string.iptv_sports_your_region_hint),
                                 value = if (s.region.isBlank()) stringResource(R.string.iptv_sports_region_name_this_tv, stringResource(SportsCatalog.regionNameRes(region))) else stringResource(SportsCatalog.regionNameRes(region)),
                                 leadingIcon = Icons.Default.Public,
@@ -329,9 +329,9 @@ fun SportsSettingsContent(
                                 { update { it.copy(videoWindow = !it.videoWindow) } }
                             )
                         }
-                        ChoiceRow(stringResource(R.string.iptv_sports_plain_rows), "live/sports#plainGameRows") {
+                        ChoiceRow(stringResource(R.string.choice_name_simple_cards), "live/sports#plainGameRows") {
                             SettingsToggleRow(
-                                stringResource(R.string.iptv_sports_plain_rows),
+                                stringResource(R.string.choice_name_simple_cards),
                                 stringResource(R.string.iptv_sports_plain_rows_hint),
                                 s.plainGameRows,
                                 { update { it.copy(plainGameRows = !it.plainGameRows) } }
@@ -574,7 +574,7 @@ fun SportsSettingsContent(
         }
 
         "region" -> SettingsSingleChoiceDialog(
-            title = stringResource(R.string.iptv_sports_your_region_dialog),
+            title = stringResource(R.string.choice_name_leagues_from),
             options = listOf(SettingsPickerOption("", stringResource(R.string.iptv_sports_region_same_tv, stringResource(SportsCatalog.regionNameRes(SportsCatalog.deviceRegion()))))) +
                 SportsCatalog.regions.map { SettingsPickerOption(it.first, stringResource(SportsCatalog.regionNameRes(it.first))) },
             selectedValue = s.region,
