@@ -244,6 +244,11 @@ private val LIVE_SECTION_KEYS: Map<String, List<String>> = mapOf(
         "live/on_demand_streams_position",
         "live/on_demand_auto_play",
     ),
+    // Listed for completeness; the parental page has no line for all of it (see page_heading).
+    "parental" to listOf(
+        "live/lock_adult_content",
+        "live/lock_logins",
+    ),
     "listings" to listOf(
         "live/epg_future_days",
         "live/epg_past_hours",
@@ -688,7 +693,7 @@ internal fun LiveTvSettingsContent(
                 }
 
                 if (s.showInSidebar && only != null) item(key = "page_heading") {
-                    ChoicePageLine(remember(only) { only.flatMap { LIVE_SECTION_KEYS[it].orEmpty() } })
+                    ChoicePageLine(remember(only) { only.filter { it != "parental" }.flatMap { LIVE_SECTION_KEYS[it].orEmpty() } })
                 }
                 if (s.showInSidebar && show(LiveTvPage.MAIN)) item(key = "page_main") { ChoicePageLine(LIVE_PAGE_KEYS.getValue(LiveTvPage.MAIN)) }
 
