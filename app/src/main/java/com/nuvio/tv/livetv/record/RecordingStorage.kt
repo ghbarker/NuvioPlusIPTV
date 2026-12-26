@@ -259,9 +259,9 @@ object RecordingStorage {
     fun sizeLabel(context: Context, bytes: Long): String {
         val c = context.withAppLocale()
         return when {
-            bytes >= 1024L * 1024 * 1024 -> c.getString(R.string.iptv_size_gb, bytes / (1024.0 * 1024 * 1024))
-            bytes >= 1024L * 1024 -> c.getString(R.string.iptv_size_mb, bytes / (1024.0 * 1024))
-            else -> c.getString(R.string.iptv_size_kb, bytes / 1024)
+            bytes >= 1024L * 1024 * 1024 -> c.withAppLocale().getString(R.string.iptv_size_gb, bytes / (1024.0 * 1024 * 1024))
+            bytes >= 1024L * 1024 -> c.withAppLocale().getString(R.string.iptv_size_mb, bytes / (1024.0 * 1024))
+            else -> c.withAppLocale().getString(R.string.iptv_size_kb, bytes / 1024)
         }
     }
 }
