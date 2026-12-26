@@ -59,10 +59,12 @@ class AddonPacingTest {
         assertEquals(0L, send(pacing, "one.example", 20))
     }
 
-    @Test fun `PenguPlay stays at 12 a minute`() = runTest {
+    @Test fun `a server that keeps refusing ends up at 12 a minute`() = runTest {
         val pacing = pacing()
-        assertEquals(0L, send(pacing, "pengu.uk", 12))
-        assertTrue(send(pacing, "pengu.uk", 1) >= 60_000L)
+        repeat(4) { pacing.tooOften("one.example", pacing.await("one.example"), null, 1) }
+        kotlinx.coroutines.delay(61_000L)
+        assertEquals(0L, send(pacing, "one.example", 12))
+        assertTrue(send(pacing, "one.example", 1) >= 60_000L)
     }
 
     @Test fun `an add-on on the home network waits only after a refusal`() = runTest {

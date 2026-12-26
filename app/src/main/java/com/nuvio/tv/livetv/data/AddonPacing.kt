@@ -9,8 +9,7 @@ import kotlin.coroutines.coroutineContext
 
 /**
  * How fast add-on servers are asked for lists and guides ([AddonChannels]). A server is asked at
- * a normal speed, and slower only once it says it's being asked too often, or when it's known to
- * limit. A big list can take hundreds of requests (AIOStreams gives 100 channels at a time), so
+ * a normal speed, and slower only once it says it's being asked too often. A big list can take hundreds of requests (AIOStreams gives 100 channels at a time), so
  * one slow speed for everybody made adding it take half an hour.
  */
 internal class AddonPacing(private val now: () -> Long = System::currentTimeMillis) {
@@ -47,7 +46,7 @@ internal class AddonPacing(private val now: () -> Long = System::currentTimeMill
                 val at = now()
                 if (h.holdUntil > at) { delay(h.holdUntil - at); continue }
                 if (isLocal(name)) return at
-                val speed = speedOf(name, h, at)
+                val speed = speedOf(h, at)
                 val wait = synchronized(h.sent) {
                     val recent = h.sent.filter { at - it < speed.windowMs }
                     if (recent.size < speed.requests) 0L
@@ -79,13 +78,10 @@ internal class AddonPacing(private val now: () -> Long = System::currentTimeMill
         return wait
     }
 
-    private fun speedOf(name: String, h: Host, at: Long): Speed = synchronized(h) {
+    private fun speedOf(h: Host, at: Long): Speed = synchronized(h) {
         if (h.step > 0 && at - h.slowedAt > FORGET_MS) { h.step = 0; h.slowedAt = 0L }
-        if (isKnownToLimit(name)) SPEEDS.last() else SPEEDS[h.step]
+        SPEEDS[h.step]
     }
-
-    /** PenguPlay (pengu.uk) turns away apps that ask more than 15 times a minute. */
-    private fun isKnownToLimit(name: String): Boolean = name.contains("pengu")
 
     /** An add-on on this TV or the home network (CNCVerse Bridge…): asked as fast as it answers. */
     private fun isLocal(host: String): Boolean =
