@@ -78,7 +78,7 @@ internal fun SliderSettingsItem(
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray()) { SliderSettingsItem(title = title, value = value, valueText = valueText, minValue = minValue, maxValue = maxValue, step = step, onValueChange = onValueChange, subtitle = subtitle, onFocused = onFocused, enabled = enabled, modifier = modifier, showStepper = showStepper) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SliderSettingsItem(title = title, value = value, valueText = valueText, minValue = minValue, maxValue = maxValue, step = step, onValueChange = onValueChange, subtitle = subtitle, onFocused = onFocused, enabled = enabled, modifier = modifier, showStepper = showStepper) }
         return
     }
     val span = (maxValue - minValue).toFloat()
@@ -125,7 +125,7 @@ internal fun SliderSettingsItem(
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray()) { SliderSettingsItem(title = title, values = values, selected = selected, valueText = valueText, onValueChange = onValueChange, subtitle = subtitle, onFocused = onFocused, enabled = enabled, modifier = modifier) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SliderSettingsItem(title = title, values = values, selected = selected, valueText = valueText, onValueChange = onValueChange, subtitle = subtitle, onFocused = onFocused, enabled = enabled, modifier = modifier) }
         return
     }
     require(values.isNotEmpty()) { "SliderSettingsItem.values must not be empty" }
@@ -179,9 +179,11 @@ private fun SliderSettingsItemLayout(
     val contentAlpha = if (enabled) 1f else 0.4f
     val isRtl = isRtlLayout()
     val shape = settingsTallRowShape()
+    // Left and Right change the value, so OK is the way to the "Applies to" button beside it.
+    val toButton = LocalChoiceButtonJump.current
 
     Card(
-        onClick = { },
+        onClick = { toButton?.invoke() },
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { state ->
@@ -373,7 +375,7 @@ internal fun ColorSettingsItem(
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray()) { ColorSettingsItem(title = title, currentColor = currentColor, showTransparent = showTransparent, onClick = onClick, onFocused = onFocused, enabled = enabled) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { ColorSettingsItem(title = title, currentColor = currentColor, showTransparent = showTransparent, onClick = onClick, onFocused = onFocused, enabled = enabled) }
         return
     }
     var isFocused by remember { mutableStateOf(false) }
