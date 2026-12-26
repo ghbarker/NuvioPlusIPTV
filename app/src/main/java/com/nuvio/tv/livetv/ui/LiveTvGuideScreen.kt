@@ -5454,13 +5454,12 @@ internal fun TextInputDialog(
     val confirmFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
-        val window = androidx.compose.ui.platform.LocalWindowInfo.current
-        LaunchedEffect(window.isWindowFocused) { android.util.Log.i("PinBoxFocus", "window focused=${window.isWindowFocused}") }
         Spacer(Modifier.height(12.dp))
         // The TV keyboard only opens for a box that takes the highlight once the pop-up's own window has
         // it, so wait for that (and go ahead anyway if it is never reported).
         val window = LocalWindowInfo.current
         val keyboard = LocalSoftwareKeyboardController.current
+        LaunchedEffect(window.isWindowFocused) { android.util.Log.i("PinBoxFocus", "window focused=${window.isWindowFocused}") }
         LaunchedEffect(Unit) {
             withTimeoutOrNull(1000) { snapshotFlow { window.isWindowFocused }.first { it } }
             delay(80)
