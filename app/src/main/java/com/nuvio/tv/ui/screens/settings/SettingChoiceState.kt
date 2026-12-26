@@ -5,8 +5,9 @@ import com.nuvio.tv.settings.sharing.SharingRules
 import com.nuvio.tv.settings.sharing.SharingScope
 
 /** Who a settings row is for, and which devices get it. A row may stand for several stored choices. */
-internal enum class ChoiceProfiles { ALL, ONE, MIXED }
-internal enum class ChoiceDevices { ALL, THIS, MIXED }
+/** USUAL: the row's choices differ only because they start out that way. MIXED: a person made them differ. */
+internal enum class ChoiceProfiles { ALL, ONE, MIXED, USUAL }
+internal enum class ChoiceDevices { ALL, THIS, MIXED, USUAL }
 
 internal data class ChoiceState(
     val profiles: ChoiceProfiles,
@@ -29,16 +30,20 @@ internal fun choiceState(fields: List<SharingField>, rules: SharingRules, profil
     }
     val scopes = fields.map { rules.scope(it, profile) }.toSet()
     val sent = fields.map { rules.canSync(it, profile) }.toSet()
+    val usualScopes = fields.all {
+        rules.scope(it, profile) == if (!it.profiled || it.defaultAllProfiles) SharingScope.ALL_PROFILES else SharingScope.THIS_PROFILE
+    }
+    val usualSent = fields.all { rules.canSync(it, profile) == it.defaultSync }
     return ChoiceState(
         profiles = when (scopes.singleOrNull()) {
             SharingScope.ALL_PROFILES -> ChoiceProfiles.ALL
             SharingScope.THIS_PROFILE -> ChoiceProfiles.ONE
-            null -> ChoiceProfiles.MIXED
+            null -> if (usualScopes) ChoiceProfiles.USUAL else ChoiceProfiles.MIXED
         },
         devices = when (sent.singleOrNull()) {
             true -> ChoiceDevices.ALL
             false -> ChoiceDevices.THIS
-            null -> ChoiceDevices.MIXED
+            null -> if (usualSent) ChoiceDevices.USUAL else ChoiceDevices.MIXED
         },
         canChangeProfiles = fields.any { it.canCopy },
         canChangeDevices = fields.any { !it.ownerManaged && it.deviceOnly == null },

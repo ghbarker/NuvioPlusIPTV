@@ -94,12 +94,14 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
                 ChoiceProfiles.ALL -> part(context.getString(R.string.sharing_all_profiles), false)
                 ChoiceProfiles.ONE -> part(context.getString(R.string.choice_only_profile, name), true)
                 ChoiceProfiles.MIXED -> part(context.getString(R.string.choice_profiles_differ), true)
+                ChoiceProfiles.USUAL -> part(context.getString(R.string.choice_profiles_usual), false)
             }
             append(" · ")
             when (state.devices) {
                 ChoiceDevices.ALL -> part(context.getString(R.string.choice_all_devices), false)
                 ChoiceDevices.THIS -> part(context.getString(R.string.choice_only_this_tv), true)
                 ChoiceDevices.MIXED -> part(context.getString(R.string.choice_devices_differ), true)
+                ChoiceDevices.USUAL -> part(context.getString(R.string.choice_devices_usual), false)
             }
             if (state.always) {
                 append(" · ")
