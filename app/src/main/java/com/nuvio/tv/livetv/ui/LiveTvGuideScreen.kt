@@ -5450,7 +5450,15 @@ internal fun TextInputDialog(
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        // The way from the box to the buttons is spelled out: a text box doesn't always hand Down on.
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+        Box(Modifier.onPreviewKeyEvent { event ->
+            val down = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
+            if (down) focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)
+            down
+        }) {
+            LiveTextField(value = text, onValueChange = { text = it }, hint = hint, focusRequester = fieldFocus, password = secret, numeric = numeric, onDone = { confirm() })
+        }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LiveFocusRow(onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
