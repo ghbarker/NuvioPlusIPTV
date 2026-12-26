@@ -5451,10 +5451,13 @@ internal fun TextInputDialog(
     val confirmFocus = remember { FocusRequester() }
     LiveDialog(onDismiss = onDismiss) {
         LiveText(title, size = 20.sp, weight = FontWeight.Bold)
+        val window = androidx.compose.ui.platform.LocalWindowInfo.current
+        LaunchedEffect(window.isWindowFocused) { android.util.Log.i("PinBoxFocus", "window focused=${window.isWindowFocused}") }
         Spacer(Modifier.height(12.dp))
         // Down is aimed at the confirm button: left to the text box it may stay put, and picked by
         // position it lands on Cancel, which sits nearer the middle.
-        Box(Modifier.onPreviewKeyEvent { event ->
+        Box(Modifier.onFocusChanged { android.util.Log.i("PinBoxFocus", "box hasFocus=${it.hasFocus}") }.onPreviewKeyEvent { event ->
+            android.util.Log.i("PinBoxFocus", "box key ${event.nativeKeyEvent}")
             val down = event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown
             if (down) runCatching { confirmFocus.requestFocus() }
             down
@@ -5468,9 +5471,9 @@ internal fun TextInputDialog(
         // Lags one frame behind, so Cancel stays reachable while the highlight is moving onto it.
         var wasOnButtons by remember { mutableStateOf(false) }
         LaunchedEffect(onButtons) { wasOnButtons = onButtons }
-        Row(Modifier.onFocusChanged { onButtons = it.hasFocus }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LiveFocusRow(modifier = Modifier.focusRequester(confirmFocus), onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
-            LiveFocusRow(modifier = Modifier.focusProperties { canFocus = onButtons || wasOnButtons }, onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
+        Row(Modifier.onFocusChanged { onButtons = it.hasFocus; android.util.Log.i("PinBoxFocus", "buttons hasFocus=${it.hasFocus}") }.onPreviewKeyEvent { android.util.Log.i("PinBoxFocus", "button key ${it.nativeKeyEvent}"); false }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LiveFocusRow(modifier = Modifier.focusRequester(confirmFocus).onFocusChanged { android.util.Log.i("PinBoxFocus", "confirm focused=${it.isFocused}") }, onClick = { confirm() }) { f -> LiveText(confirmLabel, color = focusedTextColor(f)) }
+            LiveFocusRow(modifier = Modifier.focusProperties { canFocus = onButtons || wasOnButtons }.onFocusChanged { android.util.Log.i("PinBoxFocus", "cancel focused=${it.isFocused}") }, onClick = onDismiss) { f -> LiveText(androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.action_cancel), color = focusedTextColor(f)) }
         }
     }
     LaunchedEffect(Unit) { delay(80); runCatching { fieldFocus.requestFocus() } }
