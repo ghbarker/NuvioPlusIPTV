@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Только %1$s</string>
+    <string name="choice_profiles_differ">Различается по профилям</string>
+    <string name="choice_all_devices">Все устройства</string>
+    <string name="choice_only_this_tv">Только этот телевизор</string>
+    <string name="choice_devices_differ">Различается по устройствам</string>
+    <string name="choice_always">всегда</string>
+    <string name="choice_who">Для кого это?</string>
+    <string name="choice_which_devices">Какие устройства?</string>
+    <string name="choice_applies_to">Применяется к</string>
+    <string name="choice_change">Изменить, для кого %1$s</string>
+    <string name="choice_sync_setup">Вступает в силу, когда включена синхронизация между устройствами. См. «Профили и синхронизация».</string>
+    <string name="choice_main_profile_only">Только основной профиль может выбрать «Все профили».</string>
+    <string name="choice_whole_page">Вся страница</string>
+    <string name="choice_change_page">Изменить</string>
+    <string name="extras_title">Live TV и дополнения</string>
+    <string name="extras_subtitle">Всё, что добавлено в Nuvio, в одном месте</string>
+    <string name="extras_channels">Каналы и плейлисты</string>
+    <string name="extras_guide">Телепрограмма</string>
+    <string name="extras_watching">Просмотр</string>
+    <string name="extras_movies">Фильмы и сериалы</string>
+    <string name="extras_recordings">Записи и загрузки</string>
+    <string name="extras_media">Музыка и NuTube</string>
+    <string name="extras_home">Главная и меню</string>
+    <string name="extras_live_in_nuvio">Live TV по всему Nuvio</string>
+    <string name="extras_parental">Родительский контроль</string>
+    <string name="extras_internet">Интернет и приложение</string>
+    <string name="extras_sync">Профили, синхронизация и копии</string>
+    <string name="extras_connection_help">Подключение и помощь</string>
+    <string name="choice_performance_note">«Все устройства» передаёт текущее значение этого телевизора остальным. Это может повлиять на воспроизведение или скорость.</string>
+    <string name="extras_replays">Повторы</string>
+    <string name="extras_sync_heading">Синхронизация</string>
+    <string name="extras_sources">Источники</string>
+    <string name="extras_webhooks">Вебхуки</string>
+    <string name="choice_all_quality_rules">Все правила качества</string>
+    <string name="sharing_other_title">Другие настройки</string>
+    <string name="sharing_other_summary">Выбор для настроек без кнопки «Применяется к»</string>
+    <string name="choice_all_pages">Все страницы и их порядок</string>
+</resources>

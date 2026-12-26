@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Yalnızca %1$s</string>
+    <string name="choice_profiles_differ">Profillere göre farklı</string>
+    <string name="choice_all_devices">Tüm cihazlar</string>
+    <string name="choice_only_this_tv">Yalnızca bu TV</string>
+    <string name="choice_devices_differ">Cihazlara göre farklı</string>
+    <string name="choice_always">her zaman</string>
+    <string name="choice_who">Kimin için?</string>
+    <string name="choice_which_devices">Hangi cihazlar?</string>
+    <string name="choice_applies_to">Geçerli olduğu yer</string>
+    <string name="choice_change">%1$s kimin için olacağını değiştir</string>
+    <string name="choice_sync_setup">Cihazlar arası eşitleme açıkken geçerli olur. Profiller ve eşitleme bölümüne bakın.</string>
+    <string name="choice_main_profile_only">Tüm profiller seçeneğini yalnızca ana profil seçebilir.</string>
+    <string name="choice_whole_page">Tüm sayfa</string>
+    <string name="choice_change_page">Değiştir</string>
+    <string name="extras_title">Live TV ve ekstralar</string>
+    <string name="extras_subtitle">Nuvio\'ya eklenen her şey tek yerde</string>
+    <string name="extras_channels">Kanallar ve oynatma listeleri</string>
+    <string name="extras_guide">TV rehberi</string>
+    <string name="extras_watching">İzleme</string>
+    <string name="extras_movies">Filmler ve diziler</string>
+    <string name="extras_recordings">Kayıtlar ve indirmeler</string>
+    <string name="extras_media">Müzik ve NuTube</string>
+    <string name="extras_home">Ana sayfa ve menü</string>
+    <string name="extras_live_in_nuvio">Nuvio genelinde Live TV</string>
+    <string name="extras_parental">Ebeveyn kilidi</string>
+    <string name="extras_internet">İnternet ve uygulama</string>
+    <string name="extras_sync">Profiller, eşitleme ve yedek</string>
+    <string name="extras_connection_help">Bağlantı ve yardım</string>
+    <string name="choice_performance_note">Tüm cihazlar, bu TV\'nin geçerli değerini diğerleriyle paylaşır. Oynatmayı veya hızı etkileyebilir.</string>
+    <string name="extras_replays">Tekrarlar</string>
+    <string name="extras_sync_heading">Eşitleme</string>
+    <string name="extras_sources">Kaynaklar</string>
+    <string name="extras_webhooks">Webhook\'lar</string>
+    <string name="choice_all_quality_rules">Tüm kalite kuralları</string>
+    <string name="sharing_other_title">Diğer ayarlar</string>
+    <string name="sharing_other_summary">\"Geçerli olduğu yer\" düğmesi olmayan ayarların seçenekleri</string>
+    <string name="choice_all_pages">Tüm sayfalar ve sıraları</string>
+</resources>

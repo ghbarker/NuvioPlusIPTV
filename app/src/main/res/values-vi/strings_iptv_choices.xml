@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Chỉ %1$s</string>
+    <string name="choice_profiles_differ">Khác nhau giữa các hồ sơ</string>
+    <string name="choice_all_devices">Mọi thiết bị</string>
+    <string name="choice_only_this_tv">Chỉ TV này</string>
+    <string name="choice_devices_differ">Khác nhau giữa các thiết bị</string>
+    <string name="choice_always">luôn luôn</string>
+    <string name="choice_who">Dành cho ai?</string>
+    <string name="choice_which_devices">Thiết bị nào?</string>
+    <string name="choice_applies_to">Áp dụng cho</string>
+    <string name="choice_change">Đổi đối tượng của %1$s</string>
+    <string name="choice_sync_setup">Có hiệu lực khi bật đồng bộ giữa các thiết bị. Xem Hồ sơ và đồng bộ.</string>
+    <string name="choice_main_profile_only">Chỉ hồ sơ chính mới chọn được Mọi hồ sơ.</string>
+    <string name="choice_whole_page">Cả trang</string>
+    <string name="choice_change_page">Đổi</string>
+    <string name="extras_title">Live TV và tính năng thêm</string>
+    <string name="extras_subtitle">Mọi thứ được thêm vào Nuvio, ở một nơi</string>
+    <string name="extras_channels">Kênh và danh sách phát</string>
+    <string name="extras_guide">Lịch phát sóng</string>
+    <string name="extras_watching">Xem</string>
+    <string name="extras_movies">Phim lẻ và phim bộ</string>
+    <string name="extras_recordings">Bản ghi và tải xuống</string>
+    <string name="extras_media">Nhạc và NuTube</string>
+    <string name="extras_home">Trang chủ và menu</string>
+    <string name="extras_live_in_nuvio">Live TV khắp Nuvio</string>
+    <string name="extras_parental">Khóa trẻ em</string>
+    <string name="extras_internet">Internet và ứng dụng</string>
+    <string name="extras_sync">Hồ sơ, đồng bộ và sao lưu</string>
+    <string name="extras_connection_help">Kết nối và trợ giúp</string>
+    <string name="choice_performance_note">Mọi thiết bị chia sẻ giá trị hiện tại của TV này cho các thiết bị khác. Việc này có thể ảnh hưởng đến phát lại hoặc tốc độ.</string>
+    <string name="extras_replays">Phát lại</string>
+    <string name="extras_sync_heading">Đồng bộ</string>
+    <string name="extras_sources">Nguồn</string>
+    <string name="extras_webhooks">Webhook</string>
+    <string name="choice_all_quality_rules">Mọi quy tắc chất lượng</string>
+    <string name="sharing_other_title">Cài đặt khác</string>
+    <string name="sharing_other_summary">Lựa chọn cho các cài đặt không có nút \"Áp dụng cho\"</string>
+    <string name="choice_all_pages">Mọi trang và thứ tự của chúng</string>
+</resources>

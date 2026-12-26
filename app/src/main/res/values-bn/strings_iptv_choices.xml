@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">শুধু %1$s</string>
+    <string name="choice_profiles_differ">প্রোফাইলভেদে আলাদা</string>
+    <string name="choice_all_devices">সব ডিভাইস</string>
+    <string name="choice_only_this_tv">শুধু এই TV</string>
+    <string name="choice_devices_differ">ডিভাইসভেদে আলাদা</string>
+    <string name="choice_always">সবসময়</string>
+    <string name="choice_who">এটি কার জন্য?</string>
+    <string name="choice_which_devices">কোন ডিভাইসগুলো?</string>
+    <string name="choice_applies_to">যেখানে প্রযোজ্য</string>
+    <string name="choice_change">%1$s কার জন্য তা বদলান</string>
+    <string name="choice_sync_setup">ডিভাইসগুলোর মধ্যে সিঙ্ক চালু থাকলে এটি কার্যকর হয়। প্রোফাইল ও সিঙ্ক দেখুন।</string>
+    <string name="choice_main_profile_only">শুধু প্রধান প্রোফাইল সব প্রোফাইল বেছে নিতে পারে।</string>
+    <string name="choice_whole_page">পুরো পৃষ্ঠা</string>
+    <string name="choice_change_page">বদলান</string>
+    <string name="extras_title">Live TV ও অতিরিক্ত</string>
+    <string name="extras_subtitle">Nuvio-তে যোগ করা সবকিছু এক জায়গায়</string>
+    <string name="extras_channels">চ্যানেল ও প্লেলিস্ট</string>
+    <string name="extras_guide">TV গাইড</string>
+    <string name="extras_watching">দেখা</string>
+    <string name="extras_movies">সিনেমা ও শো</string>
+    <string name="extras_recordings">রেকর্ডিং ও ডাউনলোড</string>
+    <string name="extras_media">মিউজিক ও NuTube</string>
+    <string name="extras_home">হোম ও মেনু</string>
+    <string name="extras_live_in_nuvio">Nuvio জুড়ে Live TV</string>
+    <string name="extras_parental">প্যারেন্টাল লক</string>
+    <string name="extras_internet">ইন্টারনেট ও অ্যাপ</string>
+    <string name="extras_sync">প্রোফাইল, সিঙ্ক ও ব্যাকআপ</string>
+    <string name="extras_connection_help">সংযোগ ও সহায়তা</string>
+    <string name="choice_performance_note">সব ডিভাইস এই TV-র বর্তমান মান আপনার অন্যগুলোর সঙ্গে ভাগ করে। এতে প্লেব্যাক বা গতিতে প্রভাব পড়তে পারে।</string>
+    <string name="extras_replays">রিপ্লে</string>
+    <string name="extras_sync_heading">সিঙ্ক</string>
+    <string name="extras_sources">উৎস</string>
+    <string name="extras_webhooks">ওয়েবহুক</string>
+    <string name="choice_all_quality_rules">সব কোয়ালিটি নিয়ম</string>
+    <string name="sharing_other_title">অন্যান্য সেটিংস</string>
+    <string name="sharing_other_summary">যেসব সেটিংসে \"যেখানে প্রযোজ্য\" বোতাম নেই সেগুলোর বিকল্প</string>
+    <string name="choice_all_pages">সব পৃষ্ঠা ও তাদের ক্রম</string>
+</resources>

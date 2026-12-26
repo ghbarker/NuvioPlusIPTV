@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Nur %1$s</string>
+    <string name="choice_profiles_differ">Je nach Profil verschieden</string>
+    <string name="choice_all_devices">Alle Geräte</string>
+    <string name="choice_only_this_tv">Nur dieser Fernseher</string>
+    <string name="choice_devices_differ">Je nach Gerät verschieden</string>
+    <string name="choice_always">immer</string>
+    <string name="choice_who">Für wen ist es?</string>
+    <string name="choice_which_devices">Welche Geräte?</string>
+    <string name="choice_applies_to">Gilt für</string>
+    <string name="choice_change">Ändern, für wen %1$s gilt</string>
+    <string name="choice_sync_setup">Das wird wirksam, wenn die Synchronisierung zwischen Geräten aktiv ist. Siehe Profile und Synchronisierung.</string>
+    <string name="choice_main_profile_only">Nur das Hauptprofil kann „Alle Profile“ wählen.</string>
+    <string name="choice_whole_page">Ganze Seite</string>
+    <string name="choice_change_page">Ändern</string>
+    <string name="extras_title">Live TV &amp; Extras</string>
+    <string name="extras_subtitle">Alles, was zu Nuvio hinzugekommen ist, an einem Ort</string>
+    <string name="extras_channels">Sender &amp; Playlists</string>
+    <string name="extras_guide">TV-Programm</string>
+    <string name="extras_watching">Wiedergabe</string>
+    <string name="extras_movies">Filme &amp; Serien</string>
+    <string name="extras_recordings">Aufnahmen &amp; Downloads</string>
+    <string name="extras_media">Musik &amp; NuTube</string>
+    <string name="extras_home">Startseite &amp; Menü</string>
+    <string name="extras_live_in_nuvio">Live TV in ganz Nuvio</string>
+    <string name="extras_parental">Kindersicherung</string>
+    <string name="extras_internet">Internet &amp; App</string>
+    <string name="extras_sync">Profile, Sync &amp; Sicherung</string>
+    <string name="extras_connection_help">Verbindung &amp; Hilfe</string>
+    <string name="choice_performance_note">„Alle Geräte“ teilt den aktuellen Wert dieses Fernsehers mit deinen anderen Geräten. Das kann Wiedergabe oder Tempo beeinflussen.</string>
+    <string name="extras_replays">Wiederholungen</string>
+    <string name="extras_sync_heading">Synchronisierung</string>
+    <string name="extras_sources">Quellen</string>
+    <string name="extras_webhooks">Webhooks</string>
+    <string name="choice_all_quality_rules">Alle Qualitätsregeln</string>
+    <string name="sharing_other_title">Weitere Einstellungen</string>
+    <string name="sharing_other_summary">Auswahl für die Einstellungen ohne Schaltfläche „Gilt für“</string>
+    <string name="choice_all_pages">Alle Seiten und ihre Reihenfolge</string>
+</resources>

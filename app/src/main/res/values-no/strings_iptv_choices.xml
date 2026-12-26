@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Bare %1$s</string>
+    <string name="choice_profiles_differ">Ulikt mellom profiler</string>
+    <string name="choice_all_devices">Alle enheter</string>
+    <string name="choice_only_this_tv">Bare denne TV-en</string>
+    <string name="choice_devices_differ">Ulikt mellom enheter</string>
+    <string name="choice_always">alltid</string>
+    <string name="choice_who">Hvem gjelder det for?</string>
+    <string name="choice_which_devices">Hvilke enheter?</string>
+    <string name="choice_applies_to">Gjelder for</string>
+    <string name="choice_change">Endre hvem %1$s gjelder for</string>
+    <string name="choice_sync_setup">Dette trer i kraft når synkronisering mellom enheter er på. Se Profiler og synkronisering.</string>
+    <string name="choice_main_profile_only">Bare hovedprofilen kan velge Alle profiler.</string>
+    <string name="choice_whole_page">Hele siden</string>
+    <string name="choice_change_page">Endre</string>
+    <string name="extras_title">Live TV og ekstra</string>
+    <string name="extras_subtitle">Alt som er lagt til i Nuvio, på ett sted</string>
+    <string name="extras_channels">Kanaler og spillelister</string>
+    <string name="extras_guide">TV-guide</string>
+    <string name="extras_watching">Visning</string>
+    <string name="extras_movies">Filmer og serier</string>
+    <string name="extras_recordings">Opptak og nedlastinger</string>
+    <string name="extras_media">Musikk og NuTube</string>
+    <string name="extras_home">Hjem og meny</string>
+    <string name="extras_live_in_nuvio">Live TV rundt i Nuvio</string>
+    <string name="extras_parental">Foreldrelås</string>
+    <string name="extras_internet">Internett og app</string>
+    <string name="extras_sync">Profiler, synk og sikkerhetskopi</string>
+    <string name="extras_connection_help">Tilkobling og hjelp</string>
+    <string name="choice_performance_note">Alle enheter deler denne TV-ens gjeldende verdi med de andre. Det kan påvirke avspilling eller hastighet.</string>
+    <string name="extras_replays">Repriser</string>
+    <string name="extras_sync_heading">Synkronisering</string>
+    <string name="extras_sources">Kilder</string>
+    <string name="extras_webhooks">Webhooks</string>
+    <string name="choice_all_quality_rules">Alle kvalitetsregler</string>
+    <string name="sharing_other_title">Andre innstillinger</string>
+    <string name="sharing_other_summary">Valg for innstillingene uten knappen \"Gjelder for\"</string>
+    <string name="choice_all_pages">Alle sider og rekkefølgen deres</string>
+</resources>

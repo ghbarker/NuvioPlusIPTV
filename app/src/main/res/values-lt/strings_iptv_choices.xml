@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="choice_only_profile">Tik %1$s</string>
+    <string name="choice_profiles_differ">Skiriasi tarp profilių</string>
+    <string name="choice_all_devices">Visi įrenginiai</string>
+    <string name="choice_only_this_tv">Tik šis televizorius</string>
+    <string name="choice_devices_differ">Skiriasi tarp įrenginių</string>
+    <string name="choice_always">visada</string>
+    <string name="choice_who">Kam tai skirta?</string>
+    <string name="choice_which_devices">Kurie įrenginiai?</string>
+    <string name="choice_applies_to">Taikoma</string>
+    <string name="choice_change">Keisti, kam taikoma %1$s</string>
+    <string name="choice_sync_setup">Tai įsigalioja, kai įjungta sinchronizacija tarp įrenginių. Žr. „Profiliai ir sinchronizacija“.</string>
+    <string name="choice_main_profile_only">Visus profilius gali pasirinkti tik pagrindinis profilis.</string>
+    <string name="choice_whole_page">Visas puslapis</string>
+    <string name="choice_change_page">Keisti</string>
+    <string name="extras_title">Live TV ir priedai</string>
+    <string name="extras_subtitle">Viskas, kas pridėta prie Nuvio, vienoje vietoje</string>
+    <string name="extras_channels">Kanalai ir grojaraščiai</string>
+    <string name="extras_guide">TV programa</string>
+    <string name="extras_watching">Žiūrėjimas</string>
+    <string name="extras_movies">Filmai ir serialai</string>
+    <string name="extras_recordings">Įrašai ir atsisiuntimai</string>
+    <string name="extras_media">Muzika ir NuTube</string>
+    <string name="extras_home">Pradžia ir meniu</string>
+    <string name="extras_live_in_nuvio">Live TV visoje Nuvio</string>
+    <string name="extras_parental">Tėvų užraktas</string>
+    <string name="extras_internet">Internetas ir programa</string>
+    <string name="extras_sync">Profiliai, sinchr. ir kopija</string>
+    <string name="extras_connection_help">Ryšys ir pagalba</string>
+    <string name="choice_performance_note">„Visi įrenginiai“ perduoda dabartinę šio televizoriaus reikšmę kitiems. Tai gali paveikti atkūrimą ar spartą.</string>
+    <string name="extras_replays">Pakartojimai</string>
+    <string name="extras_sync_heading">Sinchronizacija</string>
+    <string name="extras_sources">Šaltiniai</string>
+    <string name="extras_webhooks">Webhook\'ai</string>
+    <string name="choice_all_quality_rules">Visos kokybės taisyklės</string>
+    <string name="sharing_other_title">Kiti nustatymai</string>
+    <string name="sharing_other_summary">Pasirinkimai nustatymams, neturintiems mygtuko „Taikoma“</string>
+    <string name="choice_all_pages">Visi puslapiai ir jų tvarka</string>
+</resources>
