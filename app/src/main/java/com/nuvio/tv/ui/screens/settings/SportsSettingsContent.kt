@@ -220,7 +220,7 @@ fun SportsSettingsContent(
                     ChoicePageLine(remember(only) { only?.flatMap { SPORTS_SECTION_KEYS[it].orEmpty() } ?: SPORTS_PAGE_KEYS })
                 }
                 if (shows("teams")) item(key = "teams") {
-                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams)) {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_your_teams).takeIf { only == null }) {
                         val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
                         ChoiceRow(stringResource(R.string.iptv_sports_teams_leagues_follow), "live/sports_mine") {
                             SettingsActionRow(
@@ -253,7 +253,7 @@ fun SportsSettingsContent(
                     }
                 }
                 if (shows("watching")) item(key = "watching") {
-                    SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching)) {
+                    SettingsGroupCard(title = stringResource(R.string.livetv_backups_watching).takeIf { only == null }) {
                         ChoiceRow(stringResource(R.string.sports_hub_hide_scores), "live/sports#hideScores") {
                             SettingsToggleRow(
                                 stringResource(R.string.sports_hub_hide_scores),
@@ -390,7 +390,7 @@ fun SportsSettingsContent(
                     }
                 }
                 if (shows("reminders")) item(key = "reminders") {
-                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders)) {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_reminders).takeIf { only == null }) {
                         ChoiceRow(stringResource(R.string.iptv_sports_remind_my_teams), "live/sports#remindMyTeams") {
                             SettingsToggleRow(
                                 stringResource(R.string.iptv_sports_remind_my_teams),
@@ -427,7 +427,7 @@ fun SportsSettingsContent(
                     }
                 }
                 if (shows("channels")) item(key = "channels") {
-                    SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title)) {
+                    SettingsGroupCard(title = stringResource(R.string.home_rows_channels_title).takeIf { only == null }) {
                         // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
                         ChoiceRow(stringResource(R.string.iptv_backup_order_title), "live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order") {
                             SettingsActionRow(
@@ -482,7 +482,7 @@ fun SportsSettingsContent(
                     }
                 }
                 if (shows("replays")) item(key = "replays") {
-                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title)) {
+                    SettingsGroupCard(title = stringResource(R.string.iptv_sports_replays_highlights_title).takeIf { only == null }) {
                         ChoiceRow(stringResource(R.string.iptv_sports_show_highlights), "live/sports#showHighlights") {
                             SettingsToggleRow(
                                 stringResource(R.string.iptv_sports_show_highlights),

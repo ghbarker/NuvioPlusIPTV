@@ -34,6 +34,15 @@ import kotlinx.coroutines.launch
  * Settings › Music and Settings › NuTube: the pages for the two media sections, below Sports. Each has its on/off
  * switch and every option the section's own gear button shows (same saved values), in Nuvio's settings look.
  */
+private val MUSIC_CHOICES = listOf(
+    R.string.music_settings_audio_quality to "media:music/audio_quality",
+    R.string.music_settings_autoplay to "media:music/autoplay",
+    R.string.music_settings_track_transition to "media:music/fade_seconds",
+    R.string.music_settings_skip_silence to "media:music/skip_silence",
+    R.string.music_settings_playback_speed to "media:music/playback_speed",
+    R.string.music_settings_equalizer to "media:music/equalizer_preset",
+)
+
 @Composable
 fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) {
     val context = LocalContext.current
@@ -94,12 +103,16 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
                         runtime = session.online,
                         first = null,
                         choice = { title, detail, options, selected, onSelect, _ ->
-                            SettingsActionRow(
-                                title = title,
-                                subtitle = detail,
-                                value = options.getOrElse(selected) { "" },
-                                onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
-                            )
+                            // The sleep timer is not saved, so it has no choice of who it is for.
+                            val key = MUSIC_CHOICES.firstOrNull { context.getString(it.first) == title }?.second
+                            ChoiceRow(title, *listOfNotNull(key).toTypedArray()) {
+                                SettingsActionRow(
+                                    title = title,
+                                    subtitle = detail,
+                                    value = options.getOrElse(selected) { "" },
+                                    onClick = { if (options.isNotEmpty()) onSelect((selected + 1) % options.size) }
+                                )
+                            }
                         },
                         group = { title, content -> SettingsGroupCard(title = title, content = content) },
                     )
