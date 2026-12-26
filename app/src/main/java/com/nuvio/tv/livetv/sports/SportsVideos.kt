@@ -59,6 +59,7 @@ internal class SportsVideos(
     private val http: OkHttpClient = ForkHttp.builder()
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
+        .dns(com.nuvio.tv.livetv.data.OutsideVpn.lookup(com.nuvio.tv.livetv.data.ForkDns.app))
         .callTimeout(40, TimeUnit.SECONDS)
         .followRedirects(true)
         // Video lists only (not the videos themselves): outside the app's VPN, like the scores.
