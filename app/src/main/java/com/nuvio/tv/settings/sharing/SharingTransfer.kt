@@ -133,6 +133,23 @@ internal object SharingTransfer {
         val rules=SharingPolicy.current
         return localKeys.filterTo(HashSet()) { key -> SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && rules.heldBefore(it,profile) } }
     }
+    /**
+     * A box or screen setting someone shared that the account has no value for yet: the first pull must
+     * keep this TV's value rather than reset it.
+     */
+    fun keepUnsent(feature:String,localKeys:Collection<String>,remoteKeys:Set<String>):Set<String> =
+        localKeys.filterTo(HashSet()) { key -> key !in remoteKeys && SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && it.boxOrScreen } }
+    /**
+     * The box or screen settings shared from this TV. A change here sends this TV's values up; a choice
+     * that arrived from another TV doesn't, so that TV's value is taken instead.
+     */
+    fun sharedFromHere(profile:Int):String {
+        val rules=SharingPolicy.current
+        return SharingCatalog.fields.filter { field ->
+            field.boxOrScreen && rules.handledByNuvio(field,profile) && rules.canSync(field,profile) &&
+                rules.switches["${field.id}@$profile"]?.startsWith("R") != true
+        }.joinToString(",") { it.id }
+    }
     fun handedBack(profile:Int) {
         if(!SharingPolicy.initialized) return
         // A choice made at the same moment wins; the next pull tries again.

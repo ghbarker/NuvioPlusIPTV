@@ -5,8 +5,8 @@ import com.nuvio.tv.settings.sharing.SharingField
 import com.nuvio.tv.settings.sharing.SharingOrder
 
 /**
- * The short list under Profiles & sync › Sync: Nuvio's own settings that a Nuvio account doesn't
- * sync and that have no "Applies to" button. SettingsCatalogTest keeps [SETTINGS_WITH_A_BUTTON]
+ * The short list under Profiles & sync › Sync: Nuvio's own settings that have no "Applies to" button
+ * and that a Nuvio account either doesn't sync or, for box and screen ones, only if shared. SettingsCatalogTest keeps [SETTINGS_WITH_A_BUTTON]
  * matching the pages.
  */
 internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
@@ -253,11 +253,11 @@ private val NUVIO_STORES_WITHOUT_ACCOUNT_SYNC = setOf(
     "shared:usenet_performance",
 )
 
-/** One of Nuvio's own settings that signing in to a Nuvio account doesn't carry between devices. */
+/** One of Nuvio's own settings that signing in to a Nuvio account doesn't carry unless asked. */
 internal fun nuvioLeavesOut(field: SharingField): Boolean = when {
     field.owner in NUVIO_STORES_WITHOUT_ACCOUNT_SYNC -> true
     field.owner.startsWith("global:") -> true
-    field.owner.startsWith("profile:") -> !field.nuvioSynced
+    field.owner.startsWith("profile:") -> !field.nuvioSynced || field.boxOrScreen
     else -> false
 }
 

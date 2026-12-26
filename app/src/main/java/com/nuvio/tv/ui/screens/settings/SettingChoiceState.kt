@@ -33,7 +33,7 @@ internal fun choiceState(fields: List<SharingField>, rules: SharingRules, profil
     val usualScopes = fields.all {
         rules.scope(it, profile) == if (!it.profiled || it.defaultAllProfiles) SharingScope.ALL_PROFILES else SharingScope.THIS_PROFILE
     }
-    val usualSent = fields.all { rules.canSync(it, profile) == it.defaultSync }
+    val usualSent = fields.all { rules.canSync(it, profile) == rules.sentByDefault(it, profile) }
     return ChoiceState(
         profiles = when (scopes.singleOrNull()) {
             SharingScope.ALL_PROFILES -> ChoiceProfiles.ALL
