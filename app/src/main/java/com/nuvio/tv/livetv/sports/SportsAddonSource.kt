@@ -44,9 +44,7 @@ class SportsAddonSource @Inject constructor(
         /** Names of your installed addons that offer replays or highlights at all (empty: none do). */
         val vodAddons: List<String> = emptyList(),
         /** Nuvio Live Sports (replays of most games) isn't installed at all, not even switched off. */
-        val suggestNuvioSports: Boolean = false,
-        /** The add-ons that were asked, as they appear in a stream's key (null: couldn't read your add-ons). */
-        val asked: Set<String>? = null
+        val suggestNuvioSports: Boolean = false
     )
 
     /** One game as an addon lists it. */
@@ -84,12 +82,11 @@ class SportsAddonSource @Inject constructor(
         val vodAddons = installed.filter { a -> a.catalogs.any { isVodCatalog(it) && usableForVod(it) } }
             .map { it.displayName }.distinct()
         val suggest = all != null && all.none { isNuvioSports(it.id, it.baseUrl) }
-        val asked = all?.let { installed.mapTo(HashSet()) { addonKey(it.baseUrl) } }
         val parts = arrayOfNulls<Found>(installed.size)
         val lock = Any()
         fun soFar(): Found {
             val done = parts.filterNotNull()
-            return Found(done.flatMap { it.live }, done.flatMap { it.vod }, vodAddons, suggestNuvioSports = suggest, asked = asked)
+            return Found(done.flatMap { it.live }, done.flatMap { it.vod }, vodAddons, suggestNuvioSports = suggest)
         }
         installed.mapIndexed { i, a ->
             async {
@@ -445,7 +442,7 @@ class SportsAddonSource @Inject constructor(
     }
 
     private fun channelFor(g: AddonGame, s: AddonStream, index: Int, name: String): LiveChannel = LiveChannel(
-        key = "addon:" + addonKey(g.addon.baseUrl) + ":" + g.id + ":" + index,
+        key = "addon:" + Integer.toHexString(g.addon.baseUrl.hashCode()) + ":" + g.id + ":" + index,
         sourceId = SOURCE_ID,
         sourceName = g.addon.displayName,
         name = name,
@@ -461,8 +458,6 @@ class SportsAddonSource @Inject constructor(
 
     companion object {
         const val SOURCE_ID = "addon:sports"
-
-        private fun addonKey(baseUrl: String) = Integer.toHexString(baseUrl.hashCode())
 
         /** Recommended when a finished game has no replays and you don't have it. */
         const val NUVIO_SPORTS_NAME = "Nuvio Live Sports"

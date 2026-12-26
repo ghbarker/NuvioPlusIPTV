@@ -44,8 +44,6 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
@@ -1370,9 +1368,9 @@ internal fun MuiGuideShowMenu(
                 })
             }
             if (p != null) {
-                add(MuiItem(stringResource(R.string.iptv_guide_program_info), icon = Icons.Filled.Info) { onHandOff(); onProgramInfo(p) })
+                add(MuiItem(stringResource(R.string.iptv_guide_program_info)) { onHandOff(); onProgramInfo(p) })
                 if (real && vm.canFixMatch(p, ch)) {
-                    add(MuiItem(stringResource(R.string.iptv_od_fix_match), icon = Icons.Filled.Image) { onHandOff(); onFixMatch(p) })
+                    add(MuiItem(stringResource(R.string.iptv_od_fix_match)) { onHandOff(); onFixMatch(p) })
                 }
                 val record = if (vm.scheduler.isScheduled(ch.key, p)) R.string.livetv_backups_cancel_recording else R.string.mui_record
                 if (real && p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
@@ -1949,9 +1947,8 @@ internal fun GuideCell(
  */
 internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? {
     if (selected.stopMs <= start || selected.startMs >= end) return selected
+    row.firstOrNull { it.startMs == selected.startMs }?.let { return it }
     val time = at.coerceIn(selected.startMs, maxOf(selected.startMs, selected.stopMs - 1))
-    // A show split in two starts when it did, but its first part may be over by the time you were on.
-    row.firstOrNull { it.startMs == selected.startMs && it.stopMs > time }?.let { return it }
     val shown = row.filter { it.stopMs > start && it.startMs < end }
     return shown.firstOrNull { time >= it.startMs && time < it.stopMs }
         ?: shown.minByOrNull { if (time < it.startMs) it.startMs - time else time - it.stopMs }
