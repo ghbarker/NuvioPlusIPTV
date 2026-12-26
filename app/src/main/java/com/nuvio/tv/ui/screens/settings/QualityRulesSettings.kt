@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,21 +34,11 @@ internal fun QualityRulesRows(
     onUpdate: PlaybackSettingsUpdate
 ) {
     val context = LocalContext.current
-    var expanded by rememberSaveable { mutableStateOf(false) }
     var picker by remember { mutableStateOf<QualityPicker?>(null) }
     val rules = settings.streamQualityRules
     fun save(next: DebridStreamPreferences) = onUpdate { setStreamQualityRules(next) }
 
     SettingChoices {
-        ChoiceRow(stringResource(R.string.quality_rules_title), "profile:player_settings/stream_quality_rules") {
-            SettingsActionRow(
-                title = stringResource(R.string.quality_rules_title),
-                subtitle = stringResource(R.string.quality_rules_subtitle),
-                value = stringResource(if (expanded) R.string.quality_rules_close else R.string.quality_rules_open),
-                onClick = { expanded = !expanded }
-            )
-        }
-
         ChoiceRow(stringResource(R.string.stream_sort_sources), "profile:player_settings/stream_list_sort") {
             SettingsActionRow(
                 title = stringResource(R.string.stream_sort_sources),
@@ -62,40 +51,40 @@ internal fun QualityRulesRows(
             )
         }
 
-        if (expanded) {
+        SettingsSectionLabel(stringResource(R.string.quality_rules_title))
+        ChoicePageLine(remember { listOf("profile:player_settings/stream_quality_rules") })
+        SettingsActionRow(
+            title = stringResource(R.string.quality_low_groups_title),
+            subtitle = stringResource(R.string.quality_low_groups_subtitle),
+            value = lowQualityLabel(settings.streamLowQualityGroups),
+            onClick = { picker = QualityPicker.LowQuality }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.quality_trusted_groups_title),
+            subtitle = stringResource(R.string.quality_trusted_groups_subtitle),
+            value = selectionCountLabel(rules.preferredReleaseGroups, context),
+            onClick = { picker = QualityPicker.TrustedGroups }
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.debrid_stream_size_range_title),
+            subtitle = stringResource(R.string.debrid_stream_size_range_subtitle),
+            value = sizeRangeLabel(rules.sizeMinGb, rules.sizeMaxGb, context),
+            onClick = { picker = QualityPicker.SizeRange }
+        )
+        ruleRows(rules, context).forEach { row ->
             SettingsActionRow(
-                title = stringResource(R.string.quality_low_groups_title),
-                subtitle = stringResource(R.string.quality_low_groups_subtitle),
-                value = lowQualityLabel(settings.streamLowQualityGroups),
-                onClick = { picker = QualityPicker.LowQuality }
-            )
-            SettingsActionRow(
-                title = stringResource(R.string.quality_trusted_groups_title),
-                subtitle = stringResource(R.string.quality_trusted_groups_subtitle),
-                value = selectionCountLabel(rules.preferredReleaseGroups, context),
-                onClick = { picker = QualityPicker.TrustedGroups }
-            )
-            SettingsActionRow(
-                title = stringResource(R.string.debrid_stream_size_range_title),
-                subtitle = stringResource(R.string.debrid_stream_size_range_subtitle),
-                value = sizeRangeLabel(rules.sizeMinGb, rules.sizeMaxGb, context),
-                onClick = { picker = QualityPicker.SizeRange }
-            )
-            ruleRows(rules, context).forEach { row ->
-                SettingsActionRow(
-                    title = row.title,
-                    subtitle = row.subtitle,
-                    value = row.value,
-                    onClick = { picker = QualityPicker.Rule(row.picker) }
-                )
-            }
-            SettingsActionRow(
-                title = stringResource(R.string.quality_rules_reset_title),
-                subtitle = stringResource(R.string.quality_rules_reset_subtitle),
-                value = stringResource(R.string.layout_reset_default),
-                onClick = { onUpdate { resetStreamQualityRules() } }
+                title = row.title,
+                subtitle = row.subtitle,
+                value = row.value,
+                onClick = { picker = QualityPicker.Rule(row.picker) }
             )
         }
+        SettingsActionRow(
+            title = stringResource(R.string.quality_rules_reset_title),
+            subtitle = stringResource(R.string.quality_rules_reset_subtitle),
+            value = stringResource(R.string.layout_reset_default),
+            onClick = { onUpdate { resetStreamQualityRules() } }
+        )
 
         when (val p = picker) {
             QualityPicker.ListSort -> SettingsSingleChoiceDialog(

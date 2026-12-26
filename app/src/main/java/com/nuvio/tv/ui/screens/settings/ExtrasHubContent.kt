@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.settings.sharing.SharingLaunch
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.vpn.android.R as VpnR
 
@@ -72,6 +73,8 @@ internal data class ExtrasPage(
     @StringRes val title: Int,
     val sections: Set<String>? = null,
     val liveTab: LiveTvPage? = null,
+    /** A page of its own, for settings that used to sit inside Nuvio's screens. */
+    val content: (@Composable () -> Unit)? = null,
 )
 
 internal data class ExtrasGroup(@StringRes val title: Int, val pages: List<ExtrasPage>)
@@ -81,6 +84,12 @@ private fun live(@StringRes title: Int, tab: LiveTvPage, vararg sections: String
 
 private fun sports(@StringRes title: Int, vararg sections: String) =
     ExtrasPage(SettingsCategory.SPORTS, title, sections.toSet())
+
+private fun moved(category: SettingsCategory, @StringRes title: Int, section: String, content: @Composable () -> Unit) =
+    ExtrasPage(category, title, setOf(section), content = content)
+
+private fun sharing(@StringRes title: Int, section: String) =
+    ExtrasPage(SettingsCategory.SHARING, title, setOf(section))
 
 internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
     ExtrasGroup(
@@ -110,10 +119,17 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
             sports(R.string.livetv_backups_watching, "watching"),
             sports(R.string.iptv_sports_reminders, "reminders"),
             sports(R.string.home_rows_channels_title, "channels"),
-            sports(R.string.iptv_sports_replays_highlights_title, "replays", "about"),
+            sports(R.string.extras_replays, "replays", "about"),
         )
     ),
-    ExtrasGroup(R.string.extras_movies, listOf(ExtrasPage(SettingsCategory.ON_DEMAND, R.string.extras_movies))),
+    ExtrasGroup(
+        R.string.extras_movies, listOf(
+            ExtrasPage(SettingsCategory.ON_DEMAND, R.string.iptv_settings_on_demand),
+            moved(SettingsCategory.ON_DEMAND, R.string.extras_sources, "sources") { SourcesSettingsPage() },
+            moved(SettingsCategory.ON_DEMAND, R.string.playback_section_seek_thumbnails, "seek_thumbnails") { SeekThumbnailSettingsPage() },
+            moved(SettingsCategory.ON_DEMAND, R.string.watch_stats_title, "watch_stats") { WatchStatsSettingsPage() },
+        )
+    ),
     ExtrasGroup(
         R.string.extras_recordings, listOf(
             live(R.string.iptv_settings_recordings, LiveTvPage.RECORDINGS, "recordings"),
@@ -138,9 +154,18 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
         R.string.extras_internet, listOf(
             ExtrasPage(SettingsCategory.VPN, VpnR.string.vpn_profiles_title),
             live(R.string.extras_connection_help, LiveTvPage.MAIN, "connection", "help"),
+            moved(SettingsCategory.LIVE_TV, R.string.tv_setup_title, "tv_setup") { TvSetupSettingsPage() },
+            moved(SettingsCategory.LIVE_TV, R.string.webhook_title, "webhooks") { WebhookSettingsPage() },
         )
     ),
-    ExtrasGroup(R.string.extras_sync, listOf(ExtrasPage(SettingsCategory.SHARING, R.string.settings_sharing_title))),
+    ExtrasGroup(
+        R.string.extras_sync, listOf(
+            sharing(R.string.sharing_section_profiles, SharingSections.PROFILES),
+            sharing(R.string.extras_sync_heading, SharingSections.SYNC),
+            sharing(R.string.sharing_section_backups, SharingSections.BACKUPS),
+            sharing(R.string.sharing_section_choices, SharingSections.CHOICES),
+        )
+    ),
 )
 
 /** The categories with only the pages this profile and build have. */
@@ -172,6 +197,16 @@ internal val LocalExtrasEmbedded = compositionLocalOf { false }
 
 /** The sections of the page that belong under the heading being shown; null shows the whole page. */
 internal val LocalExtrasSections = compositionLocalOf<Set<String>?> { null }
+
+/** True while a category shows its headings: the first heading takes the highlight, not a setting. */
+internal val LocalExtrasHeadings = compositionLocalOf { false }
+
+/**
+ * The requester a settings page may put on its first row. Under headings the page gets none, since
+ * the same requester on a row and on the first heading would let the row take the highlight.
+ */
+@Composable
+internal fun FocusRequester?.unlessHeadings(): FocusRequester? = if (LocalExtrasHeadings.current) null else this
 
 /** What the list remembers, so Back returns to the category it was opened from. */
 internal class ExtrasHubState {
@@ -226,7 +261,14 @@ internal fun ExtrasPaneHost(
 ) {
     val jump = LocalSettingsSearchJump.current
     val place = if (opened in EXTRAS_PAGES) {
-        remember(opened, jump, available) { extrasPlace(extrasGroups(available), opened, jump?.destination, state.lastGroup) }
+        remember(opened, jump, available) {
+            // A link into Profiles & Sync says which part it wants.
+            val destination = jump?.destination ?: SharingLaunch.pending.value?.takeIf { opened == SettingsCategory.SHARING }?.let {
+                val section = if (it == SharingLaunch.Mode.COPY) SharingSections.PROFILES else SharingSections.SYNC
+                SettingsSearchDestination(opened, section)
+            }
+            extrasPlace(extrasGroups(available), opened, destination, state.lastGroup)
+        }
     } else null
     if (place == null) {
         page(opened)
@@ -248,7 +290,11 @@ internal fun ExtrasPaneHost(
                 CompositionLocalProvider(
                     LocalExtrasEmbedded provides true,
                     LocalExtrasSections provides heading.sections,
-                ) { page(heading.category) }
+                    LocalExtrasHeadings provides headings,
+                ) {
+                    val own = heading.content
+                    if (own != null) own() else page(heading.category)
+                }
             }
         }
     }

@@ -22,8 +22,17 @@ internal fun settingsSearchCatalogue(
         items: SettingsSearchGroup.() -> Unit,
     ) {
         val categoryTitle = categories[category] ?: return
-        val breadcrumb = listOfNotNull(categoryTitle, label).distinct().joinToString(" › ")
         val destination = SettingsSearchDestination(category, section, livePage)
+        // Under "Live TV & extras" a result says which category and heading it is in.
+        val path = if (category in EXTRAS_PAGES) {
+            extrasPlace(EXTRAS_GROUPS, category, destination, 0)?.let { (heading, index) ->
+                listOfNotNull(
+                    string(heading.title),
+                    if (heading.pages.size > 1) string(heading.pages[index].title) else null,
+                )
+            }
+        } else null
+        val breadcrumb = (path ?: listOfNotNull(categoryTitle, label)).distinct().joinToString(" › ")
         SettingsSearchGroup(destination, breadcrumb, string) { add(it) }.items()
     }
 
@@ -178,7 +187,32 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_settings_on_demand_tab_position, R.string.iptv_settings_where_its_tab_goes_in_the_stream_list)
         row(R.string.iptv_settings_let_auto_play_pick_on_demand, R.string.iptv_settings_only_when_its_tab_is_first_and_auto)
     }
+    group(SettingsCategory.ON_DEMAND, "sources") {
+        row(R.string.stream_sort_sources, R.string.stream_sort_sources_sub)
+        row(R.string.quality_low_groups_title, R.string.quality_low_groups_subtitle)
+        row(R.string.quality_trusted_groups_title, R.string.quality_trusted_groups_subtitle)
+        row(R.string.debrid_stream_size_range_title, R.string.debrid_stream_size_range_subtitle)
+        row(R.string.quality_rules_reset_title, R.string.quality_rules_reset_subtitle)
+    }
+    group(SettingsCategory.ON_DEMAND, "seek_thumbnails") {
+        row(R.string.iptv_thumbs_title, R.string.iptv_thumbs_subtitle)
+        row(R.string.iptv_thumbs_include_4k, R.string.iptv_thumbs_include_4k_desc)
+        row(R.string.iptv_thumbs_when_to_make)
+        row(R.string.iptv_thumbs_storage_limit, R.string.iptv_thumbs_storage_limit_desc)
+        row(R.string.iptv_thumbs_clear, R.string.iptv_thumbs_clear_desc)
+    }
+    group(SettingsCategory.ON_DEMAND, "watch_stats") {
+        row(R.string.watch_stats_title, R.string.watch_stats_entry_detail)
+    }
+    live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "tv_setup") {
+        row(R.string.tv_setup_apply_title)
+        row(R.string.playback_buffer_adaptive, R.string.playback_buffer_adaptive_sub)
+    }
+    live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "webhooks") {
+        row(R.string.webhook_title, R.string.webhook_local)
+    }
     live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "parental") {
+        row(R.string.extras_parental, R.string.iptv_settings_locked_groups_and_categories_need_the_pin_to)
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.GUIDE, "reminders") {
         row(R.string.iptv_settings_upcoming_reminders, R.string.iptv_settings_set_from_a_show_s_info_in_the)
@@ -342,13 +376,6 @@ internal fun settingsSearchCatalogue(
             row(R.string.sub_hdr_dim_player_controls, R.string.sub_hdr_dim_player_controls_sub)
             row(R.string.sub_libass, R.string.sub_libass_sub)
         }
-        playback(PlaybackSection.SEEK_THUMBNAILS) {
-            row(R.string.iptv_thumbs_title, R.string.iptv_thumbs_subtitle)
-            row(R.string.iptv_thumbs_include_4k, R.string.iptv_thumbs_include_4k_desc)
-            row(R.string.iptv_thumbs_when_to_make)
-            row(R.string.iptv_thumbs_storage_limit, R.string.iptv_thumbs_storage_limit_desc)
-            row(R.string.iptv_thumbs_clear, R.string.iptv_thumbs_clear_desc)
-        }
         playback(PlaybackSection.VIDEO) {
             row(R.string.playback_afr_mode)
             row(R.string.playback_resolution_matching)
@@ -363,7 +390,6 @@ internal fun settingsSearchCatalogue(
         playback(PlaybackSection.BUFFER_NETWORK) {
             row(R.string.playback_net_nuvio_performance_mode, R.string.playback_net_nuvio_performance_mode_sub)
             row(R.string.playback_buffer_custom, R.string.playback_buffer_custom_sub)
-            row(R.string.playback_buffer_adaptive, R.string.playback_buffer_adaptive_sub)
             row(R.string.playback_net_custom, R.string.playback_net_custom_sub)
         }
         playback(PlaybackSection.STREAM_SELECTION) {
@@ -382,9 +408,6 @@ internal fun settingsSearchCatalogue(
             row(R.string.autoplay_prefer_binge_group, R.string.autoplay_prefer_binge_group_sub)
             row(R.string.autoplay_reuse_binge_group, R.string.autoplay_reuse_binge_group_sub)
             row(R.string.autoplay_post_play_recommendations, R.string.autoplay_post_play_recommendations_sub)
-        }
-        playback(PlaybackSection.TV_SETUP) {
-            row(R.string.tv_setup_apply_title)
         }
     }
     if (!essentialMode) layout(LayoutSection.HOME_LAYOUT) {

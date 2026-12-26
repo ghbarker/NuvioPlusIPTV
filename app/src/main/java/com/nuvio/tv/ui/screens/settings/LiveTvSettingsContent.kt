@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,7 +104,7 @@ private val LIVE_TV_SUBTITLE = R.string.iptv_settings_playlists_tv_guide_and_cha
 /**
  * Live TV settings are one place in Settings with a row of tabs across the top of it (Setup,
  * Guide, Playback, Recordings, Integration): [HUB] is that tabbed page. [ALL] is the old single
- * long list, kept for the guide's long-press menu. The others are the tabs themselves.
+ * long list. The others are the tabs themselves.
  */
 internal enum class LiveTvPage(
     @androidx.annotation.StringRes val title: Int,
@@ -325,7 +326,10 @@ internal fun LiveTabRow(selected: LiveTvPage, first: FocusRequester?, onSelect: 
 /** On the sub-tabs the sections sit open (there are only a few per tab), not folded. */
 private val LocalLiveFlat = androidx.compose.runtime.compositionLocalOf { false }
 
-/** Standalone version, opened from the guide's long-press menu. */
+/**
+ * Opened from the guide's long-press menu: the same categories and headings as "Live TV & extras",
+ * with only the Live TV ones, so Back still returns to the guide.
+ */
 @Composable
 fun LiveTvSettingsScreen(
     onBack: () -> Unit = {},
@@ -333,9 +337,30 @@ fun LiveTvSettingsScreen(
     onOpenSharing: (() -> Unit)? = null,
     viewModel: LiveTvSettingsViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
-    SettingsStandaloneScaffold(title = context.getString(LIVE_TV_TITLE), subtitle = context.getString(LIVE_TV_SUBTITLE)) {
-        LiveTvSettingsContent(viewModel = viewModel, page = LiveTvPage.ALL, onOpenSharing = onOpenSharing)
+    val hub = remember { ExtrasHubState() }
+    var opened by remember { mutableStateOf<SettingsCategory?>(null) }
+    val first = remember { FocusRequester() }
+    val available = setOf(SettingsCategory.LIVE_TV, SettingsCategory.ON_DEMAND)
+    LaunchedEffect(opened) {
+        delay(150)
+        runCatching { first.requestFocus() }
+    }
+    androidx.activity.compose.BackHandler(enabled = opened != null) { opened = null }
+    Box(Modifier.fillMaxSize().padding(horizontal = NuvioTheme.spacing.xxl, vertical = NuvioTheme.spacing.xl)) {
+        SettingsWorkspaceSurface(modifier = Modifier.fillMaxSize()) {
+            val category = opened
+            if (category == null) {
+                ExtrasHubContent(hub, available, first) { opened = it }
+            } else {
+                ExtrasPaneHost(category, hub, available, first) { page ->
+                    LiveTvSettingsContent(
+                        viewModel = viewModel,
+                        page = if (page == SettingsCategory.ON_DEMAND) LiveTvPage.ON_DEMAND else LiveTvPage.HUB,
+                        onOpenSharing = onOpenSharing
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -554,7 +579,7 @@ internal fun LiveTvSettingsContent(
     fun showSection(p: LiveTvPage, key: String) = if (only != null) key in only else show(p)
     val flat = only != null || (page != LiveTvPage.ALL && page != LiveTvPage.MAIN)
     /** The first section takes the focus when you come in from the list on the left (the tab row does, in a hub). */
-    val firstRequester = if (hub) null else initialFocusRequester
+    val firstRequester = if (hub) null else initialFocusRequester.unlessHeadings()
     fun firstFocus(p: LiveTvPage): FocusRequester? = firstRequester.takeIf { page == p }
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val epgs by viewModel.epgSources.collectAsStateWithLifecycle()
@@ -2071,7 +2096,9 @@ internal fun LiveTvSettingsContent(
                         SettingsActionRow(
                             if (hasPin) context.getString(R.string.iptv_settings_change_pin) else context.getString(R.string.iptv_settings_set_a_pin),
                             if (hasPin) context.getString(R.string.iptv_settings_parental_controls_are_on) else context.getString(R.string.iptv_settings_turns_parental_controls_on),
-                            onClick = { pinWrong = false; dialog = if (hasPin) LiveDialog.PinCheck else LiveDialog.PinNew }
+                            onClick = { pinWrong = false; dialog = if (hasPin) LiveDialog.PinCheck else LiveDialog.PinNew },
+                            // Searching "Parental lock" lands here.
+                            modifier = Modifier.settingsSearchTarget(context.getString(R.string.extras_parental), true)
                         )
                         if (hasPin) {
                             SettingsToggleRow(
@@ -2516,7 +2543,7 @@ internal fun LiveTvSettingsContent(
                 if (showSection(LiveTvPage.MAIN, "connection")) item(key = "connection") {
                     LiveSection(
                         title = context.getString(R.string.iptv_settings_connection),
-                        summary = context.getString(R.string.iptv_settings_dns_subtitle),
+                        summary = "",
                         icon = Icons.Default.Public,
                         open = "connection" in open,
                         onToggle = { toggle("connection") }
@@ -4191,7 +4218,7 @@ private fun LiveSection(
                     )
                     Column {
                         Text(text = title, style = MaterialTheme.typography.titleMedium, color = NuvioTheme.colors.TextPrimary)
-                        Text(text = summary, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+                        if (summary.isNotEmpty()) Text(text = summary, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
                     }
                 }
                 content()

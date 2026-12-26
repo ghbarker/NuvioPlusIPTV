@@ -189,6 +189,7 @@ fun SportsSettingsContent(
     /** Inside "Live TV & extras" one heading's sections show at a time. */
     val only = LocalExtrasSections.current
     fun shows(section: String) = only == null || section in only
+    val rowFocus = initialFocusRequester.unlessHeadings()
 
 
     Column(
@@ -230,7 +231,7 @@ fun SportsSettingsContent(
                                 value = if (names.isEmpty()) null else names.size.toString(),
                                 leadingIcon = Icons.Default.Star,
                                 onClick = { dialog = "teams" },
-                                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                                modifier = if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier
                             )
                         }
                         ChoiceRow(stringResource(R.string.iptv_sports_arrange_my_sports), "live/sports#leagueOrder", "live/sports#hiddenLeagues") {

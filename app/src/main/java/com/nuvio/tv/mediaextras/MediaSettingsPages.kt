@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.ui.screens.settings.unlessHeadings
 import com.nuvio.tv.R
 import com.nuvio.tv.livetv.calendar.CalendarEntryPoint
 import com.nuvio.tv.livetv.model.LiveTvSettings
@@ -50,6 +51,7 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
     val s by prefs.settings.collectAsStateWithLifecycle(initialValue = LiveTvSettings())
     val scope = rememberCoroutineScope()
     fun update(t: (LiveTvSettings) -> LiveTvSettings) = scope.launch { prefs.updateSettings(t) }
+    val rowFocus = initialFocusRequester.unlessHeadings()
 
     SettingChoices {
         Column(
@@ -71,7 +73,7 @@ fun MusicSettingsCategoryContent(initialFocusRequester: FocusRequester? = null) 
                         subtitle = stringResource(R.string.media_music_hint),
                         checked = s.musicEnabled,
                         onToggle = { update { it.copy(musicEnabled = !it.musicEnabled) } },
-                        modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                        modifier = if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier
                     )
                 }
                 if (s.musicEnabled) {
@@ -144,6 +146,6 @@ fun NuTubeSettingsCategoryContent(initialFocusRequester: FocusRequester? = null)
     NuTubeSettingsInline(
         enabled = s.videosEnabled,
         onEnabledChange = { scope.launch { prefs.updateSettings { it.copy(videosEnabled = !it.videosEnabled) } } },
-        initialFocusRequester = initialFocusRequester,
+        initialFocusRequester = initialFocusRequester.unlessHeadings(),
     )
 }

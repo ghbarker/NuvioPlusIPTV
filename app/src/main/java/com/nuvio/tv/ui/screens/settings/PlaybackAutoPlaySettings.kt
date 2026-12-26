@@ -99,9 +99,6 @@ internal fun PlaybackStreamSelectionSection(
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
     )
 
-    // Live TV fork: Best quality (Quality rules for every source) and the source list order.
-    QualityRulesRows(settings = settings, onUpdate = onUpdate)
-
     if (settings.streamAutoPlayMode == StreamAutoPlayMode.REGEX_MATCH) {
         SettingsActionRow(
             title = stringResource(R.string.autoplay_regex_title),

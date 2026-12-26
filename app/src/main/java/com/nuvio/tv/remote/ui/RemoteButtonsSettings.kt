@@ -63,6 +63,7 @@ import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.ui.screens.settings.unlessHeadings
 import com.nuvio.tv.R
 import com.nuvio.tv.remote.RemoteAction
 import com.nuvio.tv.remote.RemoteButton
@@ -143,7 +144,7 @@ fun RemoteButtonsSettingsContent(
     var escapedPurpose by remember { mutableStateOf<GuideCapturePurpose?>(null) }
 
     val listState = rememberLazyListState()
-    val firstFocus = initialFocusRequester ?: remember { FocusRequester() }
+    val firstFocus = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     val findFocus = remember { FocusRequester() }
     val addFocus = remember { FocusRequester() }
     val checkFocus = remember { FocusRequester() }
@@ -617,7 +618,7 @@ private fun RemoteScreenTab(label: String, selected: Boolean, onSelect: () -> Un
         ),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
             Text(label, color = NuvioTheme.colors.TextPrimary, style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
