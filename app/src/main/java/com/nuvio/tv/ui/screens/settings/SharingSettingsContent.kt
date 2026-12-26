@@ -74,6 +74,9 @@ internal fun SharingSettingsContent(
     val liveSettings by live.settings.collectAsStateWithLifecycle()
     val primary = active == 1
     val jump = LocalSettingsSearchJump.current
+    /** Under a heading of "Live TV & extras" its one part shows, already open. */
+    val only = LocalExtrasSections.current
+    val headingFocus = LocalExtrasHeadings.current
 
     var view by remember { mutableStateOf(SharingView.MAIN) }
     var open by remember(jump) { mutableStateOf(setOfNotNull(jump?.destination?.section)) }
@@ -188,8 +191,9 @@ internal fun SharingSettingsContent(
         SharingView.COPY -> stringResource(R.string.sharing_copy_title)
         SharingView.REVIEW -> stringResource(R.string.sharing_review_title)
     }
-    val indent = Modifier.padding(start = NuvioTheme.spacing.lg)
-    val deeper = Modifier.padding(start = NuvioTheme.spacing.lg * 2)
+    val indent = if (only == null) Modifier.padding(start = NuvioTheme.spacing.lg) else Modifier
+    val deeper = Modifier.padding(start = NuvioTheme.spacing.lg * if (only == null) 2 else 1)
+    val shown = only ?: open
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         // Under "Live TV & extras" the category names the first view; the copy steps keep their titles.
@@ -241,10 +245,12 @@ internal fun SharingSettingsContent(
                     }
                 }
                 SharingView.MAIN -> {
+                    // Under its own heading the sync part always says where it stands.
+                    if (only != null && SharingSections.SYNC in only) item(key = "sync_status") { SettingsNote(syncStatus) }
                     // ------------------------------------------------ Profiles
-                    sectionHeader(SharingSections.PROFILES, context.getString(R.string.sharing_section_profiles), context.getString(R.string.sharing_section_profiles_summary),
-                        Icons.Default.People, open, initialFocusRequester ?: sectionRequester(SharingSections.PROFILES), ::toggle)
-                    if (SharingSections.PROFILES in open) {
+                    if (only == null) sectionHeader(SharingSections.PROFILES, context.getString(R.string.sharing_section_profiles), context.getString(R.string.sharing_section_profiles_summary),
+                        Icons.Default.People, open, initialFocusRequester.takeUnless { headingFocus } ?: sectionRequester(SharingSections.PROFILES), ::toggle)
+                    if (SharingSections.PROFILES in shown) {
                         if (primary) item(key = "manage") {
                             SettingsActionRow(context.getString(R.string.profile_manage_button), context.getString(R.string.sharing_manage_profiles_summary), onClick = onManageProfiles, modifier = indent)
                         }
@@ -254,8 +260,8 @@ internal fun SharingSettingsContent(
                         }
                     }
                     // ------------------------------------------------ Sync to your other devices
-                    sectionHeader(SharingSections.SYNC, context.getString(R.string.sharing_group_sync), syncStatus, Icons.Default.Sync, open, sectionRequester(SharingSections.SYNC), ::toggle)
-                    if (SharingSections.SYNC in open) {
+                    if (only == null) sectionHeader(SharingSections.SYNC, context.getString(R.string.sharing_group_sync), syncStatus, Icons.Default.Sync, open, sectionRequester(SharingSections.SYNC), ::toggle)
+                    if (SharingSections.SYNC in shown) {
                         if (cloud.available) {
                             when {
                                 !cloud.signedIn -> item(key = "cloud_sign_in") { SettingsNote(context.getString(R.string.iptv_settings_sign_in_to_your_nuvio_account_settings_account), indent) }
@@ -344,9 +350,9 @@ internal fun SharingSettingsContent(
                         }
                     }
                     // ------------------------------------------------ Backups
-                    sectionHeader(SharingSections.BACKUPS, context.getString(R.string.sharing_section_backups), backupMessage ?: context.getString(R.string.iptv_backup_file_summary),
+                    if (only == null) sectionHeader(SharingSections.BACKUPS, context.getString(R.string.sharing_section_backups), backupMessage ?: context.getString(R.string.iptv_backup_file_summary),
                         Icons.Default.Backup, open, sectionRequester(SharingSections.BACKUPS), ::toggle)
-                    if (SharingSections.BACKUPS in open) {
+                    if (SharingSections.BACKUPS in shown) {
                         item(key = "backup_about") { SettingsNote(context.getString(R.string.iptv_backup_file_description), indent) }
                         item(key = "backup_save") {
                             SettingsActionRow(context.getString(R.string.iptv_backup_save_on_tv), context.getString(R.string.iptv_backup_save_on_tv_description), modifier = indent, onClick = {
@@ -366,9 +372,9 @@ internal fun SharingSettingsContent(
                         }
                     }
                     // ------------------------------------------------ Choices for each setting
-                    sectionHeader(SharingSections.CHOICES, context.getString(R.string.sharing_section_choices), context.getString(R.string.sharing_section_choices_summary),
+                    if (only == null) sectionHeader(SharingSections.CHOICES, context.getString(R.string.sharing_section_choices), context.getString(R.string.sharing_section_choices_summary),
                         Icons.Default.Tune, open, sectionRequester(SharingSections.CHOICES), ::toggle)
-                    if (SharingSections.CHOICES in open) {
+                    if (SharingSections.CHOICES in shown) {
                         SharingOrder.categories.forEach { c ->
                             val all = SharingOrder.fields(c)
                             if (all.isEmpty()) return@forEach

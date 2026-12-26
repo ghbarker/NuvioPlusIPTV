@@ -177,7 +177,7 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
     }
     val startLabel = if (startRoute == null) stringResource(R.string.nav_home) else startChoices.firstOrNull { it.first == s.openOn }?.second ?: stringResource(R.string.nav_home)
 
-    val first = initialFocusRequester ?: remember { FocusRequester() }
+    val first = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
             title = stringResource(R.string.iptv_settings_menu_and_features),
@@ -400,7 +400,7 @@ fun CalendarSettingsContent(initialFocusRequester: FocusRequester? = null) {
         "BE" to R.string.iptv_settings_country_be, "SE" to R.string.iptv_settings_country_se, "NO" to R.string.iptv_settings_country_no, "DK" to R.string.iptv_settings_country_dk, "FI" to R.string.iptv_settings_country_fi, "BR" to R.string.iptv_settings_country_br,
         "MX" to R.string.iptv_settings_country_mx, "AR" to R.string.iptv_settings_country_ar, "IN" to R.string.iptv_settings_india, "JP" to R.string.iptv_settings_country_jp, "KR" to R.string.iptv_settings_country_kr, "ZA" to R.string.iptv_settings_country_za
     )
-    val first = initialFocusRequester ?: remember { FocusRequester() }
+    val first = initialFocusRequester.unlessHeadings() ?: remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         SettingsDetailHeader(
             title = stringResource(R.string.calendar_title),

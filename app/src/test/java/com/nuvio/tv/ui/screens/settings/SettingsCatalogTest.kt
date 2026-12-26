@@ -167,7 +167,7 @@ class SettingsCatalogTest {
             .findAll(java.io.File("src/main/java/com/nuvio/tv/ui/screens/settings/$file").readText())
             .map { it.groupValues[1] }.toSet()
         fun headed(category: SettingsCategory) =
-            EXTRAS_GROUPS.flatMap { it.pages }.filter { it.category == category }.flatMap { it.sections.orEmpty() }
+            EXTRAS_GROUPS.flatMap { it.pages }.filter { it.category == category && it.content == null }.flatMap { it.sections.orEmpty() }
 
         // On Demand is its own page; the others are the lines and shortcuts above the sections.
         val live = sections("LiveTvSettingsContent.kt")
@@ -189,6 +189,10 @@ class SettingsCatalogTest {
         assertEquals(setOf("parental"), heading(SettingsCategory.LIVE_TV, "parental"))
         assertEquals(setOf("connection", "help"), heading(SettingsCategory.LIVE_TV, "connection"))
         assertEquals(setOf("watching"), heading(SettingsCategory.SPORTS, "watching"))
+        // Settings moved out of Nuvio's own screens have headings too.
+        assertEquals(setOf("webhooks"), heading(SettingsCategory.LIVE_TV, "webhooks"))
+        assertEquals(setOf("seek_thumbnails"), heading(SettingsCategory.ON_DEMAND, "seek_thumbnails"))
+        assertEquals(setOf("backups"), heading(SettingsCategory.SHARING, "backups"))
         // With nothing to go by, the category last opened.
         assertEquals(setOf("recordings"), heading(SettingsCategory.LIVE_TV, null, com.nuvio.tv.R.string.extras_recordings))
     }
