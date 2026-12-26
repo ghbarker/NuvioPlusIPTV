@@ -74,12 +74,16 @@ class GuideGapCellsTest {
         val row = listOf(EpgProgram(0, hour, "Show 1"), EpgProgram(28 * hour, 29 * hour, "Show 2"))
         val width = 3 * hour
         var page = GuideTimeline.open(origin = 0, dayEnd = 24 * hour, now = 0, today = true, daysAhead = 3)
-        var at = hour
+        fun cellsOf(page: GuideTimeline) =
+            guideRowShows(row, page.start, page.end) + guideGapCells(row, page.start, page.start, page.end)
+        // The stretch after Show 1 has the highlight. Like the guide, take the record the new page gives it.
+        var cell = cellsOf(page).first { it.isGuideGap }
         var target = 0L
         var reached: EpgProgram? = null
         for (press in 1..40) {
-            val cells = guideRowShows(row, page.start, page.end) + guideGapCells(row, page.start, page.start, page.end)
-            val next = adjacentGuideShow(cells, at, true, page.start, page.end)
+            val cells = cellsOf(page)
+            cell = guideSelectionAfterUpdate(cells, cell, target + minute, page.start, page.end) ?: cell
+            val next = adjacentGuideShow(cells, cell.startMs, true, page.start, page.end)
             if (next != null) {
                 reached = next
                 break
