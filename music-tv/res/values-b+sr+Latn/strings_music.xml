@@ -271,7 +271,7 @@
     <string name="music_settings_detail_gapless">"Reprodukcija bez pauze koristi unapred učitan sledeći strim; pretapanje ublažava spoj."</string>
     <string name="music_settings_downloads_wait">"Preuzimanja čekaju mrežu bez ograničenja podataka."</string>
     <string name="music_account_waiting_approval">"Čekanje odobrenja prijave"</string>
-    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, Live TV i svoje biblioteke. Pauzira se kada video počne."</string>
+    <string name="music_settings_detail_keep_playing">"Muzika nastavlja dok pregledate filmove, TV uživo i svoje biblioteke. Pauzira se kada video počne."</string>
     <string name="music_settings_downloads_mobile">"Preuzimanja mogu koristiti mobilne podatke."</string>
     <string name="music_settings_detail_lyrics_speed">"Tekst pesme i napredak prate brzinu."</string>
     <string name="music_settings_pauses_after">"Pauzira reprodukciju posle izabranog vremena."</string>
@@ -389,6 +389,7 @@
     <string name="music_back">"Nazad"</string>
     <plurals name="music_track_count">
         <item quantity="one">"%1$d numera"</item>
+        <item quantity="few">"%1$d numere"</item>
         <item quantity="other">"%1$d numera"</item>
     </plurals>
     <string name="music_error_something">"Nešto nije u redu"</string>
@@ -403,6 +404,7 @@
     <string name="music_share_footer">"Samo uređaji na ovoj mreži mogu otvoriti ovu stranicu. Zaustavite deljenje sa TV-a da je zatvorite."</string>
     <plurals name="music_share_track_count">
         <item quantity="one">"%1$d numera"</item>
+        <item quantity="few">"%1$d numere"</item>
         <item quantity="other">"%1$d numera"</item>
     </plurals>
     <string name="music_share_track_count_on_device">"%1$s na uređaju %2$s"</string>
