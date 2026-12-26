@@ -22,6 +22,9 @@ object SeekrSettings {
     private val _values = MutableStateFlow(Values())
     val values: StateFlow<Values> = _values.asStateFlow()
     @Volatile private var loaded = false
+    /** Goes up with every save, also one that changes nothing: the user wants Seekr tried again. */
+    @Volatile var saves = 0
+        private set
 
     @Synchronized
     fun load(context: Context): Values {
@@ -39,5 +42,6 @@ object SeekrSettings {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putBoolean(ENABLED, next.enabled).putString(API_KEY, next.apiKey).apply()
         _values.value = next
+        saves++
     }
 }

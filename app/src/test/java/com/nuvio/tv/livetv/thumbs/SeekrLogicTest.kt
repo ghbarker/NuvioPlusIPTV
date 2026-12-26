@@ -72,6 +72,20 @@ class SeekrLogicTest {
     }
 
     @Test
+    fun theReasonForNotAskingIsKept() {
+        var now = 0L
+        val gate = SeekrGate { now }
+        assertNull(gate.holding("a"))
+        gate.answer("a", SeekrAnswer.UNREACHABLE)
+        assertEquals(SeekrAnswer.UNREACHABLE, gate.holding("a"))
+        gate.answer("b", SeekrAnswer.KEY_REFUSED)
+        assertEquals(SeekrAnswer.KEY_REFUSED, gate.holding("c"))
+        gate.reset()
+        now = 1L
+        assertNull(gate.holding("a"))
+    }
+
+    @Test
     fun theNearerPictureWins() {
         assertFalse(seekrUseNext(14_000L, 10_000L, 20_000L))
         assertTrue(seekrUseNext(18_500L, 10_000L, 20_000L))
