@@ -55,7 +55,7 @@ internal fun PlaybackSeekThumbnailSection() {
                 tone = SettingsNoteTone.Warning
             )
         }
-        ChoiceRow(context.getString(R.string.iptv_thumbs_include_4k), "shared:seek_thumbnails/include_4k") {
+        ChoiceRow(context.getString(R.string.iptv_thumbs_include_4k), "shared:seek_thumbnails/include_4k", enabled = s.enabled) {
             SettingsToggleRow(
                 title = context.getString(R.string.iptv_thumbs_include_4k),
                 subtitle = context.getString(R.string.iptv_thumbs_include_4k_desc),
@@ -64,7 +64,7 @@ internal fun PlaybackSeekThumbnailSection() {
                 onToggle = { update { it.copy(include4k = !it.include4k) } }
             )
         }
-        ChoiceRow(context.getString(R.string.iptv_thumbs_when_to_make), "shared:seek_thumbnails/when") {
+        ChoiceRow(context.getString(R.string.iptv_thumbs_when_to_make), "shared:seek_thumbnails/when", enabled = s.enabled) {
             SettingsActionRow(
                 title = context.getString(R.string.iptv_thumbs_when_to_make),
                 subtitle = context.getString(whenDetailRes(s.whenToMake)),
@@ -77,7 +77,7 @@ internal fun PlaybackSeekThumbnailSection() {
                 }
             )
         }
-        ChoiceRow(context.getString(R.string.iptv_thumbs_storage_limit), "shared:seek_thumbnails/storage_mb") {
+        ChoiceRow(context.getString(R.string.iptv_thumbs_storage_limit), "shared:seek_thumbnails/storage_mb", enabled = s.enabled) {
             SettingsActionRow(
                 title = context.getString(R.string.iptv_thumbs_storage_limit),
                 subtitle = context.getString(R.string.iptv_thumbs_storage_limit_desc),

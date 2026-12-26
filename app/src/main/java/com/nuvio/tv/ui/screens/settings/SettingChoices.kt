@@ -6,12 +6,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -171,44 +168,46 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
  * beside it changes that. [keys] are the stored choices the row stands for.
  */
 @Composable
-internal fun ChoiceRow(title: String, vararg keys: String, row: @Composable () -> Unit) {
+internal fun ChoiceRow(title: String, vararg keys: String, enabled: Boolean = true, row: @Composable () -> Unit) {
     val host = LocalChoiceHost.current
     val fields = remember(*keys) { keys.mapNotNull(SharingCatalog.byId::get) }
     if (host == null || fields.isEmpty()) {
         row()
         return
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
-            CompositionLocalProvider(LocalSettingsRowNote provides host.words(fields), content = row)
-        }
-        if (host.editable(fields)) {
-            Spacer(Modifier.width(NuvioTheme.spacing.sm))
-            Card(
-                onClick = { host.open(ChoiceRequest(title, fields)) },
-                colors = settingsRowColors(),
-                border = settingsRowBorder(),
-                shape = CardDefaults.shape(settingsRowShape()),
-                scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
+    // A greyed setting has no button: there is nothing to reach it from.
+    val button: (@Composable (Modifier) -> Unit)? = if (!enabled || !host.editable(fields)) null else { modifier ->
+        Card(
+            modifier = modifier,
+            onClick = { host.open(ChoiceRequest(title, fields)) },
+            colors = settingsRowColors(),
+            border = settingsRowBorder(),
+            shape = CardDefaults.shape(settingsRowShape()),
+            scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f),
+        ) {
+            val spoken = stringResource(R.string.choice_change, title)
+            // Words, so it says what it changes. A longer translation or large text wraps to two lines.
+            Box(
+                Modifier.widthIn(min = 72.dp, max = 132.dp).heightIn(min = 62.dp)
+                    .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm)
+                    .semantics { contentDescription = spoken },
+                contentAlignment = Alignment.Center,
             ) {
-                val spoken = stringResource(R.string.choice_change, title)
-                // Words, so it says what it changes. A longer translation or large text wraps to two lines.
-                Box(
-                    Modifier.widthIn(min = 72.dp, max = 132.dp).heightIn(min = 62.dp)
-                        .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm)
-                        .semantics { contentDescription = spoken },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.choice_applies_to),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = NuvioTheme.colors.TextPrimary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 3,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.choice_applies_to),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = NuvioTheme.colors.TextPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                )
             }
         }
+    }
+    ChoiceLine(
+        gap = NuvioTheme.spacing.sm,
+        button = button,
+    ) {
+        CompositionLocalProvider(LocalSettingsRowNote provides host.words(fields), content = row)
     }
 }
 
