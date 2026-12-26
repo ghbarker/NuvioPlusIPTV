@@ -1,0 +1,88 @@
+name: Device test APK
+on:
+  push:
+    branches: [ci/device-test-trailers]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'ghbarker/NuvioPlusIPTV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - name: Faster, sturdier Gradle
+        run: |
+          sudo fallocate -l 12G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/speed.gradle <<'GRADLE'
+          // Google's copy of Maven Central is asked first: Maven Central itself refuses busy runners (429).
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s ->
+              s.pluginManagement.repositories { maven { url = mirror } }
+              s.dependencyResolutionManagement.repositories { maven { url = mirror } }
+          }
+          def starts = new java.util.concurrent.ConcurrentHashMap()
+          gradle.addListener(new TaskExecutionListener() {
+              void beforeExecute(Task t) { starts[t.path] = System.currentTimeMillis() }
+              void afterExecute(Task t, TaskState s) {
+                  def secs = (System.currentTimeMillis() - starts[t.path]).intdiv(1000)
+                  if (secs >= 20) println "TIMING ${secs}s ${t.path}"
+              }
+          })
+          allprojects {
+              tasks.configureEach { t ->
+                  if (t instanceof Test) {
+                      t.maxParallelForks = 3
+                      t.systemProperty 'robolectric.dependency.repo.url', mirror
+                  }
+              }
+          }
+          GRADLE
+      - name: Own app id and name, so no installed app is replaced
+        run: |
+          kind="${GITHUB_REF_NAME##*-}"
+          grep -q '"com.nuvio.livetv.test"' app/build.gradle.kts
+          sed -i "s/\"com.nuvio.livetv.test\"/\"com.nuvio.devicetest.$kind\"/" app/build.gradle.kts
+          for f in app/src/full/res/values*/livetv_app_name.xml; do
+            sed -i "s#>\([^<]*\)</string>#>Nuvio device test $kind</string>#" "$f"
+          done
+      - name: Build
+        env:
+          NUVIO_RELEASE_KEY_ALIAS: livetv
+          NUVIO_RELEASE_KEY_PASSWORD: livetvfork
+          NUVIO_RELEASE_STORE_PASSWORD: livetvfork
+        run: |
+          export NUVIO_RELEASE_STORE_FILE="$PWD/keystore/livetv-fork.jks"
+          # Compile first, then stop the helpers, so shrinking the app has the memory to itself.
+          # Without this, two builds hung in the shrinking step on 2026-12-25.
+          (while sleep 60; do echo "MEM $(free -m | awk 'NR>1{print $1,$3,$7}' | tr '\n' ' ')"; done) &
+          watch=$!
+          bash gradlew :app:compileFullReleaseKotlin --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=2048m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true
+          bash gradlew --stop; pkill -f KotlinCompileDaemon || true
+          bash gradlew :app:assembleFullRelease --parallel --build-cache "-Dorg.gradle.jvmargs=-Xmx11g -XX:MaxMetaspaceSize=2048m -Dfile.encoding=UTF-8" -PlivetvTestBuild=true \
+            -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+          kill $watch || true
+      - name: Check the app id
+        run: |
+          mkdir out && cp app/build/outputs/apk/full/release/*.apk out/
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/aapt" dump badging out/*.apk | grep -F "package: name='com.nuvio.devicetest."
+          (cd out && sha256sum *.apk | tee SHA256SUMS && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: device-test-roomynone
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
