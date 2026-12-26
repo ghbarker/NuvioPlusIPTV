@@ -68,4 +68,25 @@ class GuideGapCellsTest {
             assertTrue("hour $target", target * hour >= page.start)
         }
     }
+
+    @Test fun `a gap running over the edge of the page still leads to the show after it`() {
+        val hour = 60 * minute
+        val row = listOf(EpgProgram(0, hour, "Show 1"), EpgProgram(28 * hour, 29 * hour, "Show 2"))
+        val width = 3 * hour
+        var page = GuideTimeline.open(origin = 0, dayEnd = 24 * hour, now = 0, today = true, daysAhead = 3)
+        var at = hour
+        var target = 0L
+        var reached: EpgProgram? = null
+        for (press in 1..40) {
+            val cells = guideRowShows(row, page.start, page.end) + guideGapCells(row, page.start, page.start, page.end)
+            val next = adjacentGuideShow(cells, at, true, page.start, page.end)
+            if (next != null) {
+                reached = next
+                break
+            }
+            target += hour
+            page = guidePanPage(page, target, width, earliest = 0)
+        }
+        assertEquals("Show 2", reached?.title)
+    }
 }
