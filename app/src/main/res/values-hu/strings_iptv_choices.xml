@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhookok</string>
     <string name="choice_all_quality_rules">Minden minőségi szabály</string>
     <string name="sharing_other_title">Egyéb beállítások</string>
-    <string name="sharing_other_summary">Választások azokhoz a beállításokhoz, amelyeknél nincs \"Érvényes\" gomb</string>
+    <string name="sharing_other_summary">A Nuvio saját beállításai, amelyeket a Nuvio-fiók nem szinkronizál</string>
     <string name="choice_all_pages">Minden oldal és sorrendjük</string>
     <string name="choice_name_overlay">Csatornalista a képen</string>
     <string name="choice_name_overlay_details">Műsor megjelenítése a lista mellett</string>

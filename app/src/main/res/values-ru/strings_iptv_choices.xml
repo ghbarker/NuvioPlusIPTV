@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Вебхуки</string>
     <string name="choice_all_quality_rules">Все правила качества</string>
     <string name="sharing_other_title">Другие настройки</string>
-    <string name="sharing_other_summary">Выбор для настроек без кнопки «Применяется к»</string>
+    <string name="sharing_other_summary">Собственные настройки Nuvio, которые аккаунт Nuvio не синхронизирует</string>
     <string name="choice_all_pages">Все страницы и их порядок</string>
     <string name="choice_name_overlay">Список каналов поверх картинки</string>
     <string name="choice_name_overlay_details">Показывать программу рядом со списком</string>

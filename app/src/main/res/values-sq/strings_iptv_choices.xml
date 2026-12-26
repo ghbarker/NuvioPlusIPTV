@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook-et</string>
     <string name="choice_all_quality_rules">Të gjitha rregullat e cilësisë</string>
     <string name="sharing_other_title">Cilësime të tjera</string>
-    <string name="sharing_other_summary">Zgjedhje për cilësimet pa butonin \"Zbatohet për\"</string>
+    <string name="sharing_other_summary">Cilësimet e vetë Nuvio-s që një llogari Nuvio nuk i sinkronizon</string>
     <string name="choice_all_pages">Të gjitha faqet dhe renditja e tyre</string>
     <string name="choice_name_overlay">Lista e kanaleve mbi figurë</string>
     <string name="choice_name_overlay_details">Shfaq programin përbri listës</string>

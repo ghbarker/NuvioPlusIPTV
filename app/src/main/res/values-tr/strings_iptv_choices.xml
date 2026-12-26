@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook\'lar</string>
     <string name="choice_all_quality_rules">Tüm kalite kuralları</string>
     <string name="sharing_other_title">Diğer ayarlar</string>
-    <string name="sharing_other_summary">\"Geçerli olduğu yer\" düğmesi olmayan ayarların seçenekleri</string>
+    <string name="sharing_other_summary">Nuvio hesabının eşitlemediği, Nuvio\'nun kendi ayarları</string>
     <string name="choice_all_pages">Tüm sayfalar ve sıraları</string>
     <string name="choice_name_overlay">Görüntü üzerinde kanal listesi</string>
     <string name="choice_name_overlay_details">Listenin yanında yayın akışını göster</string>
