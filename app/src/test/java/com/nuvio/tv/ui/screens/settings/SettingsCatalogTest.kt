@@ -222,6 +222,8 @@ class SettingsCatalogTest {
                     if ("label =" in call || keys.size == 1) found += keys
                 }
                 Regex("R\\.string\\.\\w+ to \"(media:music/\\w+)\"").findAll(text).forEach { found += it.groupValues[1] }
+                Regex("choice = \"((?:profile|global|shared):[^\"]+)\"").findAll(text).forEach { found += it.groupValues[1].split(" ") }
+                Regex("CardDepthSurface\\.\\w+ to \"(profile:[^\"]+)\"").findAll(text).forEach { found += it.groupValues[1] }
                 Regex("choice = \"(\\w+)\"").findAll(text).forEach { found += "media:nutube/" + it.groupValues[1] }
             }
         assertEquals(found.intersect(known).sorted(), SETTINGS_WITH_A_BUTTON.sorted())
@@ -235,10 +237,10 @@ class SettingsCatalogTest {
         listOf("profile:layout_settings/home_catalog_order_keys", "profile:player_settings/skip_silence").forEach {
             assertEquals(it, false, it in listed)
         }
-        // It leaves these out.
-        listOf("profile:player_settings/night_mode", "profile:trailer_settings/trailer_allow_4k",
+        // It leaves these out, and no screen has a row for them.
+        listOf("profile:player_settings/audio_amplification_db",
             // Shared only if asked.
-            "profile:layout_settings/card_depth_enabled").forEach {
+            "profile:debrid_settings/stream_hdr_filter").forEach {
             assertEquals(it, true, it in listed)
         }
     }

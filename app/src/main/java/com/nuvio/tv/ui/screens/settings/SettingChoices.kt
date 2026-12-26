@@ -156,7 +156,8 @@ internal fun SettingChoices(viewModel: SharingViewModel = hiltViewModel(), conte
                     viewModel.run { setSyncAll(open.fields, false) }
                 }
                 if (open.fields.any { it.performance }) ChoiceNote(stringResource(R.string.choice_performance_note))
-                if (!cloud.enabled) ChoiceNote(stringResource(R.string.choice_sync_setup))
+                // Nuvio's account carries some of these itself; this app's sync setup says nothing about them.
+                if (!cloud.enabled && open.fields.any { !rules.handledByNuvio(it, active) }) ChoiceNote(stringResource(R.string.choice_sync_setup))
             }
         }
         SettingsDialogActionRow {
