@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Welche Geräte?</string>
     <string name="choice_applies_to">Gilt für</string>
     <string name="choice_change">Ändern, für wen %1$s gilt</string>
-    <string name="choice_sync_setup">Das wird wirksam, wenn die Synchronisierung zwischen Geräten aktiv ist. Siehe Profile und Synchronisierung.</string>
+    <string name="choice_sync_setup">"Das greift, sobald die Synchronisierung zwischen Geräten eingeschaltet ist. Siehe Profile, Sync &amp; Sicherung."</string>
     <string name="choice_main_profile_only">Nur das Hauptprofil kann „Alle Profile“ wählen.</string>
     <string name="choice_whole_page">Ganze Seite</string>
     <string name="choice_change_page">Ändern</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Beim Öffnen von Live-TV</string>
     <string name="extras_clock">Uhr</string>
     <string name="extras_changing_channels">Senderwechsel</string>
+    <string name="choice_devices_usual">"Manches nur auf diesem TV"</string>
+    <string name="choice_profiles_usual">"Manches je Profil"</string>
 </resources>

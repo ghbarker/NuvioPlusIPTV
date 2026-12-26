@@ -10,7 +10,7 @@
     <string name="choice_which_devices">哪些设备？</string>
     <string name="choice_applies_to">应用于</string>
     <string name="choice_change">更改 %1$s 的适用对象</string>
-    <string name="choice_sync_setup">开启设备间同步后生效。请参阅“个人资料与同步”。</string>
+    <string name="choice_sync_setup">"开启设备间同步后生效。请参阅“个人资料、同步和备份”。"</string>
     <string name="choice_main_profile_only">只有主个人资料可以选择“所有个人资料”。</string>
     <string name="choice_whole_page">整个页面</string>
     <string name="choice_change_page">更改</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">打开电视直播时</string>
     <string name="extras_clock">时钟</string>
     <string name="extras_changing_channels">换台</string>
+    <string name="choice_devices_usual">"部分仅限此电视"</string>
+    <string name="choice_profiles_usual">"部分按个人资料"</string>
 </resources>

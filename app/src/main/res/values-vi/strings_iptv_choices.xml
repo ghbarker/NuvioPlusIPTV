@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Thiết bị nào?</string>
     <string name="choice_applies_to">Áp dụng cho</string>
     <string name="choice_change">Đổi đối tượng của %1$s</string>
-    <string name="choice_sync_setup">Có hiệu lực khi bật đồng bộ giữa các thiết bị. Xem Hồ sơ và đồng bộ.</string>
+    <string name="choice_sync_setup">"Có hiệu lực khi bật đồng bộ giữa các thiết bị. Xem Hồ sơ, đồng bộ và sao lưu."</string>
     <string name="choice_main_profile_only">Chỉ hồ sơ chính mới chọn được Mọi hồ sơ.</string>
     <string name="choice_whole_page">Cả trang</string>
     <string name="choice_change_page">Đổi</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Khi mở TV trực tiếp</string>
     <string name="extras_clock">Đồng hồ</string>
     <string name="extras_changing_channels">Chuyển kênh</string>
+    <string name="choice_devices_usual">"Một số chỉ trên TV này"</string>
+    <string name="choice_profiles_usual">"Một số theo hồ sơ"</string>
 </resources>

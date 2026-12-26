@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Ποιες συσκευές;</string>
     <string name="choice_applies_to">Ισχύει για</string>
     <string name="choice_change">Αλλαγή για ποιον είναι: %1$s</string>
-    <string name="choice_sync_setup">Ισχύει όταν είναι ενεργός ο συγχρονισμός μεταξύ συσκευών. Δείτε Προφίλ και συγχρονισμός.</string>
+    <string name="choice_sync_setup">"Ισχύει όταν είναι ενεργός ο συγχρονισμός μεταξύ συσκευών. Δείτε Προφίλ, συγχρονισμός και αντίγραφα."</string>
     <string name="choice_main_profile_only">Μόνο το κύριο προφίλ μπορεί να επιλέξει Όλα τα προφίλ.</string>
     <string name="choice_whole_page">Όλη η σελίδα</string>
     <string name="choice_change_page">Αλλαγή</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Όταν ανοίγει η Ζωντανή TV</string>
     <string name="extras_clock">Ρολόι</string>
     <string name="extras_changing_channels">Αλλαγή καναλιών</string>
+    <string name="choice_devices_usual">"Μερικά μόνο σε αυτή την τηλεόραση"</string>
+    <string name="choice_profiles_usual">"Μερικά ανά προφίλ"</string>
 </resources>

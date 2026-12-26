@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Які пристрої?</string>
     <string name="choice_applies_to">Застосовується до</string>
     <string name="choice_change">Змінити, для кого %1$s</string>
-    <string name="choice_sync_setup">Набуває чинності, коли ввімкнено синхронізацію між пристроями. Див. «Профілі та синхронізація».</string>
+    <string name="choice_sync_setup">"Діє, коли ввімкнено синхронізацію між пристроями. Див. Профілі, синхронізація та копії."</string>
     <string name="choice_main_profile_only">Лише основний профіль може вибрати «Усі профілі».</string>
     <string name="choice_whole_page">Уся сторінка</string>
     <string name="choice_change_page">Змінити</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Під час відкриття Прямого ТБ</string>
     <string name="extras_clock">Годинник</string>
     <string name="extras_changing_channels">Перемикання каналів</string>
+    <string name="choice_devices_usual">"Частина лише на цьому телевізорі"</string>
+    <string name="choice_profiles_usual">"Частина для кожного профілю"</string>
 </resources>

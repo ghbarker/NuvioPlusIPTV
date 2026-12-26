@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Какие устройства?</string>
     <string name="choice_applies_to">Применяется к</string>
     <string name="choice_change">Изменить, для кого %1$s</string>
-    <string name="choice_sync_setup">Вступает в силу, когда включена синхронизация между устройствами. См. «Профили и синхронизация».</string>
+    <string name="choice_sync_setup">"Действует, когда включена синхронизация между устройствами. См. Профили, синхронизация и копии."</string>
     <string name="choice_main_profile_only">Только основной профиль может выбрать «Все профили».</string>
     <string name="choice_whole_page">Вся страница</string>
     <string name="choice_change_page">Изменить</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">При открытии Прямого эфира</string>
     <string name="extras_clock">Часы</string>
     <string name="extras_changing_channels">Переключение каналов</string>
+    <string name="choice_devices_usual">"Часть только на этом телевизоре"</string>
+    <string name="choice_profiles_usual">"Часть для каждого профиля"</string>
 </resources>

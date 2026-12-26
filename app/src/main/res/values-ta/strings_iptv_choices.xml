@@ -10,7 +10,7 @@
     <string name="choice_which_devices">எந்த சாதனங்கள்?</string>
     <string name="choice_applies_to">பொருந்தும் இடம்</string>
     <string name="choice_change">%1$s யாருக்கு என்பதை மாற்று</string>
-    <string name="choice_sync_setup">சாதனங்களுக்கு இடையே ஒத்திசைவு இயக்கத்தில் இருக்கும்போது இது செயல்படும். சுயவிவரங்கள் &amp; ஒத்திசைவு பார்க்கவும்.</string>
+    <string name="choice_sync_setup">"சாதனங்களுக்கிடையே ஒத்திசைவு இயக்கத்தில் இருக்கும்போது செயல்படும். சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு பார்க்கவும்."</string>
     <string name="choice_main_profile_only">எல்லா சுயவிவரங்களையும் முதன்மைச் சுயவிவரம் மட்டுமே தேர்வு செய்ய முடியும்.</string>
     <string name="choice_whole_page">முழுப் பக்கம்</string>
     <string name="choice_change_page">மாற்று</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">நேரலை TV திறக்கும்போது</string>
     <string name="extras_clock">கடிகாரம்</string>
     <string name="extras_changing_channels">சேனல் மாற்றுதல்</string>
+    <string name="choice_devices_usual">"சில இந்த TV-இல் மட்டும்"</string>
+    <string name="choice_profiles_usual">"சில ஒவ்வொரு சுயவிவரத்துக்கும்"</string>
 </resources>

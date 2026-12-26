@@ -10,7 +10,7 @@
     <string name="choice_which_devices">どのデバイス？</string>
     <string name="choice_applies_to">適用先</string>
     <string name="choice_change">%1$s の対象を変更</string>
-    <string name="choice_sync_setup">デバイス間の同期がオンのときに有効になります。「プロフィールと同期」をご覧ください。</string>
+    <string name="choice_sync_setup">"デバイス間の同期がオンのときに適用されます。「プロフィール・同期・バックアップ」を参照してください。"</string>
     <string name="choice_main_profile_only">「すべてのプロフィール」はメインプロフィールのみ選択できます。</string>
     <string name="choice_whole_page">ページ全体</string>
     <string name="choice_change_page">変更</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">ライブTVを開いたとき</string>
     <string name="extras_clock">時計</string>
     <string name="extras_changing_channels">チャンネルの切り替え</string>
+    <string name="choice_devices_usual">"一部はこのTVのみ"</string>
+    <string name="choice_profiles_usual">"一部はプロフィールごと"</string>
 </resources>
