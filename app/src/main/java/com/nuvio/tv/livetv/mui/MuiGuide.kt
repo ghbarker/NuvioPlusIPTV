@@ -207,8 +207,7 @@ internal fun MuiGuide(
     val nameW = when {
         wDp <= 0.dp -> NAME_W
         !settings.showChannelNames -> guideWidthWithoutNames(settings)
-        detailed -> (wDp * 0.34f).coerceIn(230.dp, 420.dp)
-        else -> (wDp * 0.26f).coerceIn(190.dp, 330.dp)
+        else -> guideNameColumnWidth(wDp, detailed, com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor)
     }
     val ppm = guidePixelsPerMinute((wDp - nameW).value, settings.guideTimeSlots).dp
     val ppmPx = with(density) { ppm.toPx() }
@@ -1450,7 +1449,8 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
             .padding(start = 8.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val numberAside = s.showChannelNumbers && (!s.showChannelNames || (s.twoLineChannelNames && !s.detailedGuideRows))
+        val twoLines = guideNamesOnTwoLines(s, com.nuvio.tv.livetv.modern.ModernPrefs.sizeFactor)
+        val numberAside = s.showChannelNumbers && (!s.showChannelNames || (twoLines && !s.detailedGuideRows))
         if (numberAside) {
             val numberWidth = if (s.showChannelNames) {
                 Modifier.widthIn(min = 28.dp).padding(end = 6.dp)
@@ -1468,7 +1468,7 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
         // Keep the separate badge position when the channel column is very narrow.
         val numberBadge = quality?.takeIf {
             s.showQualityBadges && s.showChannelNames && s.showChannelNumbers &&
-                !s.twoLineChannelNames && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
+                !twoLines && !s.detailedGuideRows && (nameW >= 260.dp || !s.showChannelLogos)
         }
         if (s.showChannelNames) Column(Modifier.weight(1f)) {
             when {
@@ -1478,7 +1478,7 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
                     val sub = listOfNotNull(label.second, ch.number.takeIf { s.showChannelNumbers }?.toString()).joinToString(" · ")
                     if (sub.isNotBlank()) MuiText(sub, size = 13, color = Mui.Dim)
                 }
-                s.twoLineChannelNames -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
+                twoLines -> MuiText(ch.name, size = 16, weight = FontWeight.Bold, color = nameColor, maxLines = 2)
                 else -> {
                     MuiText(ch.name, size = 17, weight = FontWeight.Bold, color = nameColor, marquee = focused)
                     if (numberBadge != null) {
@@ -1516,6 +1516,21 @@ internal fun GuideNameCell(ch: LiveChannel, s: com.nuvio.tv.livetv.model.LiveTvS
         }
     }
 }
+
+/**
+ * The channel column's width when names show. A bigger Interface size lays the guide out on fewer
+ * design dp while the text keeps its design size, so the column takes a bigger share there, or names
+ * are cut to a few letters.
+ */
+internal fun guideNameColumnWidth(width: Dp, detailed: Boolean, sizeFactor: Float): Dp {
+    val grow = sizeFactor.coerceAtLeast(1f)
+    return if (detailed) (width * (0.34f * grow).coerceAtMost(0.40f)).coerceIn(230.dp, 420.dp)
+    else (width * (0.26f * grow)).coerceIn(190.dp, 330.dp)
+}
+
+/** Names wrap to a second line when the setting says so, and always at a bigger Interface size. */
+internal fun guideNamesOnTwoLines(s: com.nuvio.tv.livetv.model.LiveTvSettings, sizeFactor: Float): Boolean =
+    s.twoLineChannelNames || sizeFactor > 1f
 
 // Reserve the same enabled slots for every channel so the programme grid stays aligned.
 internal fun guideWidthWithoutNames(s: com.nuvio.tv.livetv.model.LiveTvSettings): Dp =
@@ -1995,10 +2010,14 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
 
 /**
  * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over
- * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it.
+ * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it. The small
+ * header's row of times is 4 dp shorter, which brings the marker 2 dp closer.
  */
-internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection): Dp =
-    if (direction == androidx.compose.ui.unit.LayoutDirection.Rtl) 11.dp else 21.dp
+internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection, smallHeader: Boolean): Dp = when {
+    direction == androidx.compose.ui.unit.LayoutDirection.Rtl -> 11.dp
+    smallHeader -> 19.dp
+    else -> 21.dp
+}
 
 /**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
@@ -2153,7 +2172,7 @@ private fun GuideInfoPanel(
             // Use the space reserved at the end of the toolbar above. Keep the bottom
             // on the info panel baseline so the timeline never loses a channel row.
             Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current))
+                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current, small))
                 .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {
