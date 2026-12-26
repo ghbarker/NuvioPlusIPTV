@@ -32,4 +32,6 @@
     <string name="extras_replays">Replays</string>
     <string name="extras_sync_heading">Sync</string>
     <string name="extras_sources">Sources</string>
+    <string name="extras_webhooks">Webhooks</string>
+    <string name="choice_all_quality_rules">All quality rules</string>
 </resources>

@@ -155,7 +155,7 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
             ExtrasPage(SettingsCategory.VPN, VpnR.string.vpn_profiles_title),
             live(R.string.extras_connection_help, LiveTvPage.MAIN, "connection", "help"),
             moved(SettingsCategory.LIVE_TV, R.string.tv_setup_title, "tv_setup") { TvSetupSettingsPage() },
-            moved(SettingsCategory.LIVE_TV, R.string.webhook_title, "webhooks") { WebhookSettingsPage() },
+            moved(SettingsCategory.LIVE_TV, R.string.extras_webhooks, "webhooks") { WebhookSettingsPage() },
         )
     ),
     ExtrasGroup(
@@ -259,7 +259,11 @@ internal fun ExtrasPaneHost(
     first: FocusRequester?,
     page: @Composable (SettingsCategory) -> Unit,
 ) {
-    val jump = LocalSettingsSearchJump.current
+    // A search that finds no row to land on is dropped after a moment; the heading it opened stays.
+    val current = LocalSettingsSearchJump.current
+    val asked = remember(opened) { arrayOfNulls<SettingsSearchJump>(1) }
+    if (current != null) asked[0] = current
+    val jump = asked[0]
     val place = if (opened in EXTRAS_PAGES) {
         remember(opened, jump, available) {
             // A link into Profiles & Sync says which part it wants.
