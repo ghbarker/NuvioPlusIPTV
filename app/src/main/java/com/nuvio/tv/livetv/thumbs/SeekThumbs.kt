@@ -271,6 +271,12 @@ object SeekThumbs {
         return s.frame(positionMs, reach)
     }
 
+    /** Whether this spot's own picture is already made (in memory or saved), loaded yet or not. */
+    fun made(owner: Owner, positionMs: Long): Boolean {
+        val s = synchronized(sessions) { sessions[owner] } ?: return false
+        return s.made(positionMs)
+    }
+
     /**
      * The clock time the seek bar's pictures count from, for Live TV's rewind buffer (null for
      * everything else, which counts from the start of the bar).
@@ -404,6 +410,11 @@ object SeekThumbs {
             target = index(positionMs)
             lastSeekAt = SystemClock.elapsedRealtime()
             synchronized(lock) { lock.notifyAll() }
+        }
+
+        fun made(positionMs: Long): Boolean {
+            val i = index(positionMs)
+            return state[i] == 1.toByte() || memory.get(memKey(i)) != null
         }
 
         fun frame(positionMs: Long, reach: Int): Bitmap? {
