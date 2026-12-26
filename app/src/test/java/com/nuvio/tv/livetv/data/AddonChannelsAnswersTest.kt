@@ -56,4 +56,32 @@ class AddonChannelsAnswersTest {
             assertFalse("Error" in out)
         }
     }
+
+    @Test fun `an empty page after a full one is asked for again, a short list is not`() = runBlocking {
+        MockWebServer().use { server ->
+            val asked = java.util.Collections.synchronizedList(ArrayList<String>())
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.path.orEmpty()
+                    val again = path in asked
+                    asked += path
+                    val body = when {
+                        path.endsWith("/manifest.json") ->
+                            """{"catalogs":[{"type":"tv","id":"all","name":"Channels","extra":[{"name":"skip"}]}]}"""
+                        // Two a page; the third page fails once, as an empty one.
+                        "skip=2" in path -> """{"metas":[{"id":"c","name":"Three"},{"id":"d","name":"Four"}]}"""
+                        "skip=4" in path && again -> """{"metas":[{"id":"e","name":"Five"}]}"""
+                        "skip=" in path -> """{"metas":[]}"""
+                        else -> """{"metas":[{"id":"a","name":"One"},{"id":"b","name":"Two"}]}"""
+                    }
+                    return MockResponse().setBody(body)
+                }
+            }
+            val out = StringBuilder()
+            AddonChannels.download(PlaylistSource("one", "List", server.url("/manifest.json").toString(), addonCatalog = "all", addonType = "tv"), out)
+            assertEquals(5, out.lines().count { it.startsWith("#EXTINF") })
+            // The end after a short page is taken at once.
+            assertEquals(1, asked.count { "skip=5" in it })
+        }
+    }
 }

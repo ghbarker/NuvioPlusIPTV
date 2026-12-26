@@ -64,8 +64,6 @@ object AddonChannels {
     private const val PARALLEL = 4
     /** Times one background request is sent again after "too many requests" before giving up. */
     private const val BUSY_TRIES = 6
-    /** A page with at least this many channels, as many as any other, may not be the last one. */
-    private const val FULL_PAGE = 50
     /** Pauses before an empty page that followed a full one is asked for again. */
     private val EMPTY_AGAIN_MS = longArrayOf(5_000L, 15_000L)
     /** AIOStreams answers an error as a normal list holding one made-up entry with such an id. */
@@ -330,12 +328,14 @@ object AddonChannels {
             val metas = json.optJSONArray("metas") ?: json.optJSONArray("metasDetailed") ?: JSONArray()
             // An add-on that passes on another's list (AIOStreams) answers an empty page when the
             // other one fails or is busy, which looks like the end. After a full page, ask again.
-            if (metas.length() == 0 && lastSize >= FULL_PAGE && lastSize >= fullest.get() && emptyAgain < EMPTY_AGAIN_MS.size) {
+            // [fullest] is the add-on's page size, known once a page of that size had more after it.
+            val full = fullest.get()
+            if (metas.length() == 0 && full > 0 && lastSize >= full && emptyAgain < EMPTY_AGAIN_MS.size) {
                 kotlinx.coroutines.delay(EMPTY_AGAIN_MS[emptyAgain++])
                 continue
             }
+            if (metas.length() > 0) fullest.accumulateAndGet(lastSize, ::maxOf)
             lastSize = metas.length()
-            fullest.accumulateAndGet(lastSize, ::maxOf)
             var added = 0
             for (i in 0 until metas.length()) {
                 val m = metas.optJSONObject(i) ?: continue
