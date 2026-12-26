@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Zatiaľ nestiahnuté"</string>
     <string name="iptv_settings_updating">"Aktualizuje sa…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Živá TV je vypnuté"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Sprievodca, jeho riadok v časti Domov a všetko ostatné z Živá TV je vypnuté. Zapína a vypína sa v časti Nastavenia → Menu a funkcie."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Sprievodca, jeho rad na Domov a všetko ostatné zo živej TV je vypnuté. Zapína a vypína sa v Nastavenia › Živá TV a doplnky › Domov a ponuka."</string>
     <string name="iptv_settings_turn_on">"Zapnúť"</string>
     <string name="iptv_settings_import_from_google_drive">"Importovať z Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Vaša záloha z Google Drive sa spojí s nastavením tohto televízora a uloží sa. Z vášho Google Drive sa nič nevymaže."</string>
