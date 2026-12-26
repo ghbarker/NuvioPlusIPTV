@@ -760,15 +760,15 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /**
-     * Switches from a channel that won't play to another one with the same name (a different
-     * group or playlist: "US: ESPN HD" / "ESPN Backup"), other playlists first. Each one is tried
+     * Switches from a channel that won't play to another copy of it (a different group or
+     * playlist: "US: ESPN HD" / "ESPN Backup"), its own country and other playlists first. Each one is tried
      * once; when none are left it stops and the channel shows its error as before.
      */
     private fun switchToBackup(failedKey: String, canTry: (LiveChannel) -> Boolean): Boolean {
         if (!settings.value.autoBackupChannel) return false
         val failed = playback.playingChannel?.takeIf { it.key == failedKey }
             ?: channelByKey(failedKey) ?: return false
-        val pick = backupsFor(failed).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
+        val pick = copiesOf(failed, automatic = true).firstOrNull { it.key != failedKey && canTry(it) } ?: return false
         com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${failed.name} won't play: switched to ${pick.name} (${pick.group})")
         com.nuvio.tv.livetv.record.LiveTvNotice.show(string(R.string.iptv_guide_backup_switched, failed.name, pick.name, pick.group))
         previewBackup(pick, failed)
@@ -776,33 +776,35 @@ class LiveTvViewModel @Inject constructor(
     }
 
     /**
-     * The bar's backup button: [ch] first, then every other channel with the same name (quality and
-     * backup notes ignored, see [backupName]), other playlists first. Hidden channels and groups are
-     * included; locked groups and other local stations ("FOX (WNYW)" vs "FOX (KTTV)") are not.
+     * The bar's backup button: [ch] first, then every other copy of it (see [ChannelFamilies]):
+     * its own country first. Hidden channels and groups are included; locked groups are not.
      * Empty when there are no others.
      */
     fun backupsFor(ch: LiveChannel): List<LiveChannel> {
-        val baseKey = ChannelPlacement.baseKeyOf(ch.key)
-        uiState.value.stations?.let { stations ->
-            val feeds = stations.backups(ch.key) ?: return emptyList()
-            val others = feeds.filter { it.key != baseKey && guideBackupLanguage(it) }
-                .mapNotNull { channelByKey(it.key) }.filter(::canOfferAsBackup)
-            return if (others.isEmpty()) emptyList() else listOf(ch) + others
-        }
-        val candidates = hooks.backupCandidates(ch.name)
-        if (candidates.isEmpty()) return emptyList()
-        val s = settings.value
-        val locked = userState.value.lockedGroups
-        val note = stationNote(ch.name)
-        val others = candidates.asSequence()
-            .filter { it.key != baseKey }
-            .filter(::guideBackupLanguage)
-            .filter { c -> val b = stationNote(c.name); note == null || b == null || note == b }
-            .filter { !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, locked) }
-            .distinctBy { it.key }
-            .sortedBy { if (it.sourceId != ch.sourceId) 0 else 1 }
-            .toList()
+        val others = copiesOf(ch, automatic = false)
         return if (others.isEmpty()) emptyList() else listOf(ch) + others
+    }
+
+    private fun copiesOf(ch: LiveChannel, automatic: Boolean): List<LiveChannel> {
+        val key = ChannelPlacement.baseKeyOf(ch.key)
+        val stations = uiState.value.stations
+        val families = stations?.families ?: hooks.channelFamilies() ?: return emptyList()
+        val ranking = com.nuvio.tv.livetv.model.BackupOrder.ranking(settings.value)
+        val order: (List<LiveChannel>) -> List<LiveChannel> = { list ->
+            when {
+                // With grouping on, the order the guide already ranked them in.
+                stations != null -> {
+                    val position = stations.backups(key).orEmpty().withIndex().associate { it.value.key to it.index }
+                    list.sortedBy { position[it.key] }
+                }
+                ranking != null -> ranking.sortedChannels(list)
+                else -> list.sortedBy { if (it.sourceId != ch.sourceId) 0 else 1 }
+            }
+        }
+        val copies = if (automatic) families.automatic(key, order) else families.backups(key, order)
+        return copies.filter(::guideBackupLanguage)
+            .mapNotNull { channelByKey(it.key) ?: if (stations == null) hooks.shown(it) else null }
+            .filter(::canOfferAsBackup)
     }
 
     private fun guideBackupLanguage(ch: LiveChannel): Boolean {
@@ -1850,7 +1852,12 @@ class LiveTvViewModel @Inject constructor(
         titleFixes.fixes.value[com.nuvio.tv.livetv.data.TitleMatchFixes.recordingKey(title)]
 
     /** The poster of the title picked with Fix match for this name, if one is set. */
-    private fun fixedPoster(title: String): String? = fixFor(title)?.meta?.let { it.rawPosterUrl ?: it.poster }
+    private suspend fun fixedPoster(title: String): String? = fixFor(title)?.let { posterResolver.posterOf(it) }
+
+    /** A 24/7 match's poster: your poster provider's for a show or film; collections and people keep TMDB's. */
+    private suspend fun posterOf(match: com.nuvio.tv.livetv.data.LiveTv247Matcher.Match): String =
+        if (match.tmdbId <= 0) match.poster
+        else posterResolver.withProvider(match.poster, "tmdb:${match.tmdbId}", null, match.kind)
 
     /** Shows and movies for the Fix match search. */
     suspend fun searchMatches(text: String, series: Boolean?, year: Int?) = titleFixes.search(text, series, year)
@@ -1889,7 +1896,7 @@ class LiveTvViewModel @Inject constructor(
         val full = if (program != null && channel != null) details(channel.key, program) else program
         val show = if (full != null && channel != null) channelShow(channel, full) else null
         // A 24/7 channel named after a show, with only episode names in its guide: the show's poster.
-        if (show != null) show.poster
+        if (show != null) posterOf(show)
         // "S4.E26 · The Maid": an episode's name, never looked up as a title. The channel's show if it's
         // a 24/7 channel; otherwise none, and the guide's own image is used.
         else if (com.nuvio.tv.livetv.data.LiveTvPosterResolver.isEpisodeTitle(programTitle)) channel?.let { channelPoster(it, urgent = urgent) }
@@ -2009,7 +2016,7 @@ class LiveTvViewModel @Inject constructor(
         if (!com.nuvio.tv.livetv.data.LiveTvPosterResolver.is247(channel)) return null
         // TMDB first (a show, a film series' collection cover, an actor's photo or a film);
         // your addons' catalogs if TMDB has nothing by that name.
-        matcher247.match(channel, showNames247(channel, program?.title))?.let { return it.poster }
+        matcher247.match(channel, showNames247(channel, program?.title))?.let { return posterOf(it) }
         val hint = com.nuvio.tv.livetv.data.LiveTvPosterResolver.TypeHint(
             com.nuvio.tv.livetv.data.LiveTvPosterResolver.Kind.SERIES,
             strong = false,
@@ -2190,7 +2197,11 @@ class LiveTvViewModel @Inject constructor(
         prefs.setChannelNumber(channel.key, number?.takeIf { it != original })
     }
 
-    fun renameGroup(groupId: String, name: String?) = viewModelScope.launch { prefs.setGroupName(groupId, name) }
+    fun renameGroup(groupId: String, name: String?) = viewModelScope.launch {
+        // A locked group stays locked under its new name.
+        if (renameNeedsOwnLock(groupId, name, settings.value, userState.value)) prefs.setGroupLocked(groupId, true)
+        prefs.setGroupName(groupId, name)
+    }
 
     /** Playlist id -> name, for the playlist headings in the group list. */
     val playlistNames: StateFlow<Map<String, String>> = prefs.playlists

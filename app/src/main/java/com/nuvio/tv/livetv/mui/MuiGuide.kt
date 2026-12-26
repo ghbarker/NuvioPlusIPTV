@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
@@ -1181,6 +1183,38 @@ internal fun MuiGuide(
                                         }
                                     }
                                 }
+                                // A guide update can replace the show the highlight is on. Its cell is gone, so
+                                // the highlight goes to the show that takes its place (and the info panel with
+                                // it), here in the same composition, before a toolbar button can take it.
+                                val replaced by remember(ch.key, list, start, windowEnd) {
+                                    androidx.compose.runtime.derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
+                                        selected?.let { (row, show) ->
+                                            row.key == ch.key && show != null &&
+                                                guideSelectionAfterUpdate(list, show, nav.anchor, start, windowEnd) != show
+                                        } == true
+                                    }
+                                }
+                                if (replaced) {
+                                    val from = selected
+                                    val old = from?.second
+                                    if (from != null && old != null) {
+                                        val next = guideSelectionAfterUpdate(list, old, nav.anchor, start, windowEnd)
+                                        // A menu opened on the old cell holds its focus target, to hand the highlight
+                                        // back when it closes: the new cell takes that target over.
+                                        if (next?.startMs != old.startMs) reqs.move(cellKey(ch, old), cellKey(ch, next))
+                                        // The same start time is the same cell: the highlight is still on it.
+                                        val move = next?.startMs != old.startMs && !onName && !groupsOpen && rowsFocused
+                                        val requester = if (move) reqFor(cellKey(ch, next)) else null
+                                        androidx.compose.runtime.SideEffect {
+                                            if (selected !== from) return@SideEffect
+                                            selected = from.first to next
+                                            if (requester != null) {
+                                                nav.vertical = true
+                                                if (!runCatching { requester.requestFocus() }.getOrDefault(false)) nav.vertical = false
+                                            }
+                                        }
+                                    }
+                                }
                                 if (inWindow.isEmpty()) {
                                     // Nothing listed: the channel's name, so you can see what the row is (as in the classic guide);
                                     // dimmed like a past show, except 24/7 channels, whose names say what's on.
@@ -1336,9 +1370,9 @@ internal fun MuiGuideShowMenu(
                 })
             }
             if (p != null) {
-                add(MuiItem(stringResource(R.string.iptv_guide_program_info)) { onHandOff(); onProgramInfo(p) })
+                add(MuiItem(stringResource(R.string.iptv_guide_program_info), icon = Icons.Filled.Info) { onHandOff(); onProgramInfo(p) })
                 if (real && vm.canFixMatch(p, ch)) {
-                    add(MuiItem(stringResource(R.string.iptv_od_fix_match)) { onHandOff(); onFixMatch(p) })
+                    add(MuiItem(stringResource(R.string.iptv_od_fix_match), icon = Icons.Filled.Image) { onHandOff(); onFixMatch(p) })
                 }
                 val record = if (vm.scheduler.isScheduled(ch.key, p)) R.string.livetv_backups_cancel_recording else R.string.mui_record
                 if (real && p.stopMs > now) add(MuiItem(stringResource(record), icon = Icons.Filled.FiberManualRecord) {
@@ -1908,6 +1942,22 @@ internal fun GuideCell(
 }
 
 /**
+ * The show the highlight should be on after its row's listings were read again: [selected] itself while it is
+ * still listed (or belongs to hours not shown, between [start] and [end]), the new record of a show starting when
+ * it did, else the one taking its place: on at [at] (the time you were on, kept within the old show), or the
+ * nearest to it. Null when the row has nothing left in these hours.
+ */
+internal fun guideSelectionAfterUpdate(row: List<EpgProgram>, selected: EpgProgram, at: Long, start: Long, end: Long): EpgProgram? {
+    if (selected.stopMs <= start || selected.startMs >= end) return selected
+    val time = at.coerceIn(selected.startMs, maxOf(selected.startMs, selected.stopMs - 1))
+    // A show split in two starts when it did, but its first part may be over by the time you were on.
+    row.firstOrNull { it.startMs == selected.startMs && it.stopMs > time }?.let { return it }
+    val shown = row.filter { it.stopMs > start && it.startMs < end }
+    return shown.firstOrNull { time >= it.startMs && time < it.stopMs }
+        ?: shown.minByOrNull { if (time < it.startMs) it.startMs - time else time - it.stopMs }
+}
+
+/**
  * Short guide listings have no description in memory: a moment after a show is highlighted (no lookup for every
  * show passed while moving quickly), its description and cast are read from the stored guide; for a 24/7 channel
  * with no real listing, what the channel plays (its show's description from TMDB or your add-ons), as the classic
@@ -1916,6 +1966,10 @@ internal fun GuideCell(
 /** [show] as the guide lists it now. An update can replace it with another that starts at the same time. */
 internal fun currentListing(show: EpgProgram?, shows: List<EpgProgram>): EpgProgram? =
     if (show == null) null else shows.firstOrNull { it.startMs == show.startMs } ?: show
+
+/** The show a menu opened on [show] is about, now that its row reads [row]. */
+internal fun guideMenuShow(row: List<EpgProgram>, show: EpgProgram, now: Long): EpgProgram =
+    if (show in row) show else guideSelectionAfterUpdate(row, show, now, show.startMs, show.stopMs) ?: show
 
 internal data class MuiShowInfo(val program: EpgProgram?, val description: String?, val about: String?)
 
@@ -1938,6 +1992,13 @@ internal fun rememberMuiShowInfo(vm: LiveTvViewModel, ch: LiveChannel?, p: EpgPr
             )
         }.value
     }
+
+/**
+ * How far the preview picture reaches down into the row of times. In Arabic and Hebrew the picture is on the left, over
+ * the current time's red marker, so there it ends higher up (and is that much smaller) to keep clear of it.
+ */
+internal fun guidePreviewDrop(direction: androidx.compose.ui.unit.LayoutDirection): Dp =
+    if (direction == androidx.compose.ui.unit.LayoutDirection.Rtl) 11.dp else 21.dp
 
 /**
  * The guide's info panel across the top (Guide board): the show's poster (Show posters on; the channel's logo
@@ -2092,7 +2153,7 @@ private fun GuideInfoPanel(
             // Use the space reserved at the end of the toolbar above. Keep the bottom
             // on the info panel baseline so the timeline never loses a channel row.
             Modifier.width(previewWidth).fillMaxHeight().wrapContentHeight(Alignment.Bottom, unbounded = true)
-                .offset(y = 21.dp)
+                .offset(y = guidePreviewDrop(androidx.compose.ui.platform.LocalLayoutDirection.current))
                 .aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)
                 .onGloballyPositioned { onPreviewRect(it.boundsInWindow()) }
         ) {

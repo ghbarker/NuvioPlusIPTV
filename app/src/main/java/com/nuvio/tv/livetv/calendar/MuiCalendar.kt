@@ -3,6 +3,9 @@
 package com.nuvio.tv.livetv.calendar
 
 import com.nuvio.tv.livetv.mui.muiScreenBackground
+import com.nuvio.tv.livetv.mui.muiStep
+import com.nuvio.tv.livetv.mui.rememberMuiSteps
+import com.nuvio.tv.livetv.mui.MuiGlowRoom
 import com.nuvio.tv.livetv.mui.MuiRowScroll
 import com.nuvio.tv.livetv.mui.rightEdgeFade
 import androidx.compose.material.icons.filled.Check
@@ -510,7 +513,7 @@ private fun MuiCalBanner(
         }
         Box(
             Modifier.fillMaxSize().background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                startToEndGradient(
                     0f to Mui.Card, 0.36f to Mui.Card.copy(alpha = 0.9f), 0.62f to Mui.Card.copy(alpha = 0.35f), 1f to Mui.Card.copy(alpha = 0.05f)
                 )
             )
@@ -652,7 +655,7 @@ internal fun MuiAgenda(
                 item(key = "rail|" + rail.label) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MuiText(rail.label, size = 16, strong = true, modifier = Modifier.padding(start = 2.dp))
-                        MuiRowScroll(0.dp) {
+                        MuiRowScroll(MuiGlowRoom) {
                             LazyRow(
                                 Modifier.fillMaxWidth().muiGlowRoom().keepFocusIn(right = true),
                                 state = rowStates[r],
@@ -854,9 +857,11 @@ internal fun MuiMonth(
     val start = firstDay.minusDays(((firstDay.dayOfWeek.value - firstDow.value + 7) % 7).toLong())
     val weeks = ((ChronoUnit.DAYS.between(start, firstDay) + shown.lengthOfMonth() + 6) / 7).toInt().coerceIn(4, 6)
     val perCell = if (weeks >= 6) 2 else 3
+    // Up from the last days of the week goes to the month's ‹ › buttons, not past them to the tabs.
+    val steps = rememberMuiSteps()
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.muiStep(steps, 0), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MuiNavButton(Icons.Default.ChevronLeft, Modifier.focusRequester(prevFocus)) { shown = shown.minusMonths(1) }
                 MuiText(shown.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale)), size = 17, strong = true)
                 MuiNavButton(Icons.Default.ChevronRight) { shown = shown.plusMonths(1) }
@@ -872,7 +877,7 @@ internal fun MuiMonth(
                     )
                 }
             }
-            Column(Modifier.weight(1f).fillMaxWidth().keepFocusIn(down = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.muiStep(steps, 1, free = true).weight(1f).fillMaxWidth().keepFocusIn(down = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (w in 0 until weeks) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (d in 0 until 7) {
