@@ -107,7 +107,8 @@ private fun SeekrKeyDialog(hasKey: Boolean, onDone: () -> Unit) {
         val ip = DeviceIpAddress.get(context)
         if (ip == null) { message = R.string.error_network_required; return }
         val main = Handler(Looper.getMainLooper())
-        val running = server ?: SeekrKeyServer.start(context) { key -> main.post { store(key) } }
+        // A moment before the dialog (and with it the page) closes, so the phone gets its answer.
+        val running = server ?: SeekrKeyServer.start(context) { key -> main.postDelayed({ store(key) }, 1_000L) }
         if (running == null) { message = R.string.error_server_ports_unavailable; return }
         server = running
         address = "http://$ip:${running.listeningPort}${running.path}"
