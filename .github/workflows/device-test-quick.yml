@@ -1,7 +1,7 @@
 name: Device test APK, not shrunk
 on:
   push:
-    branches: [ci/device-test-quick]
+    branches: [ci/device-test-longnames]
 permissions:
   contents: read
 jobs:
