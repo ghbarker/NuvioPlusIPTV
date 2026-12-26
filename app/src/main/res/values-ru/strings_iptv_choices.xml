@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Другие настройки</string>
     <string name="sharing_other_summary">Выбор для настроек без кнопки «Применяется к»</string>
     <string name="choice_all_pages">Все страницы и их порядок</string>
+    <string name="choice_name_overlay">Список каналов поверх картинки</string>
+    <string name="choice_name_overlay_details">Показывать программу рядом со списком</string>
+    <string name="choice_name_browse_names">Переключать каналы из списка названий</string>
+    <string name="choice_name_replay_links">Тип ссылки на повтор: %1$s</string>
+    <string name="choice_name_replay_links_title">Тип ссылки на повтор</string>
+    <string name="choice_name_leagues_from">Лиги из</string>
+    <string name="choice_name_simple_cards">Простые карточки матчей</string>
+    <string name="choice_keep_open_hint">Список каналов поверх картинки, Запасные каналы и Мультипросмотр: OK на другом канале переключает на него, а список остаётся открытым, чтобы листать дальше. OK на текущем канале или «Назад» закрывает его.</string>
+    <string name="extras_when_live_opens">При открытии Прямого эфира</string>
+    <string name="extras_clock">Часы</string>
+    <string name="extras_changing_channels">Переключение каналов</string>
 </resources>
