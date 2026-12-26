@@ -35,7 +35,7 @@
     <string name="extras_webhooks">வெப்ஹூக்குகள்</string>
     <string name="choice_all_quality_rules">எல்லா தர விதிகள்</string>
     <string name="sharing_other_title">பிற அமைப்புகள்</string>
-    <string name="sharing_other_summary">Nuvio கணக்கு ஒத்திசைக்காத Nuvio-வின் சொந்த அமைப்புகள்</string>
+    <string name="sharing_other_summary">இந்த Nuvio அமைப்புகளை எந்தச் சாதனங்களும் சுயவிவரங்களும் பெற வேண்டும் என்று தேர்வு செய்யவும்</string>
     <string name="choice_all_pages">எல்லாப் பக்கங்களும் அவற்றின் வரிசையும்</string>
     <string name="choice_name_overlay">படத்தின் மேல் சேனல் பட்டியல்</string>
     <string name="choice_name_overlay_details">பட்டியலுக்கு அருகில் நிகழ்ச்சி நிரலைக் காட்டு</string>

@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook\'ai</string>
     <string name="choice_all_quality_rules">Visos kokybės taisyklės</string>
     <string name="sharing_other_title">Kiti nustatymai</string>
-    <string name="sharing_other_summary">Paties „Nuvio“ nustatymai, kurių „Nuvio“ paskyra nesinchronizuoja</string>
+    <string name="sharing_other_summary">Pasirinkite, kurie įrenginiai ir profiliai gauna šiuos „Nuvio“ nustatymus</string>
     <string name="choice_all_pages">Visi puslapiai ir jų tvarka</string>
     <string name="choice_name_overlay">Kanalų sąrašas ant vaizdo</string>
     <string name="choice_name_overlay_details">Rodyti programą šalia sąrašo</string>

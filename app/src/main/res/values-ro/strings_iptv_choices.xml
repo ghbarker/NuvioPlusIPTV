@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhookuri</string>
     <string name="choice_all_quality_rules">Toate regulile de calitate</string>
     <string name="sharing_other_title">Alte setări</string>
-    <string name="sharing_other_summary">Setările proprii Nuvio pe care un cont Nuvio nu le sincronizează</string>
+    <string name="sharing_other_summary">Alege ce dispozitive și profiluri primesc aceste setări Nuvio</string>
     <string name="choice_all_pages">Toate paginile și ordinea lor</string>
     <string name="choice_name_overlay">Lista de canale peste imagine</string>
     <string name="choice_name_overlay_details">Arată programul lângă listă</string>
