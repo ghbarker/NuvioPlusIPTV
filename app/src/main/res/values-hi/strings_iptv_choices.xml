@@ -35,7 +35,7 @@
     <string name="extras_webhooks">वेबहुक</string>
     <string name="choice_all_quality_rules">सभी क्वालिटी नियम</string>
     <string name="sharing_other_title">अन्य सेटिंग</string>
-    <string name="sharing_other_summary">Nuvio की अपनी सेटिंग, जिन्हें Nuvio खाता सिंक नहीं करता</string>
+    <string name="sharing_other_summary">चुनें कि ये Nuvio सेटिंग किन डिवाइसों और प्रोफ़ाइल को मिलें</string>
     <string name="choice_all_pages">सभी पेज और उनका क्रम</string>
     <string name="choice_name_overlay">तस्वीर के ऊपर चैनल सूची</string>
     <string name="choice_name_overlay_details">सूची के साथ कार्यक्रम दिखाएँ</string>

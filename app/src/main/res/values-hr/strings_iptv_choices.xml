@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhookovi</string>
     <string name="choice_all_quality_rules">Sva pravila kvalitete</string>
     <string name="sharing_other_title">Ostale postavke</string>
-    <string name="sharing_other_summary">Vlastite postavke Nuvija koje Nuvio račun ne sinkronizira</string>
+    <string name="sharing_other_summary">Odaberite koji uređaji i profili dobivaju ove Nuvio postavke</string>
     <string name="choice_all_pages">Sve stranice i njihov redoslijed</string>
     <string name="choice_name_overlay">Popis kanala preko slike</string>
     <string name="choice_name_overlay_details">Prikaži raspored uz popis</string>

@@ -1051,6 +1051,8 @@ private fun SettingsDetailPane(
     onNavigateToWatchParty: () -> Unit,
 ) {
     CompositionLocalProvider(LocalSettingsSearchJump provides searchJump) {
+    // Gives the rows on Nuvio's own pages their "Applies to" button.
+    SettingChoices {
     extrasHost(selectedCategory) { selectedCategory ->
     when (selectedCategory) {
         SettingsCategory.SEARCH -> searchPane()
@@ -1265,6 +1267,7 @@ private fun SettingsDetailPane(
                 null
             }
         )
+    }
     }
     }
 }
