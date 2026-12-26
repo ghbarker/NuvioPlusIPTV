@@ -5,6 +5,8 @@ package com.nuvio.tv.livetv.ui
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
@@ -80,5 +82,26 @@ class TextInputDialogFocusTest {
         box().performKeyInput { pressKey(Key.Back) }
         val after = focused()
         assertEquals("after Back ($after, closed $dismissed times)", true, after == "box" || after == "Save")
+    }
+
+    /** Whatever the TV does when its keyboard closes, the highlight can't be put on Cancel from the box. */
+    @Test
+    fun `cancel cannot take the highlight from the box`() {
+        show()
+        compose.onNodeWithText("Cancel").performSemanticsAction(SemanticsActions.RequestFocus)
+        assertEquals("box", focused())
+    }
+
+    @Test
+    fun `cancel is still reached from the confirm button`() {
+        show()
+        box().performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText("Save").performKeyInput { pressKey(Key.DirectionRight) }
+        assertEquals("Cancel", focused())
+        compose.onNodeWithText("Cancel").performKeyInput { pressKey(Key.DirectionLeft) }
+        assertEquals("Save", focused())
+        compose.onNodeWithText("Save").performKeyInput { pressKey(Key.DirectionRight) }
+        compose.onNodeWithText("Cancel").performKeyInput { pressKey(Key.DirectionUp) }
+        assertEquals("box", focused())
     }
 }
