@@ -80,7 +80,7 @@ class ProfileSettingsPluginSyncTest {
     }
 
     @Test
-    fun `ambient mode choices restore after app data is cleared`() = runTest(dispatcher) {
+    fun `ambient mode choices restore after app data is cleared while its switch stays with this TV`() = runTest(dispatcher) {
         val harness = harness()
         val profileManager = mockk<ProfileManager>()
         every { profileManager.activeProfileId } returns harness.activeProfileId
@@ -95,8 +95,8 @@ class ProfileSettingsPluginSyncTest {
 
         val restored = ambient.settings.first()
         assertEquals(1, restored.timeoutMinutes)
-        // The Nuvio account carries the switch too, as upstream Nuvio does.
-        assertFalse(restored.enabled)
+        // The switch is a performance choice, which each TV keeps to itself unless it is shared.
+        assertTrue(restored.enabled)
     }
 
     @Test

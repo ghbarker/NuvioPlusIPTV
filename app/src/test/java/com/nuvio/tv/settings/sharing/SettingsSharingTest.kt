@@ -154,4 +154,13 @@ class SettingsSharingTest {
   org.junit.Assert.assertFalse(SharingRules().withSync(field,1,false).heldBefore(field,1))
   org.junit.Assert.assertTrue(SharingRules.decode(SharingRules().handBack(1).encode()).handedBack.contains("1"))
  }
+
+ @org.junit.Test fun `a box or screen setting stays on this TV until it is shared`() {
+  val field=SharingCatalog.byId.getValue("profile:layout_settings/card_depth_enabled")
+  org.junit.Assert.assertFalse(SharingRules().canSync(field,1))
+  org.junit.Assert.assertFalse(SharingRules().heldBefore(field,1))
+  val shared=SharingRules().withSync(field,1,true).manage(field,1)
+  org.junit.Assert.assertTrue(shared.handledByNuvio(field,1) && shared.canSync(field,1))
+  org.junit.Assert.assertEquals(32,SharingCatalog.fields.filter { it.boxOrScreen }.map { it.id }.distinct().size)
+ }
 }
