@@ -5,7 +5,7 @@ import io.ktor.http.encodeURLParameter
 import android.content.Context
 import com.nuvio.tv.R
 import com.nuvio.stalker.streamUsableGuide
-import com.nuvio.tv.core.util.withAppLocale
+import com.nuvio.tv.livetv.inAppLanguage
 import android.util.Log
 import com.nuvio.tv.livetv.model.ChannelPlacement
 import com.nuvio.tv.livetv.model.EpgAssignment
@@ -970,7 +970,7 @@ class LiveTvRepository @Inject constructor(
                 }
                 if (err != null) {
                     // Stored lastError stays English (reports); the notice shows the user's language.
-                    val noticeErr = if (pl.isStalker) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
+                    val noticeErr = if (pl.isStalker) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.inAppLanguage()) } ?: err else err
                     LiveTvNotice.show(statusText(R.string.iptv_repository_status_playlist_update_failed, pl.name, if (pl.isStalker || pl.isAddon) noticeErr else result.exceptionOrNull()?.let { playlistNoticeError(it) }.orEmpty()), retry = true)
                     Log.w(TAG, "Playlist ${pl.name} failed: $err")
                     LIVE_REPORT.add("Playlist \"${pl.name}\" failed: $err" + if (pl.isXtream) " (Xtream login: server ${if (pl.xtreamServer.isBlank()) "missing" else "set"}, user ${if (pl.xtreamUsername.isBlank()) "missing" else "set"}, password ${if (pl.xtreamPassword.isBlank()) "missing" else "set"})" else "")
@@ -1051,7 +1051,7 @@ class LiveTvRepository @Inject constructor(
             }
             if (err != null) {
                 // Stored lastError stays English (reports); the notice shows the user's language.
-                val noticeErr = if (isStalkerGuide) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.withAppLocale()) } ?: err else err
+                val noticeErr = if (isStalkerGuide) result.exceptionOrNull()?.let { com.nuvio.tv.livetv.stalker.StalkerGateway.safeUpdateErrorRes(it).resolve(context.inAppLanguage()) } ?: err else err
                 LiveTvNotice.show(statusText(R.string.iptv_repository_status_guide_update_failed, target.name, if (isStalkerGuide || isAddonGuide) noticeErr else result.exceptionOrNull()?.let { plainDownloadError(it) }.orEmpty()), retry = true)
                 Log.w(TAG, "EPG ${target.name} failed: $err")
                 LIVE_REPORT.add("Guide \"${target.name}\" failed: $err")
@@ -3138,14 +3138,14 @@ class LiveTvRepository @Inject constructor(
 
     /** Resolve UI text at emission, against the app setting rather than the system locale. */
     private fun statusText(id: Int, vararg args: Any): String =
-        context.withAppLocale().getString(id, *args)
+        context.inAppLanguage().getString(id, *args)
 
     private fun readingChannelsMessage(name: String, current: Int, total: Int): String =
         if (total > 1) statusText(R.string.iptv_repository_status_reading_channels_from_numbered, name, current, total)
         else statusText(R.string.iptv_repository_status_reading_channels_from, name)
 
     private fun readingGuideMessage(name: String, current: Int = 1, total: Int = 1, percent: Long? = null): String {
-        val localized = context.withAppLocale()
+        val localized = context.inAppLanguage()
         return when {
             percent != null && total > 1 -> localized.getString(R.string.iptv_repository_status_reading_guide_progress_numbered, name, current, total, percent)
             percent != null -> localized.getString(R.string.iptv_repository_status_reading_guide_progress, name, percent)
@@ -3159,7 +3159,7 @@ class LiveTvRepository @Inject constructor(
         else statusText(R.string.iptv_repository_status_matching_guide, name)
 
     private fun downloadProgressMessage(label: (Context) -> String, read: Long, total: Long?): String {
-        val localized = context.withAppLocale()
+        val localized = context.inAppLanguage()
         return if (total != null) localized.getString(R.string.iptv_repository_status_download_progress_total,
             label(localized), statusSizeLabel(localized, read), statusSizeLabel(localized, total))
         else localized.getString(R.string.iptv_repository_status_download_progress,
@@ -3416,7 +3416,7 @@ class LiveTvRepository @Inject constructor(
     private fun addingMessage(names: List<String>): String? = when (names.size) {
         0 -> null
         1 -> statusText(R.string.iptv_repository_status_adding_playlist, names[0])
-        else -> context.withAppLocale().resources.getQuantityString(R.plurals.iptv_repository_status_adding_playlists, names.size, names.size)
+        else -> context.inAppLanguage().resources.getQuantityString(R.plurals.iptv_repository_status_adding_playlists, names.size, names.size)
     }
 
     private class ChannelEntryFailure(cause: Throwable) : RuntimeException(cause)
@@ -3493,7 +3493,7 @@ class LiveTvRepository @Inject constructor(
             val agentOnly = if (playlistAgent.isNotBlank()) mapOf("User-Agent" to playlistAgent) else emptyMap()
             val parsed = runCatching {
                 openMaybeGzip(file).reader(Charsets.UTF_8).buffered(64 * 1024).use { reader ->
-                    M3uParser.read(reader, skipVod, context.withAppLocale().getString(R.string.iptv_channel_fallback)) { e ->
+                    M3uParser.read(reader, skipVod, context.inAppLanguage().getString(R.string.iptv_channel_fallback)) { e ->
                         try {
                             if (!pl.isStalker && !pl.isAddon) {
                                 if (linkKind == PlaylistLinks.Kind.LIVE) liveLinks++ else {
@@ -5060,7 +5060,7 @@ class LiveTvRepository @Inject constructor(
                 return true
             }
             if (file.exists()) return false
-            error(context.getString(R.string.iptv_guide_file_other_device))
+            error(context.inAppLanguage().getString(R.string.iptv_guide_file_other_device))
         }
         val label: (Context) -> String = { localized -> localized.getString(R.string.iptv_repository_status_downloading_guide_label, target.name) }
         if (!target.autoAgent) return download(target.url, file, target.userAgent, progressLabel = label, full = full, reportAs = target.name)
@@ -5793,7 +5793,7 @@ class LiveTvRepository @Inject constructor(
                 a.expiresAtMs <= System.currentTimeMillis() -> statusText(R.string.iptv_repository_status_expired, name)
                 days == 0L -> statusText(R.string.iptv_repository_status_expires_today, name)
                 days == 1L -> statusText(R.string.iptv_repository_status_expires_tomorrow, name)
-                else -> context.withAppLocale().resources.getQuantityString(R.plurals.iptv_repository_status_expires_days, days.toInt(), name, days)
+                else -> context.inAppLanguage().resources.getQuantityString(R.plurals.iptv_repository_status_expires_days, days.toInt(), name, days)
             }
         )
     }
