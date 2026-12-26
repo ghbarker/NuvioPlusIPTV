@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">Alla kvalitetsregler</string>
     <string name="sharing_other_title">Övriga inställningar</string>
-    <string name="sharing_other_summary">Nuvios egna inställningar som ett Nuvio-konto inte synkroniserar</string>
+    <string name="sharing_other_summary">Välj vilka enheter och profiler som får de här Nuvio-inställningarna</string>
     <string name="choice_all_pages">Alla sidor och deras ordning</string>
     <string name="choice_name_overlay">Kanallista ovanpå bilden</string>
     <string name="choice_name_overlay_details">Visa tablån bredvid listan</string>

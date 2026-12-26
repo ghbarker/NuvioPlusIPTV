@@ -35,7 +35,7 @@
     <string name="extras_webhooks">ওয়েবহুক</string>
     <string name="choice_all_quality_rules">সব কোয়ালিটি নিয়ম</string>
     <string name="sharing_other_title">অন্যান্য সেটিংস</string>
-    <string name="sharing_other_summary">Nuvio-র নিজস্ব সেটিংস, যা Nuvio অ্যাকাউন্ট সিঙ্ক করে না</string>
+    <string name="sharing_other_summary">কোন ডিভাইস ও প্রোফাইল এই Nuvio সেটিংস পাবে তা বেছে নিন</string>
     <string name="choice_all_pages">সব পৃষ্ঠা ও তাদের ক্রম</string>
     <string name="choice_name_overlay">ছবির ওপর চ্যানেল তালিকা</string>
     <string name="choice_name_overlay_details">তালিকার পাশে সূচি দেখান</string>

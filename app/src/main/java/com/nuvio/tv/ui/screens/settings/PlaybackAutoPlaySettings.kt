@@ -211,7 +211,8 @@ internal fun PlaybackStreamSelectionSection(
         title = stringResource(R.string.autoplay_preload_next_episode),
         subtitle = stringResource(R.string.autoplay_preload_next_episode_sub),
         checked = settings.preloadNextEpisodeSources,
-        onToggle = { onUpdate { setPreloadNextEpisodeSources(!settings.preloadNextEpisodeSources) } }
+        onToggle = { onUpdate { setPreloadNextEpisodeSources(!settings.preloadNextEpisodeSources) } },
+        choice = "profile:player_settings/preload_next_episode_sources"
     )
 
     SettingsToggleRow(
