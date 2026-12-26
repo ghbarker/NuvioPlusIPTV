@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">Tutte le regole di qualità</string>
     <string name="sharing_other_title">Altre impostazioni</string>
-    <string name="sharing_other_summary">Scelte per le impostazioni senza il pulsante \"Si applica a\"</string>
+    <string name="sharing_other_summary">Impostazioni proprie di Nuvio che un account Nuvio non sincronizza</string>
     <string name="choice_all_pages">Tutte le pagine e il loro ordine</string>
     <string name="choice_name_overlay">Elenco canali sopra l’immagine</string>
     <string name="choice_name_overlay_details">Mostra il palinsesto accanto all’elenco</string>

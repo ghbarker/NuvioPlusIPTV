@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">كل قواعد الجودة</string>
     <string name="sharing_other_title">إعدادات أخرى</string>
-    <string name="sharing_other_summary">خيارات للإعدادات التي ليس لها زر \"ينطبق على\"</string>
+    <string name="sharing_other_summary">إعدادات Nuvio الخاصة التي لا يزامنها حساب Nuvio</string>
     <string name="choice_all_pages">كل الصفحات وترتيبها</string>
     <string name="choice_name_overlay">قائمة القنوات فوق الصورة</string>
     <string name="choice_name_overlay_details">عرض جدول البرامج بجانب القائمة</string>

@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">Όλοι οι κανόνες ποιότητας</string>
     <string name="sharing_other_title">Άλλες ρυθμίσεις</string>
-    <string name="sharing_other_summary">Επιλογές για τις ρυθμίσεις χωρίς κουμπί \"Ισχύει για\"</string>
+    <string name="sharing_other_summary">Ρυθμίσεις του ίδιου του Nuvio που δεν συγχρονίζει ένας λογαριασμός Nuvio</string>
     <string name="choice_all_pages">Όλες οι σελίδες και η σειρά τους</string>
     <string name="choice_name_overlay">Λίστα καναλιών πάνω στην εικόνα</string>
     <string name="choice_name_overlay_details">Εμφάνιση προγράμματος δίπλα στη λίστα</string>

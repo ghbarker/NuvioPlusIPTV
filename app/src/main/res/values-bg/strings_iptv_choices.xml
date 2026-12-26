@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Уебкуки</string>
     <string name="choice_all_quality_rules">Всички правила за качество</string>
     <string name="sharing_other_title">Други настройки</string>
-    <string name="sharing_other_summary">Избор за настройките без бутон „Важи за“</string>
+    <string name="sharing_other_summary">Собствените настройки на Nuvio, които акаунтът в Nuvio не синхронизира</string>
     <string name="choice_all_pages">Всички страници и техният ред</string>
     <string name="choice_name_overlay">Списък с канали върху картината</string>
     <string name="choice_name_overlay_details">Показване на програмата до списъка</string>
