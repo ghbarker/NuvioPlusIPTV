@@ -64,8 +64,8 @@ internal fun settingsSearchCatalogue(
         row(R.string.iptv_backup_restore_on_tv, R.string.iptv_backup_restore_on_tv_description)
         row(R.string.iptv_backup_with_phone, R.string.iptv_backup_with_phone_description)
     }
-    group(SettingsCategory.SHARING, SharingSections.CHOICES, string(R.string.sharing_section_choices)) {
-        row(R.string.sharing_section_choices, R.string.sharing_section_choices_summary)
+    group(SettingsCategory.SHARING, SharingSections.SYNC, string(R.string.sharing_group_sync)) {
+        row(R.string.sharing_other_title, R.string.sharing_other_summary)
     }
     live(SettingsCategory.LIVE_TV, LiveTvPage.MAIN, "sources") {
         row(R.string.iptv_settings_add_from_your_phone, R.string.iptv_settings_scan_a_qr_code_then_paste_your_playlist)
