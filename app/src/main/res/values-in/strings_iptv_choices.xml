@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Hanya profil utama yang bisa memilih Semua profil.</string>
     <string name="choice_whole_page">Seluruh halaman</string>
     <string name="choice_change_page">Ubah</string>
-    <string name="extras_title">Live TV &amp; ekstra</string>
+    <string name="extras_title">TV Langsung &amp; ekstra</string>
     <string name="extras_subtitle">Semua yang ditambahkan ke Nuvio, di satu tempat</string>
     <string name="extras_channels">Saluran &amp; daftar putar</string>
     <string name="extras_guide">Panduan TV</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Rekaman &amp; unduhan</string>
     <string name="extras_media">Musik &amp; NuTube</string>
     <string name="extras_home">Beranda &amp; menu</string>
-    <string name="extras_live_in_nuvio">Live TV di seluruh Nuvio</string>
+    <string name="extras_live_in_nuvio">TV Langsung di seluruh Nuvio</string>
     <string name="extras_parental">Kunci orang tua</string>
     <string name="extras_internet">Internet &amp; aplikasi</string>
     <string name="extras_sync">Profil, sinkronisasi &amp; cadangan</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Setelan lain</string>
     <string name="sharing_other_summary">Pilihan untuk setelan tanpa tombol \"Berlaku untuk\"</string>
     <string name="choice_all_pages">Semua halaman dan urutannya</string>
+    <string name="choice_name_overlay">Daftar saluran di atas gambar</string>
+    <string name="choice_name_overlay_details">Tampilkan jadwal di samping daftar</string>
+    <string name="choice_name_browse_names">Ganti saluran dari daftar nama</string>
+    <string name="choice_name_replay_links">Jenis tautan siaran ulang: %1$s</string>
+    <string name="choice_name_replay_links_title">Jenis tautan siaran ulang</string>
+    <string name="choice_name_leagues_from">Liga dari</string>
+    <string name="choice_name_simple_cards">Kartu pertandingan sederhana</string>
+    <string name="choice_keep_open_hint">Daftar saluran di atas gambar, Cadangan, dan Multitampilan: OK pada saluran lain akan beralih ke sana dan daftar tetap terbuka, sehingga Anda bisa terus melihat-lihat. OK pada saluran yang diputar atau Kembali menutupnya.</string>
+    <string name="extras_when_live_opens">Saat TV Langsung dibuka</string>
+    <string name="extras_clock">Jam</string>
+    <string name="extras_changing_channels">Pergantian saluran</string>
 </resources>

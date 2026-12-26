@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Nur das Hauptprofil kann „Alle Profile“ wählen.</string>
     <string name="choice_whole_page">Ganze Seite</string>
     <string name="choice_change_page">Ändern</string>
-    <string name="extras_title">Live TV &amp; Extras</string>
+    <string name="extras_title">Live-TV &amp; Extras</string>
     <string name="extras_subtitle">Alles, was zu Nuvio hinzugekommen ist, an einem Ort</string>
     <string name="extras_channels">Sender &amp; Playlists</string>
     <string name="extras_guide">TV-Programm</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Aufnahmen &amp; Downloads</string>
     <string name="extras_media">Musik &amp; NuTube</string>
     <string name="extras_home">Startseite &amp; Menü</string>
-    <string name="extras_live_in_nuvio">Live TV in ganz Nuvio</string>
+    <string name="extras_live_in_nuvio">Live-TV in ganz Nuvio</string>
     <string name="extras_parental">Kindersicherung</string>
     <string name="extras_internet">Internet &amp; App</string>
     <string name="extras_sync">Profile, Sync &amp; Sicherung</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Weitere Einstellungen</string>
     <string name="sharing_other_summary">Auswahl für die Einstellungen ohne Schaltfläche „Gilt für“</string>
     <string name="choice_all_pages">Alle Seiten und ihre Reihenfolge</string>
+    <string name="choice_name_overlay">Senderliste über dem Bild</string>
+    <string name="choice_name_overlay_details">Programm neben der Liste anzeigen</string>
+    <string name="choice_name_browse_names">Sender aus der Namensliste wechseln</string>
+    <string name="choice_name_replay_links">Art des Wiederholungslinks: %1$s</string>
+    <string name="choice_name_replay_links_title">Art des Wiederholungslinks</string>
+    <string name="choice_name_leagues_from">Ligen aus</string>
+    <string name="choice_name_simple_cards">Einfache Spielkarten</string>
+    <string name="choice_keep_open_hint">Senderliste über dem Bild, Ersatzsender und Multiview: OK auf einem anderen Sender schaltet um und die Liste bleibt offen, so kannst du weiter durchschalten. OK auf dem laufenden Sender oder Zurück schließt sie.</string>
+    <string name="extras_when_live_opens">Beim Öffnen von Live-TV</string>
+    <string name="extras_clock">Uhr</string>
+    <string name="extras_changing_channels">Senderwechsel</string>
 </resources>

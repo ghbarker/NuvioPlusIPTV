@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">सभी प्रोफ़ाइल केवल मुख्य प्रोफ़ाइल चुन सकती है।</string>
     <string name="choice_whole_page">पूरा पेज</string>
     <string name="choice_change_page">बदलें</string>
-    <string name="extras_title">Live TV और अतिरिक्त</string>
+    <string name="extras_title">लाइव टीवी और अतिरिक्त</string>
     <string name="extras_subtitle">Nuvio में जोड़ी गई हर चीज़, एक जगह</string>
     <string name="extras_channels">चैनल और प्लेलिस्ट</string>
     <string name="extras_guide">TV गाइड</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">रिकॉर्डिंग और डाउनलोड</string>
     <string name="extras_media">संगीत और NuTube</string>
     <string name="extras_home">होम और मेनू</string>
-    <string name="extras_live_in_nuvio">पूरे Nuvio में Live TV</string>
+    <string name="extras_live_in_nuvio">पूरे Nuvio में लाइव टीवी</string>
     <string name="extras_parental">पैरेंटल लॉक</string>
     <string name="extras_internet">इंटरनेट और ऐप</string>
     <string name="extras_sync">प्रोफ़ाइल, सिंक और बैकअप</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">अन्य सेटिंग</string>
     <string name="sharing_other_summary">उन सेटिंग के विकल्प जिनमें \"इन पर लागू\" बटन नहीं है</string>
     <string name="choice_all_pages">सभी पेज और उनका क्रम</string>
+    <string name="choice_name_overlay">तस्वीर के ऊपर चैनल सूची</string>
+    <string name="choice_name_overlay_details">सूची के साथ कार्यक्रम दिखाएँ</string>
+    <string name="choice_name_browse_names">नामों की सूची से चैनल बदलें</string>
+    <string name="choice_name_replay_links">रीप्ले लिंक का प्रकार: %1$s</string>
+    <string name="choice_name_replay_links_title">रीप्ले लिंक का प्रकार</string>
+    <string name="choice_name_leagues_from">लीग कहाँ की</string>
+    <string name="choice_name_simple_cards">सरल मैच कार्ड</string>
+    <string name="choice_keep_open_hint">तस्वीर के ऊपर चैनल सूची, बैकअप और मल्टीव्यू: दूसरे चैनल पर OK दबाने से उस पर चला जाता है और सूची खुली रहती है, ताकि आप आगे देखते रहें। चल रहे चैनल पर OK या वापस इसे बंद करता है।</string>
+    <string name="extras_when_live_opens">लाइव टीवी खुलने पर</string>
+    <string name="extras_clock">घड़ी</string>
+    <string name="extras_changing_channels">चैनल बदलना</string>
 </resources>

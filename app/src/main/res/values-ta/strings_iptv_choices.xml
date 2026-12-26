@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">எல்லா சுயவிவரங்களையும் முதன்மைச் சுயவிவரம் மட்டுமே தேர்வு செய்ய முடியும்.</string>
     <string name="choice_whole_page">முழுப் பக்கம்</string>
     <string name="choice_change_page">மாற்று</string>
-    <string name="extras_title">Live TV &amp; கூடுதல்கள்</string>
+    <string name="extras_title">நேரலை TV &amp; கூடுதல்கள்</string>
     <string name="extras_subtitle">Nuvio-வில் சேர்த்த அனைத்தும் ஒரே இடத்தில்</string>
     <string name="extras_channels">சேனல்கள் &amp; பிளேலிஸ்ட்கள்</string>
     <string name="extras_guide">TV வழிகாட்டி</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">பதிவுகள் &amp; பதிவிறக்கங்கள்</string>
     <string name="extras_media">இசை &amp; NuTube</string>
     <string name="extras_home">முகப்பு &amp; மெனு</string>
-    <string name="extras_live_in_nuvio">Nuvio முழுவதும் Live TV</string>
+    <string name="extras_live_in_nuvio">Nuvio முழுவதும் நேரலை TV</string>
     <string name="extras_parental">பெற்றோர் பூட்டு</string>
     <string name="extras_internet">இணையம் &amp; ஆப்</string>
     <string name="extras_sync">சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">பிற அமைப்புகள்</string>
     <string name="sharing_other_summary">\"பொருந்தும் இடம்\" பொத்தான் இல்லாத அமைப்புகளுக்கான தேர்வுகள்</string>
     <string name="choice_all_pages">எல்லாப் பக்கங்களும் அவற்றின் வரிசையும்</string>
+    <string name="choice_name_overlay">படத்தின் மேல் சேனல் பட்டியல்</string>
+    <string name="choice_name_overlay_details">பட்டியலுக்கு அருகில் நிகழ்ச்சி நிரலைக் காட்டு</string>
+    <string name="choice_name_browse_names">பெயர் பட்டியலில் இருந்து சேனலை மாற்று</string>
+    <string name="choice_name_replay_links">மறுஒளிபரப்பு இணைப்பு வகை: %1$s</string>
+    <string name="choice_name_replay_links_title">மறுஒளிபரப்பு இணைப்பு வகை</string>
+    <string name="choice_name_leagues_from">லீக்குகள் உள்ள இடம்</string>
+    <string name="choice_name_simple_cards">எளிய போட்டி அட்டைகள்</string>
+    <string name="choice_keep_open_hint">படத்தின் மேல் சேனல் பட்டியல், காப்புச் சேனல்கள் &amp; பலகாட்சி: வேறு சேனலில் OK அழுத்தினால் அதற்கு மாறும், பட்டியல் திறந்தே இருக்கும், நீங்கள் தொடர்ந்து புரட்டலாம். ஓடும் சேனலில் OK அல்லது பின் அதை மூடும்.</string>
+    <string name="extras_when_live_opens">நேரலை TV திறக்கும்போது</string>
+    <string name="extras_clock">கடிகாரம்</string>
+    <string name="extras_changing_channels">சேனல் மாற்றுதல்</string>
 </resources>

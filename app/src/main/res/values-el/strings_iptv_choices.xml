@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Μόνο το κύριο προφίλ μπορεί να επιλέξει Όλα τα προφίλ.</string>
     <string name="choice_whole_page">Όλη η σελίδα</string>
     <string name="choice_change_page">Αλλαγή</string>
-    <string name="extras_title">Live TV και πρόσθετα</string>
+    <string name="extras_title">Ζωντανή TV και πρόσθετα</string>
     <string name="extras_subtitle">Όλα όσα προστέθηκαν στο Nuvio, σε ένα μέρος</string>
     <string name="extras_channels">Κανάλια και λίστες</string>
     <string name="extras_guide">Οδηγός TV</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Εγγραφές και λήψεις</string>
     <string name="extras_media">Μουσική και NuTube</string>
     <string name="extras_home">Αρχική και μενού</string>
-    <string name="extras_live_in_nuvio">Live TV σε όλο το Nuvio</string>
+    <string name="extras_live_in_nuvio">Ζωντανή TV σε όλο το Nuvio</string>
     <string name="extras_parental">Γονικός έλεγχος</string>
     <string name="extras_internet">Διαδίκτυο και εφαρμογή</string>
     <string name="extras_sync">Προφίλ, συγχρονισμός και αντίγραφα</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Άλλες ρυθμίσεις</string>
     <string name="sharing_other_summary">Επιλογές για τις ρυθμίσεις χωρίς κουμπί \"Ισχύει για\"</string>
     <string name="choice_all_pages">Όλες οι σελίδες και η σειρά τους</string>
+    <string name="choice_name_overlay">Λίστα καναλιών πάνω στην εικόνα</string>
+    <string name="choice_name_overlay_details">Εμφάνιση προγράμματος δίπλα στη λίστα</string>
+    <string name="choice_name_browse_names">Αλλαγή καναλιού από τη λίστα ονομάτων</string>
+    <string name="choice_name_replay_links">Τύπος συνδέσμου επανάληψης: %1$s</string>
+    <string name="choice_name_replay_links_title">Τύπος συνδέσμου επανάληψης</string>
+    <string name="choice_name_leagues_from">Πρωταθλήματα από</string>
+    <string name="choice_name_simple_cards">Απλές κάρτες αγώνων</string>
+    <string name="choice_keep_open_hint">Λίστα καναλιών πάνω στην εικόνα, Εφεδρικά κανάλια και Πολλαπλή προβολή: το OK σε άλλο κανάλι αλλάζει σε αυτό και η λίστα μένει ανοιχτή, ώστε να συνεχίσετε να ψάχνετε. Το OK στο κανάλι που παίζει ή το Πίσω την κλείνει.</string>
+    <string name="extras_when_live_opens">Όταν ανοίγει η Ζωντανή TV</string>
+    <string name="extras_clock">Ρολόι</string>
+    <string name="extras_changing_channels">Αλλαγή καναλιών</string>
 </resources>

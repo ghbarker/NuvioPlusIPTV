@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Vetëm profili kryesor mund të zgjedhë Të gjitha profilet.</string>
     <string name="choice_whole_page">E gjithë faqja</string>
     <string name="choice_change_page">Ndrysho</string>
-    <string name="extras_title">Live TV dhe shtesa</string>
+    <string name="extras_title">TV live dhe shtesa</string>
     <string name="extras_subtitle">Gjithçka e shtuar në Nuvio, në një vend</string>
     <string name="extras_channels">Kanalet dhe listat</string>
     <string name="extras_guide">Udhëzuesi TV</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Regjistrime dhe shkarkime</string>
     <string name="extras_media">Muzika dhe NuTube</string>
     <string name="extras_home">Ballina dhe menuja</string>
-    <string name="extras_live_in_nuvio">Live TV në gjithë Nuvio</string>
+    <string name="extras_live_in_nuvio">TV live në gjithë Nuvio</string>
     <string name="extras_parental">Kyçja prindërore</string>
     <string name="extras_internet">Interneti dhe aplikacioni</string>
     <string name="extras_sync">Profile, sinkronizim dhe rezervë</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Cilësime të tjera</string>
     <string name="sharing_other_summary">Zgjedhje për cilësimet pa butonin \"Zbatohet për\"</string>
     <string name="choice_all_pages">Të gjitha faqet dhe renditja e tyre</string>
+    <string name="choice_name_overlay">Lista e kanaleve mbi figurë</string>
+    <string name="choice_name_overlay_details">Shfaq programin përbri listës</string>
+    <string name="choice_name_browse_names">Ndrysho kanal nga lista e emrave</string>
+    <string name="choice_name_replay_links">Lloji i lidhjes së riluajtjes: %1$s</string>
+    <string name="choice_name_replay_links_title">Lloji i lidhjes së riluajtjes</string>
+    <string name="choice_name_leagues_from">Ligat nga</string>
+    <string name="choice_name_simple_cards">Karta të thjeshta ndeshjesh</string>
+    <string name="choice_keep_open_hint">Lista e kanaleve mbi figurë, Kanalet rezervë dhe Shikim i shumëfishtë: OK te një kanal tjetër kalon tek ai dhe lista mbetet hapur, që të vazhdosh të shfletosh. OK te kanali që po luhet ose Prapa e mbyll.</string>
+    <string name="extras_when_live_opens">Kur hapet TV live</string>
+    <string name="extras_clock">Ora</string>
+    <string name="extras_changing_channels">Ndërrimi i kanaleve</string>
 </resources>

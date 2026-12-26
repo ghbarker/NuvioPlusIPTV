@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Tylko profil główny może wybrać Wszystkie profile.</string>
     <string name="choice_whole_page">Cała strona</string>
     <string name="choice_change_page">Zmień</string>
-    <string name="extras_title">Live TV i dodatki</string>
+    <string name="extras_title">TV na żywo i dodatki</string>
     <string name="extras_subtitle">Wszystko dodane do Nuvio w jednym miejscu</string>
     <string name="extras_channels">Kanały i playlisty</string>
     <string name="extras_guide">Program TV</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Nagrania i pobrane</string>
     <string name="extras_media">Muzyka i NuTube</string>
     <string name="extras_home">Ekran główny i menu</string>
-    <string name="extras_live_in_nuvio">Live TV w całym Nuvio</string>
+    <string name="extras_live_in_nuvio">TV na żywo w całym Nuvio</string>
     <string name="extras_parental">Kontrola rodzicielska</string>
     <string name="extras_internet">Internet i aplikacja</string>
     <string name="extras_sync">Profile, synchronizacja i kopia</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Inne ustawienia</string>
     <string name="sharing_other_summary">Opcje dla ustawień bez przycisku \"Dotyczy\"</string>
     <string name="choice_all_pages">Wszystkie strony i ich kolejność</string>
+    <string name="choice_name_overlay">Lista kanałów na obrazie</string>
+    <string name="choice_name_overlay_details">Pokaż program obok listy</string>
+    <string name="choice_name_browse_names">Zmiana kanału z listy nazw</string>
+    <string name="choice_name_replay_links">Rodzaj linku do powtórek: %1$s</string>
+    <string name="choice_name_replay_links_title">Rodzaj linku do powtórek</string>
+    <string name="choice_name_leagues_from">Ligi z</string>
+    <string name="choice_name_simple_cards">Proste karty meczów</string>
+    <string name="choice_keep_open_hint">Lista kanałów na obrazie, Kanały zapasowe i Wielowidok: OK na innym kanale przełącza na niego, a lista zostaje otwarta, więc można dalej przeglądać. OK na odtwarzanym kanale lub Wstecz ją zamyka.</string>
+    <string name="extras_when_live_opens">Po otwarciu TV na żywo</string>
+    <string name="extras_clock">Zegar</string>
+    <string name="extras_changing_channels">Zmiana kanałów</string>
 </resources>

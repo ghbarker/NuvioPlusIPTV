@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Kun hovedprofilen kan vælge Alle profiler.</string>
     <string name="choice_whole_page">Hele siden</string>
     <string name="choice_change_page">Skift</string>
-    <string name="extras_title">Live TV og ekstra</string>
+    <string name="extras_title">Live-tv og ekstra</string>
     <string name="extras_subtitle">Alt, der er føjet til Nuvio, samlet ét sted</string>
     <string name="extras_channels">Kanaler og afspilningslister</string>
     <string name="extras_guide">Tv-guide</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Optagelser og downloads</string>
     <string name="extras_media">Musik og NuTube</string>
     <string name="extras_home">Start og menu</string>
-    <string name="extras_live_in_nuvio">Live TV rundt i Nuvio</string>
+    <string name="extras_live_in_nuvio">Live-tv rundt i Nuvio</string>
     <string name="extras_parental">Forældrelås</string>
     <string name="extras_internet">Internet og app</string>
     <string name="extras_sync">Profiler, synk og sikkerhedskopi</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Andre indstillinger</string>
     <string name="sharing_other_summary">Valg for de indstillinger, der ikke har knappen \"Gælder for\"</string>
     <string name="choice_all_pages">Alle sider og deres rækkefølge</string>
+    <string name="choice_name_overlay">Kanalliste oven på billedet</string>
+    <string name="choice_name_overlay_details">Vis programoversigten ved siden af listen</string>
+    <string name="choice_name_browse_names">Skift kanal fra navnelisten</string>
+    <string name="choice_name_replay_links">Type genudsendelseslink: %1$s</string>
+    <string name="choice_name_replay_links_title">Type genudsendelseslink</string>
+    <string name="choice_name_leagues_from">Ligaer fra</string>
+    <string name="choice_name_simple_cards">Enkle kampkort</string>
+    <string name="choice_keep_open_hint">Kanalliste oven på billedet, Reservekanaler og Multivisning: OK på en anden kanal skifter til den, og listen bliver stående, så du kan bladre videre. OK på den afspillede kanal eller Tilbage lukker den.</string>
+    <string name="extras_when_live_opens">Når Live-tv åbnes</string>
+    <string name="extras_clock">Ur</string>
+    <string name="extras_changing_channels">Kanalskift</string>
 </resources>

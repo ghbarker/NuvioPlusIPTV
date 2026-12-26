@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">يمكن للملف الرئيسي فقط اختيار كل الملفات الشخصية.</string>
     <string name="choice_whole_page">الصفحة كلها</string>
     <string name="choice_change_page">تغيير</string>
-    <string name="extras_title">Live TV والإضافات</string>
+    <string name="extras_title">البث المباشر والإضافات</string>
     <string name="extras_subtitle">كل ما أضيف إلى Nuvio في مكان واحد</string>
     <string name="extras_channels">القنوات وقوائم التشغيل</string>
     <string name="extras_guide">دليل التلفاز</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">التسجيلات والتنزيلات</string>
     <string name="extras_media">الموسيقى وNuTube</string>
     <string name="extras_home">الرئيسية والقائمة</string>
-    <string name="extras_live_in_nuvio">Live TV في أنحاء Nuvio</string>
+    <string name="extras_live_in_nuvio">البث المباشر في أنحاء Nuvio</string>
     <string name="extras_parental">القفل الأبوي</string>
     <string name="extras_internet">الإنترنت والتطبيق</string>
     <string name="extras_sync">الملفات والمزامنة والنسخ</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">إعدادات أخرى</string>
     <string name="sharing_other_summary">خيارات للإعدادات التي ليس لها زر \"ينطبق على\"</string>
     <string name="choice_all_pages">كل الصفحات وترتيبها</string>
+    <string name="choice_name_overlay">قائمة القنوات فوق الصورة</string>
+    <string name="choice_name_overlay_details">عرض جدول البرامج بجانب القائمة</string>
+    <string name="choice_name_browse_names">تغيير القناة من قائمة الأسماء</string>
+    <string name="choice_name_replay_links">نوع رابط الإعادة: %1$s</string>
+    <string name="choice_name_replay_links_title">نوع رابط الإعادة</string>
+    <string name="choice_name_leagues_from">الدوريات من</string>
+    <string name="choice_name_simple_cards">بطاقات مباريات بسيطة</string>
+    <string name="choice_keep_open_hint">قائمة القنوات فوق الصورة والقنوات الاحتياطية والعرض المتعدد: الضغط على OK فوق قناة أخرى ينتقل إليها وتبقى القائمة مفتوحة لتتابع التقليب. الضغط على OK فوق القناة الحالية أو زر الرجوع يغلقها.</string>
+    <string name="extras_when_live_opens">عند فتح البث المباشر</string>
+    <string name="extras_clock">الساعة</string>
+    <string name="extras_changing_channels">تغيير القنوات</string>
 </resources>

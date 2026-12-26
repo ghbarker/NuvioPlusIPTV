@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Solo il profilo principale può scegliere Tutti i profili.</string>
     <string name="choice_whole_page">Pagina intera</string>
     <string name="choice_change_page">Modifica</string>
-    <string name="extras_title">Live TV ed extra</string>
+    <string name="extras_title">TV in diretta ed extra</string>
     <string name="extras_subtitle">Tutto ciò che è stato aggiunto a Nuvio, in un unico posto</string>
     <string name="extras_channels">Canali e playlist</string>
     <string name="extras_guide">Guida TV</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Registrazioni e download</string>
     <string name="extras_media">Musica e NuTube</string>
     <string name="extras_home">Home e menu</string>
-    <string name="extras_live_in_nuvio">Live TV in tutto Nuvio</string>
+    <string name="extras_live_in_nuvio">TV in diretta in tutto Nuvio</string>
     <string name="extras_parental">Controllo genitori</string>
     <string name="extras_internet">Internet e app</string>
     <string name="extras_sync">Profili, sincronizzazione e backup</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Altre impostazioni</string>
     <string name="sharing_other_summary">Scelte per le impostazioni senza il pulsante \"Si applica a\"</string>
     <string name="choice_all_pages">Tutte le pagine e il loro ordine</string>
+    <string name="choice_name_overlay">Elenco canali sopra l’immagine</string>
+    <string name="choice_name_overlay_details">Mostra il palinsesto accanto all’elenco</string>
+    <string name="choice_name_browse_names">Cambia canale dall’elenco dei nomi</string>
+    <string name="choice_name_replay_links">Tipo di link di replica: %1$s</string>
+    <string name="choice_name_replay_links_title">Tipo di link di replica</string>
+    <string name="choice_name_leagues_from">Campionati di</string>
+    <string name="choice_name_simple_cards">Schede partita semplici</string>
+    <string name="choice_keep_open_hint">Elenco canali sopra l’immagine, Alternative e Multivista: OK su un altro canale passa a quello e l’elenco resta aperto, così puoi continuare a scorrere. OK sul canale in riproduzione o Indietro lo chiude.</string>
+    <string name="extras_when_live_opens">All’apertura di TV in diretta</string>
+    <string name="extras_clock">Orologio</string>
+    <string name="extras_changing_channels">Cambio canale</string>
 </resources>

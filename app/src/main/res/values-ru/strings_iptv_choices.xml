@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Только основной профиль может выбрать «Все профили».</string>
     <string name="choice_whole_page">Вся страница</string>
     <string name="choice_change_page">Изменить</string>
-    <string name="extras_title">Live TV и дополнения</string>
+    <string name="extras_title">Прямой эфир и дополнения</string>
     <string name="extras_subtitle">Всё, что добавлено в Nuvio, в одном месте</string>
     <string name="extras_channels">Каналы и плейлисты</string>
     <string name="extras_guide">Телепрограмма</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Записи и загрузки</string>
     <string name="extras_media">Музыка и NuTube</string>
     <string name="extras_home">Главная и меню</string>
-    <string name="extras_live_in_nuvio">Live TV по всему Nuvio</string>
+    <string name="extras_live_in_nuvio">Прямой эфир по всему Nuvio</string>
     <string name="extras_parental">Родительский контроль</string>
     <string name="extras_internet">Интернет и приложение</string>
     <string name="extras_sync">Профили, синхронизация и копии</string>

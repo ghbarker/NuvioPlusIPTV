@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Možnosť Všetky profily môže zvoliť len hlavný profil.</string>
     <string name="choice_whole_page">Celá stránka</string>
     <string name="choice_change_page">Zmeniť</string>
-    <string name="extras_title">Live TV a doplnky</string>
+    <string name="extras_title">Živá TV a doplnky</string>
     <string name="extras_subtitle">Všetko pridané do Nuvia na jednom mieste</string>
     <string name="extras_channels">Kanály a playlisty</string>
     <string name="extras_guide">TV program</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Nahrávky a sťahovanie</string>
     <string name="extras_media">Hudba a NuTube</string>
     <string name="extras_home">Domov a ponuka</string>
-    <string name="extras_live_in_nuvio">Live TV v celom Nuviu</string>
+    <string name="extras_live_in_nuvio">Živá TV v celom Nuviu</string>
     <string name="extras_parental">Rodičovský zámok</string>
     <string name="extras_internet">Internet a aplikácia</string>
     <string name="extras_sync">Profily, synchronizácia a záloha</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Ďalšie nastavenia</string>
     <string name="sharing_other_summary">Voľby pre nastavenia bez tlačidla \"Platí pre\"</string>
     <string name="choice_all_pages">Všetky stránky a ich poradie</string>
+    <string name="choice_name_overlay">Zoznam kanálov cez obraz</string>
+    <string name="choice_name_overlay_details">Zobraziť program vedľa zoznamu</string>
+    <string name="choice_name_browse_names">Prepínať kanály zo zoznamu názvov</string>
+    <string name="choice_name_replay_links">Typ odkazu na záznam: %1$s</string>
+    <string name="choice_name_replay_links_title">Typ odkazu na záznam</string>
+    <string name="choice_name_leagues_from">Ligy z</string>
+    <string name="choice_name_simple_cards">Jednoduché karty zápasov</string>
+    <string name="choice_keep_open_hint">Zoznam kanálov cez obraz, Záložné kanály a Viac obrazov: OK na inom kanáli naň prepne a zoznam zostane otvorený, takže môžete listovať ďalej. OK na prehrávanom kanáli alebo Späť ho zavrie.</string>
+    <string name="extras_when_live_opens">Pri otvorení Živej TV</string>
+    <string name="extras_clock">Hodiny</string>
+    <string name="extras_changing_channels">Prepínanie kanálov</string>
 </resources>

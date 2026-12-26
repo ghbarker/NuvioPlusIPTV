@@ -14,7 +14,7 @@
     <string name="choice_main_profile_only">Visus profilius gali pasirinkti tik pagrindinis profilis.</string>
     <string name="choice_whole_page">Visas puslapis</string>
     <string name="choice_change_page">Keisti</string>
-    <string name="extras_title">Live TV ir priedai</string>
+    <string name="extras_title">Tiesioginė TV ir priedai</string>
     <string name="extras_subtitle">Viskas, kas pridėta prie Nuvio, vienoje vietoje</string>
     <string name="extras_channels">Kanalai ir grojaraščiai</string>
     <string name="extras_guide">TV programa</string>
@@ -23,7 +23,7 @@
     <string name="extras_recordings">Įrašai ir atsisiuntimai</string>
     <string name="extras_media">Muzika ir NuTube</string>
     <string name="extras_home">Pradžia ir meniu</string>
-    <string name="extras_live_in_nuvio">Live TV visoje Nuvio</string>
+    <string name="extras_live_in_nuvio">Tiesioginė TV visoje Nuvio</string>
     <string name="extras_parental">Tėvų užraktas</string>
     <string name="extras_internet">Internetas ir programa</string>
     <string name="extras_sync">Profiliai, sinchr. ir kopija</string>
@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Kiti nustatymai</string>
     <string name="sharing_other_summary">Pasirinkimai nustatymams, neturintiems mygtuko „Taikoma“</string>
     <string name="choice_all_pages">Visi puslapiai ir jų tvarka</string>
+    <string name="choice_name_overlay">Kanalų sąrašas ant vaizdo</string>
+    <string name="choice_name_overlay_details">Rodyti programą šalia sąrašo</string>
+    <string name="choice_name_browse_names">Keisti kanalą iš pavadinimų sąrašo</string>
+    <string name="choice_name_replay_links">Pakartojimų nuorodos tipas: %1$s</string>
+    <string name="choice_name_replay_links_title">Pakartojimų nuorodos tipas</string>
+    <string name="choice_name_leagues_from">Lygos iš</string>
+    <string name="choice_name_simple_cards">Paprastos rungtynių kortelės</string>
+    <string name="choice_keep_open_hint">Kanalų sąrašas ant vaizdo, atsarginiai kanalai ir Kelių vaizdų režimas: paspaudus OK ant kito kanalo perjungiama į jį, o sąrašas lieka atidarytas, tad galite naršyti toliau. OK ant rodomo kanalo arba Atgal jį uždaro.</string>
+    <string name="extras_when_live_opens">Atidarius Tiesioginę TV</string>
+    <string name="extras_clock">Laikrodis</string>
+    <string name="extras_changing_channels">Kanalų keitimas</string>
 </resources>
