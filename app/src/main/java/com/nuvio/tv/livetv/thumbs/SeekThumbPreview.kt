@@ -59,7 +59,13 @@ fun SeekThumbAbove(
     val seekr by SeekrSettings.values.collectAsState()
     val seekrVersion by SeekrThumbs.version.collectAsState()
     val useSeekr = owner == SeekThumbs.Owner.MAIN && seekr.ready
-    if (useSeekr) LaunchedEffect(positionMs) { SeekrThumbs.want(context, positionMs) }
+    if (useSeekr) {
+        // Seekr is only asked about a spot this TV has no picture of.
+        val missing = remember(owner, positionMs, version) { !SeekThumbs.made(owner, positionMs) }
+        LaunchedEffect(positionMs, missing) {
+            if (missing) SeekrThumbs.want(context, positionMs) else SeekrThumbs.notNeeded()
+        }
+    }
     // This TV's own picture of the spot wins, then Seekr's, then a neighbouring one of its own.
     val bitmap = remember(owner, positionMs, version, useSeekr, seekrVersion) {
         if (!useSeekr) SeekThumbs.frame(owner, positionMs)
