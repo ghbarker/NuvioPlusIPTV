@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">所有画质规则</string>
     <string name="sharing_other_title">其他设置</string>
-    <string name="sharing_other_summary">没有“应用于”按钮的设置的选项</string>
+    <string name="sharing_other_summary">Nuvio 账户不会同步的 Nuvio 自身设置</string>
     <string name="choice_all_pages">所有页面及其顺序</string>
     <string name="choice_name_overlay">画面上的频道列表</string>
     <string name="choice_name_overlay_details">在列表旁显示节目单</string>

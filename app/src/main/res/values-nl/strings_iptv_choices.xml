@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">Alle kwaliteitsregels</string>
     <string name="sharing_other_title">Overige instellingen</string>
-    <string name="sharing_other_summary">Keuzes voor de instellingen zonder knop \"Geldt voor\"</string>
+    <string name="sharing_other_summary">Eigen instellingen van Nuvio die een Nuvio-account niet synchroniseert</string>
     <string name="choice_all_pages">Alle pagina\'s en hun volgorde</string>
     <string name="choice_name_overlay">Zenderlijst over het beeld</string>
     <string name="choice_name_overlay_details">Programma naast de lijst tonen</string>
