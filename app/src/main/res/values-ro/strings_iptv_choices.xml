@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Ce dispozitive?</string>
     <string name="choice_applies_to">Se aplică la</string>
     <string name="choice_change">Schimbă pentru cine este %1$s</string>
-    <string name="choice_sync_setup">Se aplică atunci când sincronizarea între dispozitive este activă. Vezi Profiluri și sincronizare.</string>
+    <string name="choice_sync_setup">"Se aplică atunci când sincronizarea între dispozitive este activată. Vezi Profiluri, sincronizare și copie."</string>
     <string name="choice_main_profile_only">Doar profilul principal poate alege Toate profilurile.</string>
     <string name="choice_whole_page">Toată pagina</string>
     <string name="choice_change_page">Schimbă</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">La deschiderea TV live</string>
     <string name="extras_clock">Ceas</string>
     <string name="extras_changing_channels">Schimbarea canalelor</string>
+    <string name="choice_devices_usual">"Unele doar pe acest televizor"</string>
+    <string name="choice_profiles_usual">"Unele pe profil"</string>
 </resources>

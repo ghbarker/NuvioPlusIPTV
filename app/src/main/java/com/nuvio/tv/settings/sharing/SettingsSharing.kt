@@ -1,5 +1,6 @@
 package com.nuvio.tv.settings.sharing
 
+import com.nuvio.tv.core.sync.shouldExcludePreferenceFromProfileSettingsSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.*
@@ -31,10 +32,16 @@ internal data class SharingField(
     val id: String = owner + "/" + key + if (path.isEmpty()) "" else "#" + path.joinToString(".")
     val defaultSync: Boolean get() = !performance && deviceOnly == null && !ownerManaged
     val canCopy: Boolean get() = profiled && !ownerManaged
+    /** Signing in to a Nuvio account already carries this one, per profile. */
+    val nuvioSynced: Boolean get() = owner.startsWith("profile:") && coreFeature != null &&
+        (key in HOME_CATALOG_SYNCED || !shouldExcludePreferenceFromProfileSettingsSync(coreFeature, key))
     // These owners have no legacy sync path. Their individual switches are authoritative.
     val directBridge: Boolean get() = MediaSharing.owns(owner) || owner == "profile:library_preferences" || owner == "profile:discover_selection"
     val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !(owner == "live" && !profiled && key!="remote_buttons_v1")
 }
+
+/** Left out of Nuvio's settings sync, but its Home catalog sync carries them. */
+private val HOME_CATALOG_SYNCED = setOf("home_catalog_order_keys", "disabled_home_catalog_keys", "custom_catalog_titles")
 
 internal enum class SharingScope { THIS_PROFILE, ALL_PROFILES }
 
@@ -61,7 +68,13 @@ internal data class SharingRules(
     fun syncChoice(field: SharingField, profile: Int): Boolean? =
         sync[if (scope(field, profile) == SharingScope.ALL_PROFILES) field.id else own(field, profile)]
     fun canSync(field: SharingField, profile: Int, legacy: Boolean? = null): Boolean =
-        (!field.ownerManaged && field.deviceOnly == null && (syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
+        (!field.ownerManaged && field.deviceOnly == null && (syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: legacy ?: (field.defaultSync || handledByNuvio(field, profile))))
+    /**
+     * Nuvio's account carries it, so this app's sync leaves it alone. A value picked for all profiles is
+     * the exception: Nuvio keeps one per profile, and another profile's copy would overwrite it.
+     */
+    fun handledByNuvio(field: SharingField, profile: Int): Boolean =
+        field.nuvioSynced && scope(field, profile) == SharingScope.THIS_PROFILE
     fun canSyncShared(field:SharingField,legacy:Boolean?=null):Boolean = (!field.ownerManaged && field.deviceOnly==null && (sync[field.id] ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
     fun withSync(field: SharingField, profile: Int, on: Boolean): SharingRules {
         require(!field.ownerManaged && field.deviceOnly == null)

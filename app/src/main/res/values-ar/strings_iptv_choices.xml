@@ -10,7 +10,7 @@
     <string name="choice_which_devices">أي الأجهزة؟</string>
     <string name="choice_applies_to">ينطبق على</string>
     <string name="choice_change">تغيير لمن يكون %1$s</string>
-    <string name="choice_sync_setup">يسري هذا عند تشغيل المزامنة بين الأجهزة. راجع الملفات الشخصية والمزامنة.</string>
+    <string name="choice_sync_setup">"يسري عند تشغيل المزامنة بين الأجهزة. راجع الملفات والمزامنة والنسخ."</string>
     <string name="choice_main_profile_only">يمكن للملف الرئيسي فقط اختيار كل الملفات الشخصية.</string>
     <string name="choice_whole_page">الصفحة كلها</string>
     <string name="choice_change_page">تغيير</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">عند فتح البث المباشر</string>
     <string name="extras_clock">الساعة</string>
     <string name="extras_changing_channels">تغيير القنوات</string>
+    <string name="choice_devices_usual">"بعضها على هذا التلفزيون فقط"</string>
+    <string name="choice_profiles_usual">"بعضها لكل ملف شخصي"</string>
 </resources>

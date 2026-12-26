@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Unduhan</string>
     <string name="iptv_od_see_all">Lihat semua</string>
     <string name="iptv_od_nothing_yet">Belum ada yang ditampilkan</string>
-    <string name="iptv_od_nothing_yet_hint">Aktifkan On Demand untuk playlist di Setelan → Live TV, atau tampilkan beberapa grup dengan tombol setelan.</string>
+    <string name="iptv_od_nothing_yet_hint">"Aktifkan On Demand untuk sebuah playlist di Pengaturan › TV Langsung &amp; ekstra › Saluran &amp; daftar putar, atau tampilkan grup dengan tombol pengaturan."</string>
     <string name="iptv_od_folder_empty">Tidak ada apa pun dari playlist Anda di sini</string>
     <string name="iptv_od_sort_title">Urutkan %1$s</string>
     <string name="iptv_od_sort_this_group">Urutkan grup ini</string>

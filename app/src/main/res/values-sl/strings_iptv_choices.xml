@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Katere naprave?</string>
     <string name="choice_applies_to">Velja za</string>
     <string name="choice_change">Spremeni, za koga velja %1$s</string>
-    <string name="choice_sync_setup">To začne veljati, ko je vklopljena sinhronizacija med napravami. Glejte Profili in sinhronizacija.</string>
+    <string name="choice_sync_setup">"Velja, ko je vklopljena sinhronizacija med napravami. Glejte Profili, sinhronizacija in kopija."</string>
     <string name="choice_main_profile_only">Možnost Vsi profili lahko izbere samo glavni profil.</string>
     <string name="choice_whole_page">Cela stran</string>
     <string name="choice_change_page">Spremeni</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Ko se odpre TV v živo</string>
     <string name="extras_clock">Ura</string>
     <string name="extras_changing_channels">Menjava kanalov</string>
+    <string name="choice_devices_usual">"Nekaj samo na tem televizorju"</string>
+    <string name="choice_profiles_usual">"Nekaj po profilih"</string>
 </resources>

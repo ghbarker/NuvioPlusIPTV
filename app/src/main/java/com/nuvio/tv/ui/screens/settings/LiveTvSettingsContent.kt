@@ -265,11 +265,13 @@ private val LIVE_SECTION_KEYS: Map<String, List<String>> = mapOf(
         "live/home_row_compact",
     ),
     "search_streams" to listOf(
+        "live/search_order",
         "live/search_preview",
     ),
     "recordings" to listOf(
         "live/recording_storage",
         "live/network_folder",
+        "shared:livetv_network_folder_info/buffer_mb",
         "live/show_commercial_skip",
         "live/detect_recording_commercials",
         "live/auto_skip_commercials",
@@ -1909,10 +1911,14 @@ internal fun LiveTvSettingsContent(
                         open = "search_streams" in open,
                         onToggle = { toggle("search_streams") }
                     ) {
-                        SearchOrderList(
-                            order = com.nuvio.tv.livetv.ui.parseSearchOrder(s.searchOrder),
-                            onChange = { newOrder -> update { it.copy(searchOrder = newOrder.joinToString(",")) } }
-                        )
+                        ChoiceRow(context.getString(R.string.iptv_settings_search_results_order), "live/search_order") {
+                            Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
+                                SearchOrderList(
+                                    order = com.nuvio.tv.livetv.ui.parseSearchOrder(s.searchOrder),
+                                    onChange = { newOrder -> update { it.copy(searchOrder = newOrder.joinToString(",")) } }
+                                )
+                            }
+                        }
                         ChoiceRow(context.getString(R.string.iptv_settings_preview_channels_behind_search), "live/search_preview") {
                             SettingsToggleRow(
                                 context.getString(R.string.iptv_settings_preview_channels_behind_search),
@@ -2333,12 +2339,14 @@ internal fun LiveTvSettingsContent(
                             }
                         }
                         if (chosen?.isNetwork == true) {
-                            SettingsActionRow(
-                                title = context.getString(R.string.iptv_settings_network_space),
-                                subtitle = context.getString(R.string.iptv_settings_network_space_subtitle),
-                                value = networkSpaceLabel(networkSpaceMb),
-                                onClick = { pickingNetworkSpace = true }
-                            )
+                            ChoiceRow(context.getString(R.string.iptv_settings_network_space), "shared:livetv_network_folder_info/buffer_mb") {
+                                SettingsActionRow(
+                                    title = context.getString(R.string.iptv_settings_network_space),
+                                    subtitle = context.getString(R.string.iptv_settings_network_space_subtitle),
+                                    value = networkSpaceLabel(networkSpaceMb),
+                                    onClick = { pickingNetworkSpace = true }
+                                )
+                            }
                         }
                         ChoiceRow(context.getString(R.string.iptv_settings_skip_commercials), "live/show_commercial_skip") {
                             SettingsToggleRow(
@@ -4349,8 +4357,11 @@ private fun SearchOrderList(order: List<String>, onChange: (List<String>) -> Uni
     val context = LocalContext.current
     var moving by remember { mutableStateOf<String?>(null) }
     val requesters = remember { order.associateWith { FocusRequester() } }
+    val note = LocalSettingsRowNote.current
     order.forEachIndexed { i, kind -> androidx.compose.runtime.key(kind) {
         val isMoving = moving == kind
+        // Who the order applies to is said once, under the first row.
+        androidx.compose.runtime.CompositionLocalProvider(LocalSettingsRowNote provides note.takeIf { i == 0 }) {
         SettingsActionRow(
             title = "${i + 1}   ${searchSectionLabel(context, kind)}",
             subtitle = if (isMoving) context.getString(R.string.iptv_settings_up_down_to_move_it_ok_to_put) else null,
@@ -4372,6 +4383,7 @@ private fun SearchOrderList(order: List<String>, onChange: (List<String>) -> Uni
                     true // stays on the row being moved
                 }
         )
+        }
     } }
     // The moved row keeps the highlight in its new place.
     LaunchedEffect(order, moving) {

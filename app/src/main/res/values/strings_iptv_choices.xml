@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">All quality rules</string>
     <string name="sharing_other_title">Other settings</string>
-    <string name="sharing_other_summary">Choices for the settings that have no \"Applies to\" button</string>
+    <string name="sharing_other_summary">Nuvio\'s own settings that a Nuvio account doesn\'t sync</string>
     <string name="choice_all_pages">All pages and their order</string>
     <string name="choice_name_overlay">Channel list over the picture</string>
     <string name="choice_name_overlay_details">Show schedule beside the list</string>
