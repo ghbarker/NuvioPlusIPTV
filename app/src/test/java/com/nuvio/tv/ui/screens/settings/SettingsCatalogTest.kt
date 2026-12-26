@@ -236,7 +236,9 @@ class SettingsCatalogTest {
             assertEquals(it, false, it in listed)
         }
         // It leaves these out.
-        listOf("profile:player_settings/night_mode", "profile:trailer_settings/trailer_allow_4k").forEach {
+        listOf("profile:player_settings/night_mode", "profile:trailer_settings/trailer_allow_4k",
+            // Shared only if asked.
+            "profile:layout_settings/card_depth_enabled").forEach {
             assertEquals(it, true, it in listed)
         }
     }

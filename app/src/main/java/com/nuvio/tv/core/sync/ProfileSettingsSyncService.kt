@@ -535,8 +535,10 @@ class ProfileSettingsSyncService @Inject constructor(
                     return@forEach
                 }
                 profileDataStoreFactory.get(profileId, feature).edit { mutablePrefs ->
-                    val keep = if (handBack) com.nuvio.tv.settings.sharing.SharingTransfer.keepOnce(feature, mutablePrefs.asMap().keys.map { it.name }, profileId) else emptySet()
-                    if (keep.isNotEmpty()) kept = true
+                    val localKeys = mutablePrefs.asMap().keys.map { it.name }
+                    val firstTime = if (handBack) com.nuvio.tv.settings.sharing.SharingTransfer.keepOnce(feature, localKeys, profileId) else emptySet()
+                    if (firstTime.isNotEmpty()) kept = true
+                    val keep = firstTime + com.nuvio.tv.settings.sharing.SharingTransfer.keepUnsent(feature, localKeys, featureJson.keys)
                     val policyEntries=mutablePrefs.asMap().filterKeys { it.name in keep || !com.nuvio.tv.settings.sharing.SharingTransfer.coreAllowed(feature,it.name,profileId,matchSource,matchSource==null) }
                     val preservedEntries = captureLocalOnlyPreferenceEntries(feature, mutablePrefs)
                     val priorDiscoverLocation = if (feature == "layout_settings") {
@@ -622,8 +624,10 @@ class ProfileSettingsSyncService @Inject constructor(
                                 "$feature={${buildFeatureSignature(prefs, feature)}}"
                             }
                     }
-                    combine(featureFlows) { signatures ->
-                        profileId to signatures.joinToString(separator = "||")
+                    val sharedChoices = com.nuvio.tv.settings.sharing.SharingPolicy.state
+                        .map { com.nuvio.tv.settings.sharing.SharingTransfer.sharedFromHere(profileId) }
+                    combine(featureFlows + sharedChoices) { signatures ->
+                        profileId to signatures.filter { it.isNotEmpty() }.joinToString(separator = "||")
                     }
                         .distinctUntilChanged()
                         // The first value is the profile's stored state, not a local edit. On a
