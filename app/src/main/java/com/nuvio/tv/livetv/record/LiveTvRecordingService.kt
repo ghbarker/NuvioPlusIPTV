@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.record
 
+import com.nuvio.tv.core.util.withAppLocale
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -104,8 +105,8 @@ class LiveTvRecordingService : Service() {
     override fun onCreate() {
         super.onCreate()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.home_rows_recordings_title), NotificationManager.IMPORTANCE_LOW).apply {
-                description = getString(R.string.iptv_rec_channel_description)
+            val channel = NotificationChannel(CHANNEL_ID, withAppLocale().getString(R.string.home_rows_recordings_title), NotificationManager.IMPORTANCE_LOW).apply {
+                description = withAppLocale().getString(R.string.iptv_rec_channel_description)
                 setShowBadge(false)
                 setSound(null, null)
             }
@@ -116,8 +117,8 @@ class LiveTvRecordingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         scanNotification = intent?.getBooleanExtra("commercialScan", false) == true
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(if (scanNotification) getString(R.string.iptv_dvr_scanning) else getString(R.string.iptv_rec_notification_recording))
+            .setContentTitle(withAppLocale().getString(R.string.app_name))
+            .setContentText(if (scanNotification) withAppLocale().getString(R.string.iptv_dvr_scanning) else withAppLocale().getString(R.string.iptv_rec_notification_recording))
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
