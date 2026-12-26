@@ -196,4 +196,33 @@ class SettingsCatalogTest {
         // With nothing to go by, the category last opened.
         assertEquals(setOf("recordings"), heading(SettingsCategory.LIVE_TV, null, com.nuvio.tv.R.string.extras_recordings))
     }
+
+    @Test
+    fun `the short sync list leaves out exactly the settings that have their own button`() {
+        val known = com.nuvio.tv.settings.sharing.SharingCatalog.byId.keys
+        val literal = Regex("\"([^\"]+)\"")
+        val found = mutableSetOf<String>()
+        fun arguments(text: String, call: String): List<String> = Regex("$call\\(").findAll(text).map { match ->
+            var depth = 1
+            var end = match.range.last + 1
+            while (depth > 0 && end < text.length) {
+                if (text[end] == '(') depth++ else if (text[end] == ')') depth--
+                end++
+            }
+            text.substring(match.range.last + 1, end)
+        }.toList()
+        listOf("src/main/java", "../optional-videos/kotlin").flatMap { java.io.File(it).walk().toList() }
+            .filter { it.extension == "kt" && "settings/sharing" !in it.invariantSeparatorsPath && it.name != "SharingOtherSettings.kt" }
+            .forEach { file ->
+                val text = file.readText()
+                arguments(text, "ChoiceRow").forEach { call -> literal.findAll(call).forEach { found += it.groupValues[1] } }
+                arguments(text, "ChoicePageLine").forEach { call ->
+                    val keys = literal.findAll(call).map { it.groupValues[1] }.filter { it in known }.toList()
+                    if ("label =" in call || keys.size == 1) found += keys
+                }
+                Regex("R\\.string\\.\\w+ to \"(media:music/\\w+)\"").findAll(text).forEach { found += it.groupValues[1] }
+                Regex("choice = \"(\\w+)\"").findAll(text).forEach { found += "media:nutube/" + it.groupValues[1] }
+            }
+        assertEquals(found.intersect(known).sorted(), SETTINGS_WITH_A_BUTTON.sorted())
+    }
 }

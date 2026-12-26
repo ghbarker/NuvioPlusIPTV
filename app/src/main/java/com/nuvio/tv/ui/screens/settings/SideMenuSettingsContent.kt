@@ -205,6 +205,17 @@ fun SideMenuSettingsContent(initialFocusRequester: FocusRequester? = null) {
                 }
                 item(key = "pages") {
                     SettingsGroupCard(title = stringResource(R.string.iptv_settings_pages), subtitle = stringResource(R.string.iptv_settings_pages_subtitle)) {
+                        // One choice for the list: which pages show, and in what order.
+                        ChoicePageLine(
+                            remember {
+                                listOf(
+                                    "live/side_menu_order", "live/side_menu_hidden", "live/show_in_sidebar",
+                                    "live/on_demand_enabled", "live/on_demand_in_sidebar", "live/sports_in_sidebar",
+                                    "live/recordings_in_sidebar", "live/calendar_in_menu",
+                                )
+                            },
+                            label = R.string.choice_all_pages,
+                        )
                         order.forEachIndexed { index, id ->
                             val r = rowFor(id)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

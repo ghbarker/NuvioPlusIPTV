@@ -2101,25 +2101,29 @@ internal fun LiveTvSettingsContent(
                             modifier = Modifier.settingsSearchTarget(context.getString(R.string.extras_parental), true)
                         )
                         if (hasPin) {
-                            SettingsToggleRow(
-                                context.getString(R.string.iptv_settings_lock_adult_content_automatically),
-                                context.getString(R.string.iptv_settings_locks_groups_and_categories_with_names_like_adult),
-                                s.lockAdultContent,
-                                {
-                                    if (!s.lockAdultContent) update { it.copy(lockAdultContent = true) }
-                                    else { pinWrong = false; dialog = LiveDialog.AdultLockOff }
-                                }
-                            )
+                            ChoiceRow(context.getString(R.string.iptv_settings_lock_adult_content_automatically), "live/lock_adult_content") {
+                                SettingsToggleRow(
+                                    context.getString(R.string.iptv_settings_lock_adult_content_automatically),
+                                    context.getString(R.string.iptv_settings_locks_groups_and_categories_with_names_like_adult),
+                                    s.lockAdultContent,
+                                    {
+                                        if (!s.lockAdultContent) update { it.copy(lockAdultContent = true) }
+                                        else { pinWrong = false; dialog = LiveDialog.AdultLockOff }
+                                    }
+                                )
+                            }
                             // Turning it on is free; turning it off needs the PIN (unless already entered).
-                            SettingsToggleRow(
-                                context.getString(R.string.iptv_settings_lock_playlist_logins),
-                                context.getString(R.string.iptv_settings_lock_playlist_logins_description),
-                                s.lockLogins,
-                                {
-                                    if (!s.lockLogins) update { it.copy(lockLogins = true) }
-                                    else withLogins { update { it.copy(lockLogins = false) } }
-                                }
-                            )
+                            ChoiceRow(context.getString(R.string.iptv_settings_lock_playlist_logins), "live/lock_logins") {
+                                SettingsToggleRow(
+                                    context.getString(R.string.iptv_settings_lock_playlist_logins),
+                                    context.getString(R.string.iptv_settings_lock_playlist_logins_description),
+                                    s.lockLogins,
+                                    {
+                                        if (!s.lockLogins) update { it.copy(lockLogins = true) }
+                                        else withLogins { update { it.copy(lockLogins = false) } }
+                                    }
+                                )
+                            }
                             SettingsActionRow(
                                 context.getString(R.string.iptv_settings_turn_off_parental_controls), context.getString(R.string.iptv_settings_removes_the_pin_your_locked_groups_are_remembered),
                                 context.getString(R.string.iptv_settings_1_s_locked, user.lockedGroups.size),

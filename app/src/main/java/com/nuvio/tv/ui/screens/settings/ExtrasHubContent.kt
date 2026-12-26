@@ -163,7 +163,6 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
             sharing(R.string.sharing_section_profiles, SharingSections.PROFILES),
             sharing(R.string.extras_sync_heading, SharingSections.SYNC),
             sharing(R.string.sharing_section_backups, SharingSections.BACKUPS),
-            sharing(R.string.sharing_section_choices, SharingSections.CHOICES),
         )
     ),
 )
