@@ -1,7 +1,7 @@
 name: Device test APK
 on:
   push:
-    branches: ['ci/device-test-thumbs']
+    branches: ['ci/device-test-vpnthumbs']
 permissions:
   contents: read
 jobs:
