@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">כל כללי האיכות</string>
     <string name="sharing_other_title">הגדרות אחרות</string>
-    <string name="sharing_other_summary">בחירות להגדרות שאין להן לחצן \"חל על\"</string>
+    <string name="sharing_other_summary">הגדרות של Nuvio עצמו שחשבון Nuvio לא מסנכרן</string>
     <string name="choice_all_pages">כל הדפים והסדר שלהם</string>
     <string name="choice_name_overlay">רשימת ערוצים מעל התמונה</string>
     <string name="choice_name_overlay_details">הצגת לוח השידורים ליד הרשימה</string>
