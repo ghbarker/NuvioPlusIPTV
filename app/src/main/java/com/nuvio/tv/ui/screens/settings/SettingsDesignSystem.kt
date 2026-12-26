@@ -781,7 +781,7 @@ internal fun SettingsToggleRow(
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray()) { SettingsToggleRow(title = title, subtitle = subtitle, checked = checked, onToggle = onToggle, modifier = modifier, onFocused = onFocused, enabled = enabled, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, expandSubtitleOnFocus = expandSubtitleOnFocus) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsToggleRow(title = title, subtitle = subtitle, checked = checked, onToggle = onToggle, modifier = modifier, onFocused = onFocused, enabled = enabled, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, expandSubtitleOnFocus = expandSubtitleOnFocus) }
         return
     }
     val contentAlpha = if (enabled) 1f else 0.4f
@@ -883,7 +883,7 @@ internal fun SettingsActionRow(
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray()) { SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, onFocused = onFocused, enabled = enabled, trailingIcon = trailingIcon, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, leadingIcon = leadingIcon, leadingRawIconRes = leadingRawIconRes, leadingArtworkSize = leadingArtworkSize, valueColor = valueColor) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, onFocused = onFocused, enabled = enabled, trailingIcon = trailingIcon, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, leadingIcon = leadingIcon, leadingRawIconRes = leadingRawIconRes, leadingArtworkSize = leadingArtworkSize, valueColor = valueColor) }
         return
     }
     val contentAlpha = if (enabled) 1f else 0.4f
