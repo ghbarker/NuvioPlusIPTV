@@ -33,7 +33,7 @@
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_vod_group">Film- vagy sorozatkategória</string>
     <string name="home_rows_pick_vod_group_title">Válassz kategóriát</string>
-    <string name="home_rows_pick_vod_none">Még nincsenek On Demand kategóriák. Kapcsold be az On Demand funkciót egy lejátszási listához a Beállítások → Live TV menüben, vagy jeleníts meg csoportokat a VOD-csoportok kezelése alatt.</string>
+    <string name="home_rows_pick_vod_none">"Még nincsenek On Demand kategóriák. Kapcsold be az On Demandet egy lejátszási listához itt: Beállítások › Élő TV és extrák › Csatornák és lejátszási listák, vagy jeleníts meg csoportokat itt: VOD-csoportok kezelése."</string>
     <string name="home_rows_pick_vod_recent">Legutóbb hozzáadott</string>
     <string name="home_rows_pick_vod_recent_hint">Filmek vagy sorozatok</string>
     <string name="home_rows_vod_movies">Filmek</string>

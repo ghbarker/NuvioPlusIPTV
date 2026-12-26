@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Cilat pajisje?</string>
     <string name="choice_applies_to">Zbatohet për</string>
     <string name="choice_change">Ndrysho për kë është %1$s</string>
-    <string name="choice_sync_setup">Kjo hyn në fuqi kur sinkronizimi mes pajisjeve është aktiv. Shih Profilet dhe sinkronizimi.</string>
+    <string name="choice_sync_setup">"Vlen kur sinkronizimi mes pajisjeve është i ndezur. Shih Profile, sinkronizim dhe rezervë."</string>
     <string name="choice_main_profile_only">Vetëm profili kryesor mund të zgjedhë Të gjitha profilet.</string>
     <string name="choice_whole_page">E gjithë faqja</string>
     <string name="choice_change_page">Ndrysho</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Kur hapet TV live</string>
     <string name="extras_clock">Ora</string>
     <string name="extras_changing_channels">Ndërrimi i kanaleve</string>
+    <string name="choice_devices_usual">"Disa vetëm në këtë televizor"</string>
+    <string name="choice_profiles_usual">"Disa sipas profilit"</string>
 </resources>

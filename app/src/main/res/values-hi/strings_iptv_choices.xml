@@ -10,7 +10,7 @@
     <string name="choice_which_devices">कौन से डिवाइस?</string>
     <string name="choice_applies_to">इन पर लागू</string>
     <string name="choice_change">बदलें कि %1$s किसके लिए है</string>
-    <string name="choice_sync_setup">डिवाइस के बीच सिंक चालू होने पर यह लागू होता है। प्रोफ़ाइल और सिंक देखें।</string>
+    <string name="choice_sync_setup">"डिवाइसों के बीच सिंक चालू होने पर लागू होता है। प्रोफ़ाइल, सिंक और बैकअप देखें।"</string>
     <string name="choice_main_profile_only">सभी प्रोफ़ाइल केवल मुख्य प्रोफ़ाइल चुन सकती है।</string>
     <string name="choice_whole_page">पूरा पेज</string>
     <string name="choice_change_page">बदलें</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">लाइव टीवी खुलने पर</string>
     <string name="extras_clock">घड़ी</string>
     <string name="extras_changing_channels">चैनल बदलना</string>
+    <string name="choice_devices_usual">"कुछ सिर्फ़ इस TV पर"</string>
+    <string name="choice_profiles_usual">"कुछ हर प्रोफ़ाइल के लिए"</string>
 </resources>

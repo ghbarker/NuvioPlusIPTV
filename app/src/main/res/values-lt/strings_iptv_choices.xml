@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Kurie įrenginiai?</string>
     <string name="choice_applies_to">Taikoma</string>
     <string name="choice_change">Keisti, kam taikoma %1$s</string>
-    <string name="choice_sync_setup">Tai įsigalioja, kai įjungta sinchronizacija tarp įrenginių. Žr. „Profiliai ir sinchronizacija“.</string>
+    <string name="choice_sync_setup">"Galioja, kai įjungtas sinchronizavimas tarp įrenginių. Žr. Profiliai, sinchr. ir kopija."</string>
     <string name="choice_main_profile_only">Visus profilius gali pasirinkti tik pagrindinis profilis.</string>
     <string name="choice_whole_page">Visas puslapis</string>
     <string name="choice_change_page">Keisti</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Atidarius Tiesioginę TV</string>
     <string name="extras_clock">Laikrodis</string>
     <string name="extras_changing_channels">Kanalų keitimas</string>
+    <string name="choice_devices_usual">"Dalis tik šiame televizoriuje"</string>
+    <string name="choice_profiles_usual">"Dalis pagal profilį"</string>
 </resources>

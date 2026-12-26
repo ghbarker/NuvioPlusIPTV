@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Изтегляния</string>
     <string name="iptv_od_see_all">Виж всички</string>
     <string name="iptv_od_nothing_yet">Все още няма какво да се покаже</string>
-    <string name="iptv_od_nothing_yet_hint">Включете On Demand за плейлист в Настройки → Live TV или покажете някои групи с бутона за настройки.</string>
+    <string name="iptv_od_nothing_yet_hint">"Включете „При поискване“ за плейлист в Настройки › Телевизия на живо и екстри › Канали и плейлисти или покажете групи с бутона за настройки."</string>
     <string name="iptv_od_folder_empty">Тук няма нищо от вашите плейлисти</string>
     <string name="iptv_od_sort_title">Сортиране: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортирай тази група</string>

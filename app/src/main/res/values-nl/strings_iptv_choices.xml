@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Welke apparaten?</string>
     <string name="choice_applies_to">Geldt voor</string>
     <string name="choice_change">Wijzigen voor wie %1$s geldt</string>
-    <string name="choice_sync_setup">Dit werkt wanneer synchronisatie tussen apparaten aan staat. Zie Profielen en synchronisatie.</string>
+    <string name="choice_sync_setup">"Dit geldt wanneer synchroniseren tussen apparaten aan staat. Zie Profielen, synchronisatie en back-up."</string>
     <string name="choice_main_profile_only">Alleen het hoofdprofiel kan Alle profielen kiezen.</string>
     <string name="choice_whole_page">Hele pagina</string>
     <string name="choice_change_page">Wijzigen</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Bij het openen van Live-tv</string>
     <string name="extras_clock">Klok</string>
     <string name="extras_changing_channels">Van zender wisselen</string>
+    <string name="choice_devices_usual">"Sommige alleen op deze tv"</string>
+    <string name="choice_profiles_usual">"Sommige per profiel"</string>
 </resources>

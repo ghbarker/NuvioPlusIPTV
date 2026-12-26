@@ -5,8 +5,9 @@ import com.nuvio.tv.settings.sharing.SharingField
 import com.nuvio.tv.settings.sharing.SharingOrder
 
 /**
- * The short list under Profiles & sync › Sync: settings whose profile and device choices can't be
- * changed anywhere else. SettingsCatalogTest keeps [SETTINGS_WITH_A_BUTTON] matching the pages.
+ * The short list under Profiles & sync › Sync: Nuvio's own settings that a Nuvio account doesn't
+ * sync and that have no "Applies to" button. SettingsCatalogTest keeps [SETTINGS_WITH_A_BUTTON]
+ * matching the pages.
  */
 internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/adaptive_live_buffer",
@@ -117,6 +118,7 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "live/resume_in_preview",
     "live/reverse_zap",
     "live/rewind_always",
+    "live/search_order",
     "live/search_preview",
     "live/sequential_numbers",
     "live/show_all_group",
@@ -225,6 +227,7 @@ internal val SETTINGS_WITH_A_BUTTON: Set<String> = setOf(
     "profile:player_settings/stream_list_sort",
     "profile:player_settings/stream_quality_rules",
     "shared:livetv_dns/choice",
+    "shared:livetv_network_folder_info/buffer_mb",
     "shared:seek_thumbnails/enabled",
     "shared:seek_thumbnails/include_4k",
     "shared:seek_thumbnails/storage_mb",
@@ -241,11 +244,25 @@ private val REMEMBERED_STATES: Set<String> = setOf(
     "live/search_start_ondemand",
 )
 
-/** Everything a group's "All settings" changes: the group less what has its own button. */
-internal fun groupFields(category: SharingCategory): List<SharingField> =
-    SharingOrder.fields(category).filter { it.id !in SETTINGS_WITH_A_BUTTON }
+/** Nuvio's own stores that a Nuvio account never syncs; only this app's sync carries them. */
+private val NUVIO_STORES_WITHOUT_ACCOUNT_SYNC = setOf(
+    "shared:image_performance",
+    "shared:app_locale",
+    "shared:nuvio_audio_sync_settings",
+    "shared:nuvio_tv_autosync",
+    "shared:usenet_performance",
+)
 
-/** The rows of the short list. */
-internal fun otherSettings(category: SharingCategory): List<SharingField> = groupFields(category).filter {
-    SharingOrder.shown(it) && it.id !in REMEMBERED_STATES && !it.ownerManaged && (it.canCopy || it.deviceOnly == null)
+/** One of Nuvio's own settings that signing in to a Nuvio account doesn't carry between devices. */
+internal fun nuvioLeavesOut(field: SharingField): Boolean = when {
+    field.owner in NUVIO_STORES_WITHOUT_ACCOUNT_SYNC -> true
+    field.owner.startsWith("global:") -> true
+    field.owner.startsWith("profile:") -> !field.nuvioSynced
+    else -> false
+}
+
+/** The rows of the short list, and all that a group's "All settings" changes. */
+internal fun otherSettings(category: SharingCategory): List<SharingField> = SharingOrder.fields(category).filter {
+    nuvioLeavesOut(it) && it.id !in SETTINGS_WITH_A_BUTTON && SharingOrder.shown(it) && it.id !in REMEMBERED_STATES &&
+        !it.ownerManaged && (it.canCopy || it.deviceOnly == null)
 }
