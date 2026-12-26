@@ -37,4 +37,15 @@
     <string name="sharing_other_title">Other settings</string>
     <string name="sharing_other_summary">Choices for the settings that have no \"Applies to\" button</string>
     <string name="choice_all_pages">All pages and their order</string>
+    <string name="choice_name_overlay">Channel list over the picture</string>
+    <string name="choice_name_overlay_details">Show schedule beside the list</string>
+    <string name="choice_name_browse_names">Change channel from the names list</string>
+    <string name="choice_name_replay_links">Replay link type: %1$s</string>
+    <string name="choice_name_replay_links_title">Replay link type</string>
+    <string name="choice_name_leagues_from">Leagues from</string>
+    <string name="choice_name_simple_cards">Simple game cards</string>
+    <string name="choice_keep_open_hint">Channel list over the picture, Backups and Multiview: OK on another channel switches to it and the list stays open, so you can keep flicking through. OK on the playing channel or Back closes it.</string>
+    <string name="extras_when_live_opens">When Live TV opens</string>
+    <string name="extras_clock">Clock</string>
+    <string name="extras_changing_channels">Changing channels</string>
 </resources>

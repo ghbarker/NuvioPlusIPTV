@@ -109,8 +109,8 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
     ),
     ExtrasGroup(
         R.string.extras_watching, listOf(
-            live(R.string.iptv_settings_opening_channel_surfing, LiveTvPage.PLAYBACK, "watching"),
-            live(R.string.iptv_settings_picture_sound_clock, LiveTvPage.PLAYBACK, "picture"),
+            live(R.string.extras_changing_channels, LiveTvPage.PLAYBACK, "watching"),
+            live(R.string.iptv_settings_picture_sound, LiveTvPage.PLAYBACK, "picture"),
             ExtrasPage(SettingsCategory.REMOTE_BUTTONS, R.string.remote_buttons_title),
         )
     ),
@@ -125,7 +125,7 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
     ),
     ExtrasGroup(
         R.string.extras_movies, listOf(
-            ExtrasPage(SettingsCategory.ON_DEMAND, R.string.iptv_settings_on_demand),
+            live(R.string.iptv_settings_on_demand, LiveTvPage.ON_DEMAND, "on_demand", "on_demand_more").copy(category = SettingsCategory.ON_DEMAND),
             moved(SettingsCategory.ON_DEMAND, R.string.extras_sources, "sources") { SourcesSettingsPage() },
             moved(SettingsCategory.ON_DEMAND, R.string.playback_section_seek_thumbnails, "seek_thumbnails") { SeekThumbnailSettingsPage() },
             moved(SettingsCategory.ON_DEMAND, R.string.watch_stats_title, "watch_stats") { WatchStatsSettingsPage() },
@@ -146,8 +146,10 @@ internal val EXTRAS_GROUPS: List<ExtrasGroup> = listOf(
     ExtrasGroup(
         R.string.extras_home, listOf(
             ExtrasPage(SettingsCategory.SIDE_MENU, R.string.iptv_settings_menu_and_features),
+            live(R.string.extras_when_live_opens, LiveTvPage.PLAYBACK, "opens"),
+            live(R.string.extras_live_in_nuvio, LiveTvPage.INTEGRATION, "home_preview", "nuvio", "search_streams"),
+            live(R.string.extras_clock, LiveTvPage.PLAYBACK, "clock"),
             ExtrasPage(SettingsCategory.CALENDAR, R.string.calendar_title),
-            live(R.string.extras_live_in_nuvio, LiveTvPage.INTEGRATION, "nuvio", "search_streams"),
         )
     ),
     ExtrasGroup(R.string.extras_parental, listOf(live(R.string.extras_parental, LiveTvPage.MAIN, "parental"))),
