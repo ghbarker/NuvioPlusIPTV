@@ -37,27 +37,31 @@ internal enum class SeekrAnswer { NO_PICTURES, KEY_REFUSED, LIMIT, UNREACHABLE }
 
 /** Keeps a title without pictures, a refused key or a used-up limit from being asked over and over. */
 internal class SeekrGate(private val now: () -> Long) {
-    private val waitUntil = HashMap<String, Long>()
-    private var allUntil = 0L
+    private val waitUntil = HashMap<String, Pair<SeekrAnswer, Long>>()
+    private var all: Pair<SeekrAnswer, Long>? = null
 
+    fun mayLook(title: String): Boolean = holding(title) == null
+
+    /** The earlier answer that keeps [title] from being asked now, or null when it may be. */
     @Synchronized
-    fun mayLook(title: String): Boolean = now() >= allUntil && now() >= (waitUntil[title] ?: 0L)
+    fun holding(title: String): SeekrAnswer? =
+        listOfNotNull(all, waitUntil[title]).firstOrNull { now() < it.second }?.first
 
     @Synchronized
     fun answer(title: String, answer: SeekrAnswer, retryAfterSec: Int? = null) {
         when (answer) {
-            SeekrAnswer.NO_PICTURES -> waitUntil[title] = Long.MAX_VALUE
-            SeekrAnswer.KEY_REFUSED -> allUntil = Long.MAX_VALUE
-            SeekrAnswer.LIMIT -> allUntil = now() + (retryAfterSec?.takeIf { it > 0 } ?: 3600) * 1000L
-            SeekrAnswer.UNREACHABLE -> waitUntil[title] = now() + 60_000L
+            SeekrAnswer.NO_PICTURES -> waitUntil[title] = answer to Long.MAX_VALUE
+            SeekrAnswer.KEY_REFUSED -> all = answer to Long.MAX_VALUE
+            SeekrAnswer.LIMIT -> all = answer to now() + (retryAfterSec?.takeIf { it > 0 } ?: 3600) * 1000L
+            SeekrAnswer.UNREACHABLE -> waitUntil[title] = answer to now() + 60_000L
         }
     }
 
-    /** The key changed: everything may be asked again. */
+    /** The key was saved or the switch changed: everything may be asked again. */
     @Synchronized
     fun reset() {
         waitUntil.clear()
-        allUntil = 0L
+        all = null
     }
 }
 
