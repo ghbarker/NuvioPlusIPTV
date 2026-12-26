@@ -838,8 +838,9 @@ internal class SportsMatcher(
     ): GuideListings? {
         checkpoint()
         if (days.isEmpty()) return null
-        val leagueWords = leagues.flatMap { l -> l.guideWords.map { it to l } }
-        val titleWords = leagueWords.map { norm(it.first).trim() }.filter { it.length >= 3 }.toSet()
+        sportsCatching { chooseLanguages(channels.values.toList()) }
+        val leagueWords = leagues.flatMap { l -> l.guideWords.map { it to l } } + foreign.guideWords(leagues)
+        val titleWords = leagueWords.map { norm(it.first).trim() }.filter(SportsScripts::worthLooking).toSet()
         val followed = followedWords.map { norm(it).trim() }.filter { it.length >= 3 }.toSet()
         val guideAt = db.changes
         val rev = sportsCatching { db.revision() }.getOrNull()
@@ -884,8 +885,9 @@ internal class SportsMatcher(
                     if (index.isEmpty() || text.length <= 2) return false
                     for (tok in text.split(' ')) {
                         if (tok.isEmpty()) continue
-                        val cands = index[tok] ?: continue
-                        if (cands.any { hasWord(text, it) }) return true
+                        if (index[tok]?.any { hasWord(text, it) } == true) return true
+                        // Hebrew and Arabic write short words onto the front of a name ("בדארטס", "in the darts").
+                        for (stem in SportsScripts.stems(tok)) if (index[stem]?.any { hasWord(text, it) } == true) return true
                     }
                     return false
                 }
@@ -1107,7 +1109,8 @@ internal class SportsMatcher(
 
     /** A title's words that tell one session or game from another (not the sport's own words, session words or numbers). */
     private fun sessionWords(title: String, league: League): Set<String> {
-        val own = league.guideWords.flatMapTo(HashSet()) { norm(it).trim().split(' ') }
+        val own = (league.guideWords + foreign.league(league.id)).flatMapTo(HashSet()) { norm(it).trim().split(' ') }
+        SportsCatalog.FOREIGN_LIVE_WORDS.forEach { own += it.split(' ') }
         return norm(title).trim().split(' ').filterTo(HashSet()) { w ->
             w.length >= 3 && w.any { it.isLetter() } && w !in own && w !in GENERIC_TOURNAMENT_WORDS && w !in SESSION_WORDS
         }
@@ -1466,6 +1469,7 @@ internal class SportsMatcher(
             termsInGuideLanguages(ev).sqlWords.forEach { w -> w.trim().takeIf { it.length >= 3 }?.let(out::add) }
         }
         leagues.forEach { l -> l.guideWords.forEach { w -> norm(w).trim().takeIf { it.length >= 3 }?.let(out::add) } }
+        foreign.guideWords(leagues).forEach { (w, _) -> norm(w).trim().takeIf(SportsScripts::worthLooking)?.let(out::add) }
         followedWords.forEach { w -> norm(w).trim().takeIf { it.length >= 3 }?.let(out::add) }
         return out
     }
