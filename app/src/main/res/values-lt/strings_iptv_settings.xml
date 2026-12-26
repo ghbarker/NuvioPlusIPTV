@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Dar neatsisiųsta"</string>
     <string name="iptv_settings_updating">"Atnaujinama…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Tiesioginė TV išjungta"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Gidas, jo eilutė pradžios ekrane ir visa kita, kas susiję su Tiesioginė TV, išjungta. Įjungiama ir išjungiama skiltyje Nustatymai → Meniu ir funkcijos."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Programa, jos eilutė pradžios ekrane ir visa kita tiesioginė TV išjungta. Įjungiama ir išjungiama: Nustatymai › Tiesioginė TV ir priedai › Pradžia ir meniu."</string>
     <string name="iptv_settings_turn_on">"Įjungti"</string>
     <string name="iptv_settings_import_from_google_drive">"Importuoti iš „Google“ disko?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Jūsų „Google“ disko atsarginė kopija sujungiama su šio televizoriaus sąranka ir išsaugoma. Iš jūsų „Google“ disko niekas neištrinama."</string>

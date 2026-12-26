@@ -1,5 +1,6 @@
 package com.nuvio.tv.livetv.thumbs
 
+import com.nuvio.tv.livetv.inAppLanguage
 import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -264,7 +265,7 @@ object SeekThumbs {
             // Streamed links are read from their smallest version: checked once that's known.
             if (!settings.include4k && source !is Source.Hls && (videoHeight > 1088 || hdr)) {
                 sessions.remove(owner)?.stop()
-                setMessage(owner, app.getString(R.string.iptv_thumbs_msg_4k_off))
+                setMessage(owner, app.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off))
                 return
             }
             // The fast reader decodes on the CPU, so it never takes the playing video's decoder.
@@ -419,8 +420,12 @@ object SeekThumbs {
         @Volatile private var target = -1
         @Volatile private var lastSeekAt = 0L
         private var retriever: MediaMetadataRetriever? = null
+        /** What [retriever] reads from in the VPN's HTTP modes. */
+        private var routed: RoutedMediaData? = null
         /** The fast reader (NativeThumbs); dropped for Android's reader if it can't read this video. */
         @Volatile private var native: NativeThumbs.Reader? = null
+        /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
+        private var route: ThumbRoute? = null
         private var nativeOff = !NativeThumbs.available
         private var nativeMade = 0
         private var nativeMisses = 0
@@ -577,10 +582,14 @@ object SeekThumbs {
                 diagnostics.totals()
                 val r = retriever
                 retriever = null
+                runCatching { routed?.close() }
+                routed = null
                 runCatching { r?.release() }
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                route?.close()
+                route = null
                 val fd = localFd
                 localFd = null
                 runCatching { fd?.close() }
@@ -651,7 +660,7 @@ object SeekThumbs {
             if (lowMemoryNoted) return
             lowMemoryNoted = true
             LiveTvLoadReport.add("Seek thumbnails: paused to keep playback smooth ($why)")
-            LiveTvNotice.show(context.getString(R.string.iptv_thumbs_notice_paused_low_memory))
+            LiveTvNotice.show(context.inAppLanguage().getString(R.string.iptv_thumbs_notice_paused_low_memory))
             SeekThumbSettings.update(context) { it.copy(lastLowMemoryAt = System.currentTimeMillis()) }
         }
 
@@ -795,8 +804,31 @@ object SeekThumbs {
                 r.getFrameAtTime(atUs, option)
             }
 
-        private fun remoteFrame(s: Source.Remote, atMs: Long, precise: Boolean = false): Bitmap? =
-            fileFrame(s.url, s.headers, atMs, precise) { it.setDataSource(s.url, s.headers) }
+        private fun remoteFrame(s: Source.Remote, atMs: Long, precise: Boolean = false): Bitmap? {
+            val way = routeTo(s.url)
+            if (way == null) {
+                stopSayingMaking()
+                return null
+            }
+            return fileFrame(s.url, s.headers, atMs, precise, way.proxy) { it.setDataSource(s.url, s.headers) }
+        }
+
+        /** The route to [url], opened again after the VPN settings change. Null: don't read it. */
+        private fun routeTo(url: String): ThumbRoute? {
+            route?.let { if (it.current) return it }
+            // Readers opened on the old route must not stay on it.
+            val oldNative = native
+            native = null
+            runCatching { oldNative?.close() }
+            val oldRetriever = retriever
+            retriever = null
+            runCatching { routed?.close() }
+            routed = null
+            runCatching { oldRetriever?.release() }
+            route?.close()
+            nativeOff = !NativeThumbs.available
+            return ThumbRoute.open(context, url).also { route = it }
+        }
 
         /**
          * A downloaded file on this box (internal storage or a USB drive). A content:// link is
@@ -822,15 +854,16 @@ object SeekThumbs {
             headers: Map<String, String>,
             atMs: Long,
             precise: Boolean,
+            proxy: String? = null,
             openAndroid: (MediaMetadataRetriever) -> Unit,
         ): Bitmap? {
             if (!nativeOff) {
-                val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
+                val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy)?.also { r ->
                     native = r
                     videoWidth = r.width
                     videoHeight = r.height
                     if (!include4k && (r.height > 1088 || r.width > 1920)) {
-                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
+                        fail(context.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                 }
@@ -863,7 +896,11 @@ object SeekThumbs {
                 }
             }
             val r = retriever ?: try {
-                MediaMetadataRetriever().also(openAndroid).also { retriever = it }
+                MediaMetadataRetriever().also { made ->
+                    // It can't be given the VPN's proxy, so it is handed the data instead.
+                    if (proxy != null) made.setDataSource(RoutedMediaData(url, headers).also { routed = it })
+                    else openAndroid(made)
+                }.also { retriever = it }
             } catch (e: Exception) {
                 fail("This video couldn't be opened for thumbnails")
                 return null
@@ -882,6 +919,7 @@ object SeekThumbs {
          */
         private fun otherReaderFrame(s: Source, srcMs: Long): Bitmap? {
             if (made > 0 || nativeOff || native == null || crossChecks >= MAX_CROSS_CHECKS) return null
+            if (s is Source.Remote && route?.proxy != null) return null
             playingFormats[owner]?.let { (mime, w, h, _) -> if (!SeekThumbDecoders.safe(mime, w, h)) return null }
             crossChecks++
             val answer = readWithin(SECOND_OPINION_MS) { askAndroid(s, srcMs) }
@@ -963,7 +1001,7 @@ object SeekThumbs {
                         return null
                     }
                     if (!include4k && (r.height > 1088 || r.hdr)) {
-                        fail(context.getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
+                        fail(context.inAppLanguage().getString(R.string.iptv_thumbs_msg_4k_off), FOUR_K + source.key)
                         return null
                     }
                     hls = r

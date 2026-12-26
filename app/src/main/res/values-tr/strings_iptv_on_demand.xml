@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">İndirilenler</string>
     <string name="iptv_od_see_all">Tümünü gör</string>
     <string name="iptv_od_nothing_yet">Henüz gösterilecek bir şey yok</string>
-    <string name="iptv_od_nothing_yet_hint">Ayarlar → Canlı TV\'de bir oynatma listesi için İsteğe Bağlı\'i açın veya ayarlar düğmesiyle bazı grupları gösterin.</string>
+    <string name="iptv_od_nothing_yet_hint">"Ayarlar › Canlı TV ve ekstralar › Kanallar ve oynatma listeleri bölümünden bir çalma listesi için İsteğe Bağlı\'yı aç veya ayarlar düğmesiyle grup göster."</string>
     <string name="iptv_od_folder_empty">Oynatma listelerinizden burada bir şey yok</string>
     <string name="iptv_od_sort_title">Sırala: %1$s</string>
     <string name="iptv_od_sort_this_group">Bu grubu sırala</string>
