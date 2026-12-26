@@ -93,6 +93,7 @@ internal fun PlaybackSeekThumbnailSection() {
             }
         }
     )
+    SeekrSettingsRows(thumbnailsOn = s.enabled)
     if (s.lastLowMemoryAt > 0L) {
         val date = Date(s.lastLowMemoryAt)
         SettingsNote(
