@@ -33,6 +33,8 @@ object SeekrThumbs {
 
     private class Title(val content: SeekrContent, val durationMs: Long) {
         val name = "$content|$durationMs"
+        /** The report already says why this video isn't being asked about. */
+        var heldNoted = false
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -42,7 +44,7 @@ object SeekrThumbs {
     val version: StateFlow<Int> = _version.asStateFlow()
 
     private var client: Seekr? = null
-    private var clientKey = ""
+    private var clientSaves = -1
     private var title: Title? = null
     private var track: SeekrTrack? = null
     private var lookup: Job? = null
@@ -61,6 +63,7 @@ object SeekrThumbs {
     }
 
     fun close() {
+        if (lookup?.isActive == true) LiveTvLoadReport.add("Seekr: the video changed or stopped before the answer came")
         lookup?.cancel()
         picture?.cancel()
         lookup = null
@@ -76,8 +79,8 @@ object SeekrThumbs {
         val t = title ?: return
         if (!settings.ready) return
         wantedMs = positionMs
-        if (settings.apiKey != clientKey) {
-            clientKey = settings.apiKey
+        if (SeekrSettings.saves != clientSaves) {
+            clientSaves = SeekrSettings.saves
             client = Seekr.create(apiKey = settings.apiKey)
             gate.reset()
             lookup?.cancel()
@@ -88,7 +91,16 @@ object SeekrThumbs {
         val ready = track
         if (ready != null) { fetch(ready, positionMs); return }
         val seekr = client ?: return
-        if (lookup?.isActive == true || !gate.mayLook(t.name)) return
+        if (lookup?.isActive == true) return
+        val held = gate.holding(t.name)
+        if (held != null) {
+            // Without this line a report can't tell "not asked again" from "never tried".
+            if (!t.heldNoted) LiveTvLoadReport.add("Seekr: not asked, ${heldBecause(held)}")
+            t.heldNoted = true
+            return
+        }
+        t.heldNoted = false
+        LiveTvLoadReport.add("Seekr: asking for this video's pictures")
         lookup = scope.launch {
             val result = try {
                 seekr.lookupTrack(t.content, t.durationMs, positionMs)
@@ -112,6 +124,13 @@ object SeekrThumbs {
                 SeekrTrackResult.Unavailable -> note(t, SeekrAnswer.UNREACHABLE, "couldn't be reached")
             }
         }
+    }
+
+    private fun heldBecause(answer: SeekrAnswer): String = when (answer) {
+        SeekrAnswer.NO_PICTURES -> "no pictures for this title last time"
+        SeekrAnswer.KEY_REFUSED -> "the key was refused earlier (turn Use Seekr off and on to retry)"
+        SeekrAnswer.LIMIT -> "the limit for this key was used up earlier"
+        SeekrAnswer.UNREACHABLE -> "it couldn't be reached a moment ago"
     }
 
     private fun note(t: Title, answer: SeekrAnswer, what: String, retryAfterSec: Int? = null) {

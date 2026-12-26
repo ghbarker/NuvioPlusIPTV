@@ -5,7 +5,8 @@ import android.os.Looper
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -84,6 +85,7 @@ internal fun SeekrSettingsRows(thumbnailsOn: Boolean) {
     if (editing) SeekrKeyDialog(hasKey = s.apiKey.isNotEmpty(), onDone = { editing = false })
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SeekrKeyDialog(hasKey: Boolean, onDone: () -> Unit) {
     val context = LocalContext.current
@@ -137,7 +139,8 @@ private fun SeekrKeyDialog(hasKey: Boolean, onDone: () -> Unit) {
             LiveText(url, maxLines = 2)
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Wraps: four buttons don't fit on one line in every language.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LiveFocusRow(modifier = Modifier.focusRequester(save), onClick = ::submit) { LiveText(stringResource(R.string.action_save)) }
             LiveFocusRow(onClick = ::showPhone) { LiveText(stringResource(R.string.iptv_seekr_phone)) }
             if (hasKey) LiveFocusRow(onClick = { store("") }) { LiveText(stringResource(R.string.action_clear)) }
