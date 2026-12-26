@@ -33,9 +33,9 @@ internal data class PictureLook(val average: Int, val darkest: Int, val brightes
  * Never give it a link: links can carry the account's password.
  */
 internal class SeekThumbDiagnostics(
-    private val log: (String) -> Unit,
     /** The totals after each picture or problem: kept where later report lines can't push them out. */
     private val keep: (String) -> Unit = {},
+    private val log: (String) -> Unit,
 ) {
     private var pictures = 0
     private var blank = 0

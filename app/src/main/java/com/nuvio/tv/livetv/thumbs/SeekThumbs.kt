@@ -397,9 +397,10 @@ object SeekThumbs {
         private var failures = 0
         private var lowMemoryNoted = false
         private val id = sessionIds.incrementAndGet()
-        private val diagnostics = SeekThumbDiagnostics(LiveTvLoadReport::add) { counts ->
-            LiveTvLoadReport.keepThumbnailLine(id, "${summary()}: $counts")
-        }
+        private val diagnostics = SeekThumbDiagnostics(
+            keep = { counts -> LiveTvLoadReport.keepThumbnailLine(id, "${summary()}: $counts") },
+            log = LiveTvLoadReport::add,
+        )
         /** The video's size as the fast reader opened it. */
         private var videoWidth = 0
         private var videoHeight = 0

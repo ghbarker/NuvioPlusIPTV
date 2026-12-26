@@ -16,7 +16,7 @@ class SeekThumbSummaryTest {
 
     @Test fun `every picture updates the kept totals`() {
         val kept = mutableListOf<String>()
-        val diagnostics = SeekThumbDiagnostics({}, { kept += it })
+        val diagnostics = SeekThumbDiagnostics(keep = { kept += it }, log = {})
         diagnostics.dropped("0:00", "the fast reader")
         diagnostics.dropped("0:25", "the fast reader")
         assertEquals("0 shown (0 look blank), 2 black thrown away, 0 missing", kept.last())
