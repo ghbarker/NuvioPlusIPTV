@@ -146,4 +146,12 @@ class SettingsSharingTest {
   org.junit.Assert.assertFalse(SharingRules().withScope(field,1,SharingScope.ALL_PROFILES).handledByNuvio(field,1))
   org.junit.Assert.assertFalse(SharingCatalog.byId.getValue("profile:player_settings/night_mode").nuvioSynced)
  }
+
+ @org.junit.Test fun `a value held off the account stays on this TV for the first pull only`() {
+  val field=SharingCatalog.byId.getValue("profile:player_settings/skip_silence")
+  org.junit.Assert.assertTrue(SharingRules().heldBefore(field,1))
+  org.junit.Assert.assertFalse(SharingRules().handBack(1).heldBefore(field,1))
+  org.junit.Assert.assertFalse(SharingRules().withSync(field,1,false).heldBefore(field,1))
+  org.junit.Assert.assertTrue(SharingRules.decode(SharingRules().handBack(1).encode()).handedBack.contains("1"))
+ }
 }
