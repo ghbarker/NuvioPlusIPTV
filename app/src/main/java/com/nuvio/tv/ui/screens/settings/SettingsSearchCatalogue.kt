@@ -26,9 +26,10 @@ internal fun settingsSearchCatalogue(
         // Under "Live TV & extras" a result says which category and heading it is in.
         val path = if (category in EXTRAS_PAGES) {
             extrasPlace(EXTRAS_GROUPS, category, destination, 0)?.let { (heading, index) ->
-                listOfNotNull(
-                    string(heading.title),
-                    if (heading.pages.size > 1) string(heading.pages[index].title) else null,
+                listOf(
+                    // A category with no headings would only repeat the result's own name.
+                    if (heading.pages.size > 1) string(heading.title) else string(R.string.extras_title),
+                    if (heading.pages.size > 1) string(heading.pages[index].title) else string(heading.title),
                 )
             }
         } else null

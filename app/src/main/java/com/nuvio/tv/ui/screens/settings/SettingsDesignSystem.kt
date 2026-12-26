@@ -103,6 +103,7 @@ import com.nuvio.tv.ui.util.rememberRawSvgPainter
 internal val SettingsContainerRadius = NuvioComponents.tokens.settings.containerRadius
 internal val SettingsPillRadius = NuvioRadii.tokens.full
 internal val SettingsSecondaryCardRadius = NuvioComponents.tokens.settings.secondaryCardRadius
+private val SettingsNotedRowRadius = 40.dp
 internal val SettingsRailItemHeight = NuvioComponents.tokens.settings.railItemHeight
 
 internal val SettingsZenRowShape = RoundedCornerShape(12.dp)
@@ -151,10 +152,12 @@ internal fun settingsHeaderInset(): Dp = when (NuvioTheme.settingsUiStyle) {
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun settingsRowShape(): RoundedCornerShape = when (NuvioTheme.settingsUiStyle) {
     // With large text a noted row is so tall that round ends would cut into its words.
-    SettingsUiStyle.CLASSIC ->
-        if (LocalSettingsRowNote.current != null && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) {
-            RoundedCornerShape(SettingsSecondaryCardRadius)
-        } else RoundedCornerShape(SettingsPillRadius)
+    // A long description makes a noted row tall too, so its ends stop growing rounder.
+    SettingsUiStyle.CLASSIC -> when {
+        LocalSettingsRowNote.current == null -> RoundedCornerShape(SettingsPillRadius)
+        androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f -> RoundedCornerShape(SettingsSecondaryCardRadius)
+        else -> RoundedCornerShape(SettingsNotedRowRadius)
+    }
     SettingsUiStyle.ZEN -> SettingsZenRowShape
     SettingsUiStyle.HORIZON -> SettingsHorizonRowShape
 }
@@ -957,9 +960,10 @@ internal fun SettingsActionRow(
                     text = value,
                     style = MaterialTheme.typography.labelLarge,
                     color = valueColor.copy(alpha = contentAlpha),
-                    maxLines = 1,
+                    // Beside "Applies to" there's less width, so a long value wraps instead of squeezing the title.
+                    maxLines = if (LocalSettingsRowNote.current == null) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 260.dp)
+                    modifier = Modifier.widthIn(max = if (LocalSettingsRowNote.current == null) 260.dp else 170.dp)
                 )
             }
 

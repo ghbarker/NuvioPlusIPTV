@@ -52,7 +52,10 @@ internal fun QualityRulesRows(
         }
 
         SettingsSectionLabel(stringResource(R.string.quality_rules_title))
-        ChoicePageLine(remember { listOf("profile:player_settings/stream_quality_rules") })
+        ChoicePageLine(
+            remember { listOf("profile:player_settings/stream_quality_rules") },
+            label = R.string.choice_all_quality_rules,
+        )
         SettingsActionRow(
             title = stringResource(R.string.quality_low_groups_title),
             subtitle = stringResource(R.string.quality_low_groups_subtitle),

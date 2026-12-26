@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -213,11 +214,11 @@ internal fun ChoiceRow(title: String, vararg keys: String, row: @Composable () -
  * at once. [keys] are all the stored choices the page's rows stand for.
  */
 @Composable
-internal fun ChoicePageLine(keys: List<String>) {
+internal fun ChoicePageLine(keys: List<String>, @StringRes label: Int = R.string.choice_whole_page) {
     val host = LocalChoiceHost.current ?: return
     val fields = remember(keys) { keys.mapNotNull(SharingCatalog.byId::get) }
     if (fields.isEmpty() || !host.editable(fields)) return
-    val title = stringResource(R.string.choice_whole_page)
+    val title = stringResource(label)
     SettingsGroupCard {
         CompositionLocalProvider(LocalSettingsRowNote provides host.words(fields)) {
             SettingsActionRow(
