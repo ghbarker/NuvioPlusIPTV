@@ -396,6 +396,7 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
         // Gradle gives tests 512 MB, which the whole suite runs out of partway through.
         unitTests.all { it.maxHeapSize = "2g" }
     }
