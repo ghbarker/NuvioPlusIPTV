@@ -1516,8 +1516,6 @@ internal fun LiveTvBackupFlyout(
     /** The Modern look's "Edit order" pill opens Channel Order; null leaves the pill out. */
     onEditOrder: (() -> Unit)? = null
 ) {
-    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
-    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val sizeSettings by viewModel.settings.collectAsStateWithLifecycle()
     val (textScale, rowScale) = if (ModernLook.on) 1f to 1f else when (sizeSettings.effectiveGuideSize) {
         "COMPACT" -> 0.93f to 0.85f
@@ -1548,6 +1546,8 @@ private fun BackupFlyoutContent(
     gameGuide: (LiveChannel, EpgProgram?) -> com.nuvio.tv.livetv.sports.GuideLine?,
     onEditOrder: (() -> Unit)?
 ) {
+    // Arabic and Hebrew mirror the screen: Left and Right swap with it (see [forLayout]).
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val modern = ModernLook.on
     val editable = modern && onEditOrder != null
     val programs by viewModel.programs.collectAsStateWithLifecycle()
