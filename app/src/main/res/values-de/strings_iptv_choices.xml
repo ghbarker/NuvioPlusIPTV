@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">Alle Qualitätsregeln</string>
     <string name="sharing_other_title">Weitere Einstellungen</string>
-    <string name="sharing_other_summary">Auswahl für die Einstellungen ohne Schaltfläche „Gilt für“</string>
+    <string name="sharing_other_summary">Nuvios eigene Einstellungen, die ein Nuvio-Konto nicht synchronisiert</string>
     <string name="choice_all_pages">Alle Seiten und ihre Reihenfolge</string>
     <string name="choice_name_overlay">Senderliste über dem Bild</string>
     <string name="choice_name_overlay_details">Programm neben der Liste anzeigen</string>

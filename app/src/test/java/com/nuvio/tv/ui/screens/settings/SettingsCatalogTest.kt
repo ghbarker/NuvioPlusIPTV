@@ -226,4 +226,18 @@ class SettingsCatalogTest {
             }
         assertEquals(found.intersect(known).sorted(), SETTINGS_WITH_A_BUTTON.sorted())
     }
+
+    @Test
+    fun `the short sync list holds only Nuvio settings that a Nuvio account does not sync`() {
+        val listed = com.nuvio.tv.settings.sharing.SharingCategory.entries.flatMap { otherSettings(it) }.map { it.id }.toSet()
+        assertEquals(emptyList<String>(), listed.filter { it.startsWith("live") || it.startsWith("media:") })
+        // Nuvio's account sync carries these.
+        listOf("profile:layout_settings/home_catalog_order_keys", "profile:player_settings/skip_silence").forEach {
+            assertEquals(it, false, it in listed)
+        }
+        // It leaves these out.
+        listOf("profile:player_settings/night_mode", "profile:trailer_settings/trailer_allow_4k").forEach {
+            assertEquals(it, true, it in listed)
+        }
+    }
 }
