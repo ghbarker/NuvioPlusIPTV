@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Još nije preuzeto"</string>
     <string name="iptv_settings_updating">"Ažuriranje…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"TV uživo je isključen"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Vodič, njegov red na početnom ekranu i sve ostalo od TV uživo-a je isključeno. Uključuje se i isključuje u Podešavanja → Meni i funkcije."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Vodič, njegov red na Početnoj i sve ostalo od TV uživo je isključeno. Uključuje se i isključuje u Podešavanja › TV uživo i dodaci › Početna i meni."</string>
     <string name="iptv_settings_turn_on">"Uključi"</string>
     <string name="iptv_settings_import_from_google_drive">"Uvesti iz Google Drive-a?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Vaša Google Drive rezervna kopija se kombinuje sa podešavanjima ovog TV-a i čuva. Ništa se ne briše iz vašeg Google Drive-a."</string>
