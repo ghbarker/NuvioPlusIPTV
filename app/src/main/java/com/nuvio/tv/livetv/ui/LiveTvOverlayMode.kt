@@ -1273,10 +1273,10 @@ private fun ModernChannelsPanel(
             val chip = Modifier.clip(RoundedCornerShape(50)).background(mui.Card).padding(horizontal = 12.dp, vertical = 6.dp)
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 if (playlistTitle != null) {
-                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.widthIn(max = 130.dp))
+                    LiveText(playlistTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.widthIn(max = 130.dp))
                     LiveText("  ›  ", color = mui.Dim, size = osp(13f))
                 }
-                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, modifier = chip.weight(1f, fill = false))
+                LiveText(groupTitle, size = osp(13f), weight = FontWeight.SemiBold, keepEnd = true, modifier = chip.weight(1f, fill = false))
             }
             LiveText("${channels.size}", color = mui.Dim, size = osp(12f), modifier = Modifier.padding(start = 8.dp))
         }
