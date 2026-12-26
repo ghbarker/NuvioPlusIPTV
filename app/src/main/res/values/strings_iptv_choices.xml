@@ -29,4 +29,7 @@
     <string name="extras_sync">Profiles, sync &amp; backup</string>
     <string name="extras_connection_help">Connection &amp; help</string>
     <string name="choice_performance_note">All devices shares this TV\'s current value with your others. It may affect playback or speed.</string>
+    <string name="extras_replays">Replays</string>
+    <string name="extras_sync_heading">Sync</string>
+    <string name="extras_sources">Sources</string>
 </resources>

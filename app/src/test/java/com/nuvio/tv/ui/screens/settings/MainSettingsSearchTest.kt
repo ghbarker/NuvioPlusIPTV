@@ -29,12 +29,13 @@ class MainSettingsSearchTest {
         val catalogue = settingsSearchCatalogue(mapOf(SettingsCategory.LIVE_TV to "Live TV"), false) { id ->
             when (id) {
                 R.string.iptv_settings_24_hour_clock -> "24-hour clock"
-                R.string.iptv_settings_guide -> "Guide"
+                R.string.extras_guide -> "TV guide"
+                R.string.iptv_settings_guide_layout -> "Guide Layout"
                 else -> "resource $id"
             }
         }
         val result = findSettings(catalogue, "24-hour clock").single()
-        assertEquals("Live TV › Guide", result.breadcrumb)
+        assertEquals("TV guide › Guide Layout", result.breadcrumb)
         assertEquals(SettingsSearchDestination(SettingsCategory.LIVE_TV, "layout", LiveTvPage.GUIDE), result.destination)
         assertTrue(catalogue.all { it.category == SettingsCategory.LIVE_TV })
     }
