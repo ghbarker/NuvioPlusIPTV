@@ -1,0 +1,118 @@
+name: Fix check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: fix-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - name: Faster, sturdier Gradle
+        run: |
+          sudo fallocate -l 12G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/speed.gradle <<'GRADLE'
+          // Google's copy of Maven Central is asked first: Maven Central itself refuses busy runners (429).
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s ->
+              s.pluginManagement.repositories { maven { url = mirror } }
+              s.dependencyResolutionManagement.repositories { maven { url = mirror } }
+          }
+          def starts = new java.util.concurrent.ConcurrentHashMap()
+          gradle.addListener(new TaskExecutionListener() {
+              void beforeExecute(Task t) { starts[t.path] = System.currentTimeMillis() }
+              void afterExecute(Task t, TaskState s) {
+                  def secs = (System.currentTimeMillis() - starts[t.path]).intdiv(1000)
+                  if (secs >= 20) println "TIMING ${secs}s ${t.path}"
+              }
+          })
+          allprojects {
+              tasks.configureEach { t ->
+                  if (t instanceof Test) {
+                      t.maxParallelForks = 3
+                      t.systemProperty 'robolectric.dependency.repo.url', mirror
+                  }
+              }
+          }
+          GRADLE
+      - run: |
+          set -o pipefail
+          touch local.properties
+          run() { bash gradlew :app:testFullDebugUnitTest --continue --build-cache "-Pkotlin.daemon.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1024m" "$@" 2>&1 | tee -a gradle.log; }
+          code=0; run --tests "*Sports*" || code=$?
+          # Failed classes run once more by themselves, so one unsteady test does not cost a whole second run.
+          results=app/build/test-results/testFullDebugUnitTest
+          if [ "$code" != 0 ] && [ -d "$results" ]; then
+            mapfile -t bad < <(grep -lE '<(failure|error)[ >]' "$results"/*.xml | sed -E 's#.*/TEST-##; s#\.xml$##; s#\$.*##' | sort -u)
+            if [ "${#bad[@]}" -gt 0 ] && [ "${#bad[@]}" -le 8 ]; then
+              cp -r "$results" first-results
+              args=(); for c in "${bad[@]}"; do args+=(--tests "$c"); done
+              code=0; run "${args[@]}" || code=$?
+            fi
+          fi
+          exit "$code"
+      - if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, re, xml.etree.ElementTree as E
+          def out(level, title, text):
+              print(f"::{level} title={title}::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          total, failed, classes, skipped, secs = 0, [], {}, 0, {}
+          import os
+          first = os.path.isdir("first-results")
+          if first:
+              again = [t for p in glob.glob("app/build/test-results/**/*.xml", recursive=True) for t in E.parse(p).getroot().iter("testcase")]
+              bad = [f'{t.get("classname").split(".")[-1]} | {t.get("name")}' for t in again if t.find("failure") is not None or t.find("error") is not None]
+              out("notice", "re-run", f"Failed classes run again by themselves: {len(again)} tests, {len(bad)} failed again\n" + "\n".join(bad[:20]))
+          for p in glob.glob("first-results/*.xml" if first else "app/build/test-results/**/*.xml", recursive=True):
+              for t in E.parse(p).getroot().iter("testcase"):
+                  total += 1
+                  k = t.get("classname"); secs[k] = secs.get(k, 0) + float(t.get("time") or 0)
+                  skipped += t.find("skipped") is not None
+                  c = t.get("classname").split(".")[-1]
+                  n = classes.setdefault(c, [0, 0]); n[0] += 1
+                  x = t.find("failure") if t.find("failure") is not None else t.find("error")
+                  if x is not None:
+                      n[1] += 1
+                      at = [l.strip() for l in (x.text or "").splitlines() if "com.nuvio" in l and ".kt:" in l][:2]
+                      failed.append(f"{c} | {t.get('name')} | {(x.get('message') or x.text or '')[:260]} | {' '.join(at)}")
+                      # "Uncaught exceptions before the test started": say what an earlier test left behind.
+                      if "UncaughtExceptions" in (x.text or ""):
+                          left = [l.strip() for l in x.text.splitlines() if "Suppressed:" in l or "Caused by:" in l or "com.nuvio" in l]
+                          out("warning", "left by an earlier test", f"before {c}\n" + "\n".join(l[:300] for l in left[:25]))
+          log = open("gradle.log", errors="replace").read()
+          errors = [l for l in log.splitlines() if l.startswith("e: ")]
+          want = "Guide|Epg|Xmltv|Sync|LiveTv|LatestSource"
+          ran = " ".join(f"{c}={n[0]}/{n[1]}" for c, n in sorted(classes.items()) if re.search(want, c))
+          out("notice", "totals", f"{total} tests, {len(failed)} failed, {skipped} skipped, {len(classes)} classes, {len(errors)} compile errors")
+          for i in range(0, min(len(ran), 9000), 3000): out("notice", "classes", ran[i:i+3000])
+          for c, n in sorted(classes.items()): print(f"CLASS {c} {n[0]} {n[1]}")
+          slow = sorted(secs.items(), key=lambda kv: -kv[1])[:12]
+          out("notice", "slowest classes", " ".join(f"{k.split('.')[-1]}={v:.0f}s" for k, v in slow) + f" (all {sum(secs.values()):.0f}s)")
+          text = "\n".join(errors[:40] or failed)
+          for i in range(0, min(len(text), 27000), 3000): out("warning" if first else "error", "failed the first time" if first else "failures", text[i:i+3000])
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            app/build/test-results/
+            first-results/
+          retention-days: 7
