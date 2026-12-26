@@ -10,7 +10,7 @@
     <string name="choice_which_devices">אילו מכשירים?</string>
     <string name="choice_applies_to">חל על</string>
     <string name="choice_change">שינוי עבור מי %1$s</string>
-    <string name="choice_sync_setup">זה ייכנס לתוקף כשהסנכרון בין מכשירים פעיל. ראו פרופילים וסנכרון.</string>
+    <string name="choice_sync_setup">"נכנס לתוקף כשהסנכרון בין מכשירים פעיל. ראו פרופילים, סנכרון וגיבוי."</string>
     <string name="choice_main_profile_only">רק הפרופיל הראשי יכול לבחור בכל הפרופילים.</string>
     <string name="choice_whole_page">כל הדף</string>
     <string name="choice_change_page">שינוי</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">כשנפתח טלוויזיה בשידור חי</string>
     <string name="extras_clock">שעון</string>
     <string name="extras_changing_channels">החלפת ערוצים</string>
+    <string name="choice_devices_usual">"חלק רק בטלוויזיה הזו"</string>
+    <string name="choice_profiles_usual">"חלק לפי פרופיל"</string>
 </resources>

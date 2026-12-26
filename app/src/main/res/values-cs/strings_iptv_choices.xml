@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Která zařízení?</string>
     <string name="choice_applies_to">Platí pro</string>
     <string name="choice_change">Změnit, pro koho platí %1$s</string>
-    <string name="choice_sync_setup">Projeví se, když je zapnutá synchronizace mezi zařízeními. Viz Profily a synchronizace.</string>
+    <string name="choice_sync_setup">"Platí, když je zapnutá synchronizace mezi zařízeními. Viz Profily, synchronizace a záloha."</string>
     <string name="choice_main_profile_only">Možnost Všechny profily může zvolit jen hlavní profil.</string>
     <string name="choice_whole_page">Celá stránka</string>
     <string name="choice_change_page">Změnit</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Při otevření Živé TV</string>
     <string name="extras_clock">Hodiny</string>
     <string name="extras_changing_channels">Přepínání kanálů</string>
+    <string name="choice_devices_usual">"Něco jen na tomto televizoru"</string>
+    <string name="choice_profiles_usual">"Něco podle profilu"</string>
 </resources>

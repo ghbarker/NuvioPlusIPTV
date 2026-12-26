@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">הורדות</string>
     <string name="iptv_od_see_all">הצג הכול</string>
     <string name="iptv_od_nothing_yet">עדיין אין מה להציג</string>
-    <string name="iptv_od_nothing_yet_hint">הפעילו On Demand לפלייליסט בהגדרות ← Live TV, או הציגו כמה קבוצות בלחצן ההגדרות.</string>
+    <string name="iptv_od_nothing_yet_hint">"הפעילו „לפי דרישה” לרשימת השמעה ב-הגדרות › טלוויזיה בשידור חי ותוספות › ערוצים ורשימות השמעה, או הציגו קבוצות בכפתור ההגדרות."</string>
     <string name="iptv_od_folder_empty">אין כאן כלום מהפלייליסטים שלכם</string>
     <string name="iptv_od_sort_title">מיון %1$s</string>
     <string name="iptv_od_sort_this_group">מיון הקבוצה הזו</string>

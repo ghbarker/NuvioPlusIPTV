@@ -122,6 +122,8 @@ internal object SharingTransfer {
         if(sourceProfile!=null && (!field.canCopy || rules.isExplicit(field,profile) || rules.isExplicit(field,sourceProfile))) return false
         if(field.ownerManaged) return sourceProfile==null
         if(!respectDeviceSync) return true
+        // "Applies to" must not take a setting away from Nuvio's account; only "Only this TV" does.
+        if(rules.handledByNuvio(field,profile)) return rules.canSync(field,profile)
         return !rules.isManaged(field,profile) && rules.canSync(field,profile)
     }
     fun coreAllowed(feature:String,key:String,profile:Int,sourceProfile:Int?=null,respectDeviceSync:Boolean=true):Boolean =
@@ -164,6 +166,8 @@ internal object SharingTransfer {
         val obj=Json.parseToJsonElement(text).jsonObject
         require(obj["version"]?.jsonPrimitive?.intOrNull==1)
         val scope=SharingScope.valueOf(obj.getValue("scope").jsonPrimitive.content)
+        // An older version on another TV may still send what Nuvio's account now carries. Backups still restore it.
+        if(!force && !isShared(key) && SharingPolicy.current.handledByNuvio(field,profile)) return null
         val value=obj["value"].takeUnless { it==JsonNull }
         require(value==null || SharingSnapshot.valid(value))
         if(value!=null && field.valueType!=null && field.path.isEmpty()) require(value.jsonObject["t"]?.jsonPrimitive?.content==field.valueType) { "Invalid settings value type." }

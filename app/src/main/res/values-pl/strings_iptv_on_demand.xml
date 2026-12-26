@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Pobrane</string>
     <string name="iptv_od_see_all">Zobacz wszystko</string>
     <string name="iptv_od_nothing_yet">Na razie nic do pokazania</string>
-    <string name="iptv_od_nothing_yet_hint">Włącz On Demand dla playlisty w Ustawienia → Live TV albo pokaż kilka grup przyciskiem ustawień.</string>
+    <string name="iptv_od_nothing_yet_hint">"Włącz VOD dla playlisty w Ustawienia › TV na żywo i dodatki › Kanały i playlisty albo pokaż grupy przyciskiem ustawień."</string>
     <string name="iptv_od_folder_empty">Nic tu z Twoich playlist</string>
     <string name="iptv_od_sort_title">Sortuj: %1$s</string>
     <string name="iptv_od_sort_this_group">Sortuj tę grupę</string>

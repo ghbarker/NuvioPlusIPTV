@@ -10,7 +10,7 @@
     <string name="choice_which_devices">哪些裝置？</string>
     <string name="choice_applies_to">套用至</string>
     <string name="choice_change">變更 %1$s 的適用對象</string>
-    <string name="choice_sync_setup">開啟裝置間同步後生效。請參閱「個人資料與同步」。</string>
+    <string name="choice_sync_setup">"開啟裝置間同步後生效。請參閱「個人資料、同步與備份」。"</string>
     <string name="choice_main_profile_only">只有主要個人資料可以選擇「所有個人資料」。</string>
     <string name="choice_whole_page">整個頁面</string>
     <string name="choice_change_page">變更</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">開啟電視直播時</string>
     <string name="extras_clock">時鐘</string>
     <string name="extras_changing_channels">切換頻道</string>
+    <string name="choice_devices_usual">"部分僅限此電視"</string>
+    <string name="choice_profiles_usual">"部分依個人資料"</string>
 </resources>

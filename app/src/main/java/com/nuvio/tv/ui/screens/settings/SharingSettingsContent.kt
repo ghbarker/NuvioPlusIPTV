@@ -272,7 +272,7 @@ internal fun SharingSettingsContent(
                 }
                 SharingView.OTHERS -> otherCategories.getOrNull(otherCategory)?.let { c ->
                     item(key = "all_" + c.name) {
-                        SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(groupFields(c)), onClick = { group = c })
+                        SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(otherSettings(c)), onClick = { group = c })
                     }
                     val fields = ordered(otherSettings(c))
                     fields.forEachIndexed { i, f ->
@@ -431,7 +431,7 @@ internal fun SharingSettingsContent(
     ) }
 
     group?.let { c ->
-        val all = groupFields(c)
+        val all = otherSettings(c)
         val syncs = groupSyncs(all)
         GroupChoicesDialog(
             title = context.getString(R.string.sharing_group_all), where = categoryTitle(c), busy = busy,
@@ -444,7 +444,7 @@ internal fun SharingSettingsContent(
 
     when (picker) {
         "group_scope" -> group?.let { c ->
-            val all = groupFields(c).filter { it.canCopy }
+            val all = otherSettings(c).filter { it.canCopy }
             val current = all.map { rules.scope(it, active) }.toSet().singleOrNull()
             SettingsSingleChoiceDialog<SharingScope?>(context.getString(R.string.sharing_use_for),
                 options = SharingScope.entries.filter { it == SharingScope.THIS_PROFILE || primary }

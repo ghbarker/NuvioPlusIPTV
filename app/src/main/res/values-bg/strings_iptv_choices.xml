@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Кои устройства?</string>
     <string name="choice_applies_to">Важи за</string>
     <string name="choice_change">Промяна за кого е %1$s</string>
-    <string name="choice_sync_setup">Влиза в сила, когато синхронизирането между устройствата е включено. Вижте „Профили и синхронизиране“.</string>
+    <string name="choice_sync_setup">"Важи, когато синхронизирането между устройства е включено. Вижте Профили, синхронизация и копия."</string>
     <string name="choice_main_profile_only">Само основният профил може да избере „Всички профили“.</string>
     <string name="choice_whole_page">Цялата страница</string>
     <string name="choice_change_page">Промяна</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">При отваряне на Телевизия на живо</string>
     <string name="extras_clock">Часовник</string>
     <string name="extras_changing_channels">Смяна на канали</string>
+    <string name="choice_devices_usual">"Някои само на този телевизор"</string>
+    <string name="choice_profiles_usual">"Някои за всеки профил"</string>
 </resources>

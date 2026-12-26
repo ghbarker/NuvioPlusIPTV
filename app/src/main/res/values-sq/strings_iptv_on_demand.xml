@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Shkarkimet</string>
     <string name="iptv_od_see_all">Shiko të gjitha</string>
     <string name="iptv_od_nothing_yet">Ende s\'ka asgjë për të shfaqur</string>
-    <string name="iptv_od_nothing_yet_hint">Aktivizo On Demand për një listë luajtjeje te Cilësimet → Live TV, ose shfaq disa grupe me butonin e cilësimeve.</string>
+    <string name="iptv_od_nothing_yet_hint">"Ndiz On Demand për një listë te Cilësimet › TV live dhe shtesa › Kanalet dhe listat, ose shfaq grupe me butonin e cilësimeve."</string>
     <string name="iptv_od_folder_empty">S\'ka asgjë këtu nga listat e tua</string>
     <string name="iptv_od_sort_title">Rendit: %1$s</string>
     <string name="iptv_od_sort_this_group">Rendit këtë grup</string>

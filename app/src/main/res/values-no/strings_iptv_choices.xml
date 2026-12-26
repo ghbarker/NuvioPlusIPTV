@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Hvilke enheter?</string>
     <string name="choice_applies_to">Gjelder for</string>
     <string name="choice_change">Endre hvem %1$s gjelder for</string>
-    <string name="choice_sync_setup">Dette trer i kraft når synkronisering mellom enheter er på. Se Profiler og synkronisering.</string>
+    <string name="choice_sync_setup">"Gjelder når synkronisering mellom enheter er på. Se Profiler, synk og sikkerhetskopi."</string>
     <string name="choice_main_profile_only">Bare hovedprofilen kan velge Alle profiler.</string>
     <string name="choice_whole_page">Hele siden</string>
     <string name="choice_change_page">Endre</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Når Direkte-TV åpnes</string>
     <string name="extras_clock">Klokke</string>
     <string name="extras_changing_channels">Kanalbytte</string>
+    <string name="choice_devices_usual">"Noen bare på denne TV-en"</string>
+    <string name="choice_profiles_usual">"Noen per profil"</string>
 </resources>
