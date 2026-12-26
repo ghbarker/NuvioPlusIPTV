@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Stažené</string>
     <string name="iptv_od_see_all">Zobrazit vše</string>
     <string name="iptv_od_nothing_yet">Zatím není co zobrazit</string>
-    <string name="iptv_od_nothing_yet_hint">Zapněte Na vyžádání pro playlist v Nastavení → Živá TV nebo zobrazte některé skupiny tlačítkem nastavení.</string>
+    <string name="iptv_od_nothing_yet_hint">"Zapněte On Demand pro playlist v Nastavení › Živá TV a doplňky › Kanály a playlisty nebo zobrazte skupiny tlačítkem nastavení."</string>
     <string name="iptv_od_folder_empty">Z vašich playlistů tu nic není</string>
     <string name="iptv_od_sort_title">Seřadit: %1$s</string>
     <string name="iptv_od_sort_this_group">Seřadit tuto skupinu</string>
