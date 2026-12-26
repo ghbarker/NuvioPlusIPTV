@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,16 +36,20 @@ internal fun ChoiceLine(
     button: (@Composable (Modifier) -> Unit)?,
     row: @Composable () -> Unit,
 ) {
+    var focused by remember { mutableStateOf(false) }
+    // Lags [focused] by a frame: moving from the row to its button drops the line's focus for a
+    // moment, and a button that stopped being focusable right then would refuse the focus.
     var held by remember { mutableStateOf(false) }
+    LaunchedEffect(focused) { held = focused }
     val requester = remember { FocusRequester() }
     val jump: (() -> Unit)? = if (button == null) null else ({ requester.requestFocus() })
-    Row(Modifier.onFocusChanged { held = it.hasFocus }, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.onFocusChanged { focused = it.hasFocus }, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             CompositionLocalProvider(LocalChoiceButtonJump provides jump, content = row)
         }
         if (button != null) {
             Spacer(Modifier.width(gap))
-            button(Modifier.focusRequester(requester).focusProperties { canFocus = held })
+            button(Modifier.focusRequester(requester).focusProperties { canFocus = focused || held })
         }
     }
 }
