@@ -75,7 +75,7 @@
     <string name="iptv_settings_not_downloaded_yet">"Ikke lastet ned ennå"</string>
     <string name="iptv_settings_updating">"Oppdaterer…"</string>
     <string name="iptv_settings_live_tv_is_turned_off">"Direkte-TV er slått av"</string>
-    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, raden på Hjem og alt annet fra Direkte-TV er av. Det slås av og på i Innstillinger → Meny og funksjoner."</string>
+    <string name="iptv_settings_the_guide_its_row_on_home_and_everything">"Guiden, raden på Hjem og alt annet i Live TV er av. Det slås av og på i Innstillinger › Direkte-TV og ekstra › Hjem og meny."</string>
     <string name="iptv_settings_turn_on">"Slå på"</string>
     <string name="iptv_settings_import_from_google_drive">"Importer fra Google Drive?"</string>
     <string name="iptv_settings_your_google_drive_backup_is_combined_with_this">"Sikkerhetskopien i Google Drive kombineres med oppsettet på denne TV-en og lagres. Ingenting slettes fra Google Drive."</string>
