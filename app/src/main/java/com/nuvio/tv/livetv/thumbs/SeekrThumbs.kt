@@ -22,7 +22,7 @@ import kotlin.math.abs
 
 /**
  * Seekr's pictures for the movie or episode in the main player, used where this TV has none of its
- * own. Nothing is asked until the user seeks. Only the lookup and picture download parts of Seekr's
+ * own. Nothing is asked until a seek reaches a spot without one, and then once per video. Only the lookup and picture download parts of Seekr's
  * library are used: nothing is ever uploaded. Everything here runs on the main thread.
  */
 object SeekrThumbs {
@@ -35,6 +35,7 @@ object SeekrThumbs {
         val name = "$content|$durationMs"
         /** The report already says why this video isn't being asked about. */
         var heldNoted = false
+        var notNeededNoted = false
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -73,7 +74,16 @@ object SeekrThumbs {
         shown = null
     }
 
-    /** The user is seeking to [positionMs]. */
+    /** A seek landed on a spot this TV has its own picture of: nothing is sent. */
+    fun notNeeded() {
+        val t = title ?: return
+        // Once per video, and only before anything has been asked about it.
+        if (t.notNeededNoted || track != null || lookup != null) return
+        t.notNeededNoted = true
+        LiveTvLoadReport.add("Seekr: not needed so far, this TV has its own picture")
+    }
+
+    /** The user is seeking to [positionMs], where this TV has no picture of its own. */
     fun want(context: Context, positionMs: Long) {
         val settings = SeekrSettings.load(context)
         val t = title ?: return
