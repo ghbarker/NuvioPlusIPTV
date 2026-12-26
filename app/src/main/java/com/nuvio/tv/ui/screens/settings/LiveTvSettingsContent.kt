@@ -4172,11 +4172,13 @@ private fun LiveSection(
 ) {
     if (LocalLiveFlat.current) {
         // A sub-tab: sections sit open under a plain heading (nothing to fold, only a few per tab).
+        // Under one heading of "Live TV & extras" the heading already names the card.
+        val named = LocalExtrasSections.current?.size != 1
         Column(
             if (focusFirst != null) Modifier.focusRequester(focusFirst).focusGroup() else Modifier
         ) {
             SettingsGroupCard {
-                androidx.compose.foundation.layout.Row(
+                if (named) androidx.compose.foundation.layout.Row(
                     modifier = Modifier.padding(start = NuvioTheme.spacing.lg, top = NuvioTheme.spacing.sm, end = NuvioTheme.spacing.lg, bottom = NuvioTheme.spacing.xxs),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
