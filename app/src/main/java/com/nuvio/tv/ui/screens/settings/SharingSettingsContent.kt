@@ -80,7 +80,7 @@ internal fun SharingSettingsContent(
 
     var view by remember { mutableStateOf(SharingView.MAIN) }
     var open by remember(jump) { mutableStateOf(setOfNotNull(jump?.destination?.section)) }
-    var openCategories by remember { mutableStateOf(setOf<SharingCategory>()) }
+    var otherCategory by remember { mutableIntStateOf(0) }
     var copyCategories by remember { mutableStateOf(setOf<SharingCategory>()) }
     var field by remember { mutableStateOf<SharingField?>(null) }
     var group by remember { mutableStateOf<SharingCategory?>(null) }
@@ -199,6 +199,14 @@ internal fun SharingSettingsContent(
     val deeper = Modifier.padding(start = NuvioTheme.spacing.lg * if (only == null) 2 else 1)
     val shown = only ?: open
 
+    // The short list is a page of its own, so the category's title and headings step aside.
+    val ownPage = LocalExtrasOwnPage.current
+    androidx.compose.runtime.DisposableEffect(ownPage, view) {
+        ownPage?.value = view == SharingView.OTHERS
+        onDispose { ownPage?.value = false }
+    }
+    val otherCategories = SharingOrder.categories.filter { otherSettings(it).isNotEmpty() }
+
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         // Under "Live TV & extras" the category names the first view; the copy steps keep their titles.
         androidx.compose.runtime.CompositionLocalProvider(LocalExtrasEmbedded provides (LocalExtrasEmbedded.current && view == SharingView.MAIN)) {
@@ -212,7 +220,11 @@ internal fun SharingSettingsContent(
         }
         // The page keeps its place while another view shows.
         val mainList = rememberSettingsSearchListState()
-        val listState = if (view == SharingView.MAIN) mainList else remember(view) { LazyListState() }
+        val listState = if (view == SharingView.MAIN) mainList else remember(view, otherCategory) { LazyListState() }
+        if (view == SharingView.OTHERS) {
+            val headings = otherCategories.map { ExtrasPage(SettingsCategory.SHARING, SharingStrings.category(it)) }
+            HeadingRow(headings, otherCategory, viewFirst) { otherCategory = it }
+        }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
             message?.let { m -> item(key = "message") {
                 SettingsActionRow(context.getString(SharingMessages.of(m)), context.getString(R.string.sharing_dismiss), onClick = vm::clearMessage)
@@ -256,26 +268,17 @@ internal fun SharingSettingsContent(
                             enabled = !busy && selected.isNotEmpty() && targets.isNotEmpty())
                     }
                 }
-                SharingView.OTHERS -> {
-                    SharingOrder.categories.filter { otherSettings(it).isNotEmpty() }.forEachIndexed { number, c ->
-                        val all = otherSettings(c)
-                        val isOpen = c in openCategories
-                        item(key = "cat_" + c.name) {
-                            ExpandRow(categoryTitle(c), count(all.size), isOpen, if (number == 0) Modifier.focusRequester(viewFirst) else Modifier,
-                                onClick = { openCategories = if (isOpen) openCategories - c else openCategories + c })
-                        }
-                        if (!isOpen) return@forEachIndexed
-                        item(key = "all_" + c.name) {
-                            SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(groupFields(c)), onClick = { group = c }, modifier = indent)
-                        }
-                        val fields = ordered(all)
-                        fields.forEachIndexed { i, f ->
-                            if (i == 0 || section(fields[i - 1]) != section(f)) item(key = "sec_" + c.name + "_" + i) { SettingsSectionLabel(section(f), indent) }
-                            item(key = "f_" + f.id) {
-                                val value = if (f.deviceOnly != null) context.getString(R.string.sharing_device_only)
-                                    else context.getString(R.string.sharing_value_pair, scopeValue(f), syncValue(f))
-                                SettingsActionRow(label(f), null, value = value, onClick = { field = f }, modifier = indent)
-                            }
+                SharingView.OTHERS -> otherCategories.getOrNull(otherCategory)?.let { c ->
+                    item(key = "all_" + c.name) {
+                        SettingsActionRow(context.getString(R.string.sharing_group_all), null, value = groupValue(groupFields(c)), onClick = { group = c })
+                    }
+                    val fields = ordered(otherSettings(c))
+                    fields.forEachIndexed { i, f ->
+                        if (i == 0 || section(fields[i - 1]) != section(f)) item(key = "sec_" + c.name + "_" + i) { SettingsSectionLabel(section(f)) }
+                        item(key = "f_" + f.id) {
+                            val value = if (f.deviceOnly != null) context.getString(R.string.sharing_device_only)
+                                else context.getString(R.string.sharing_value_pair, scopeValue(f), syncValue(f))
+                            SettingsActionRow(label(f), null, value = value, onClick = { field = f })
                         }
                     }
                 }
@@ -386,7 +389,7 @@ internal fun SharingSettingsContent(
                     }
                     if (SharingSections.SYNC in shown) item(key = "other_settings") {
                         SettingsActionRow(context.getString(R.string.sharing_other_title), context.getString(R.string.sharing_other_summary),
-                            onClick = { openCategories = emptySet(); view = SharingView.OTHERS }, modifier = indent.focusRequester(otherRow))
+                            onClick = { otherCategory = 0; view = SharingView.OTHERS }, modifier = indent.focusRequester(otherRow))
                     }
                     // ------------------------------------------------ Backups
                     if (only == null) sectionHeader(SharingSections.BACKUPS, context.getString(R.string.sharing_section_backups), backupMessage ?: context.getString(R.string.iptv_backup_file_summary),

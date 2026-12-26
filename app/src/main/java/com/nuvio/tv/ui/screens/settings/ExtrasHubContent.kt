@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -200,6 +201,9 @@ internal val LocalExtrasSections = compositionLocalOf<Set<String>?> { null }
 /** True while a category shows its headings: the first heading takes the highlight, not a setting. */
 internal val LocalExtrasHeadings = compositionLocalOf { false }
 
+/** A page sets this while it shows a screen of its own, with its own title and headings. */
+internal val LocalExtrasOwnPage = compositionLocalOf<MutableState<Boolean>?> { null }
+
 /**
  * The requester a settings page may put on its first row. Under headings the page gets none, since
  * the same requester on a row and on the first heading would let the row take the highlight.
@@ -282,9 +286,10 @@ internal fun ExtrasPaneHost(
     var selected by remember(place) { mutableIntStateOf(start) }
     val heading = group.pages.getOrElse(selected) { group.pages.first() }
     val headings = group.pages.size > 1
+    val ownPage = remember(place) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        SettingsDetailHeader(title = stringResource(group.title), subtitle = "")
-        if (headings) HeadingRow(group.pages, selected, first) { selected = it }
+        if (!ownPage.value) SettingsDetailHeader(title = stringResource(group.title), subtitle = "")
+        if (headings && !ownPage.value) HeadingRow(group.pages, selected, first) { selected = it }
         Box(
             Modifier.fillMaxWidth().weight(1f)
                 .then(if (!headings && first != null) Modifier.focusRequester(first).focusGroup() else Modifier)
@@ -294,6 +299,7 @@ internal fun ExtrasPaneHost(
                     LocalExtrasEmbedded provides true,
                     LocalExtrasSections provides heading.sections,
                     LocalExtrasHeadings provides headings,
+                    LocalExtrasOwnPage provides ownPage,
                 ) {
                     val own = heading.content
                     if (own != null) own() else page(heading.category)
@@ -306,7 +312,7 @@ internal fun ExtrasPaneHost(
 /** The category's headings; moving onto one shows it. Long translations scroll sideways. */
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-private fun HeadingRow(pages: List<ExtrasPage>, selected: Int, first: FocusRequester?, onSelect: (Int) -> Unit) {
+internal fun HeadingRow(pages: List<ExtrasPage>, selected: Int, first: FocusRequester?, onSelect: (Int) -> Unit) {
     // Coming up from the settings below lands on the heading you're on, not whichever is nearest.
     var rowHasFocus by remember { mutableStateOf(false) }
     Row(
