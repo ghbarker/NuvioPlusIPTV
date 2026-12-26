@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">Semua aturan kualitas</string>
     <string name="sharing_other_title">Setelan lain</string>
-    <string name="sharing_other_summary">Pengaturan milik Nuvio yang tidak disinkronkan akun Nuvio</string>
+    <string name="sharing_other_summary">Pilih perangkat dan profil mana yang mendapat pengaturan Nuvio ini</string>
     <string name="choice_all_pages">Semua halaman dan urutannya</string>
     <string name="choice_name_overlay">Daftar saluran di atas gambar</string>
     <string name="choice_name_overlay_details">Tampilkan jadwal di samping daftar</string>

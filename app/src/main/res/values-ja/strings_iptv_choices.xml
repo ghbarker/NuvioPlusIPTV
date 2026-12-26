@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">すべての画質ルール</string>
     <string name="sharing_other_title">その他の設定</string>
-    <string name="sharing_other_summary">Nuvioアカウントで同期されないNuvio本体の設定</string>
+    <string name="sharing_other_summary">これらのNuvio設定を適用するデバイスとプロフィールを選択します</string>
     <string name="choice_all_pages">すべてのページと並び順</string>
     <string name="choice_name_overlay">映像に重ねるチャンネル一覧</string>
     <string name="choice_name_overlay_details">一覧の横に番組表を表示</string>

@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Вебхуки</string>
     <string name="choice_all_quality_rules">Усі правила якості</string>
     <string name="sharing_other_title">Інші налаштування</string>
-    <string name="sharing_other_summary">Власні налаштування Nuvio, які обліковий запис Nuvio не синхронізує</string>
+    <string name="sharing_other_summary">Виберіть, які пристрої та профілі отримують ці налаштування Nuvio</string>
     <string name="choice_all_pages">Усі сторінки та їх порядок</string>
     <string name="choice_name_overlay">Список каналів поверх зображення</string>
     <string name="choice_name_overlay_details">Показувати програму поруч зі списком</string>

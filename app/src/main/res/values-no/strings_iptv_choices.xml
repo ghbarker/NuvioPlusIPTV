@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooks</string>
     <string name="choice_all_quality_rules">Alle kvalitetsregler</string>
     <string name="sharing_other_title">Andre innstillinger</string>
-    <string name="sharing_other_summary">Nuvios egne innstillinger som en Nuvio-konto ikke synkroniserer</string>
+    <string name="sharing_other_summary">Velg hvilke enheter og profiler som får disse Nuvio-innstillingene</string>
     <string name="choice_all_pages">Alle sider og rekkefølgen deres</string>
     <string name="choice_name_overlay">Kanalliste over bildet</string>
     <string name="choice_name_overlay_details">Vis programoversikten ved siden av listen</string>

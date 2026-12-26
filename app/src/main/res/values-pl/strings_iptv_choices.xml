@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooki</string>
     <string name="choice_all_quality_rules">Wszystkie reguły jakości</string>
     <string name="sharing_other_title">Inne ustawienia</string>
-    <string name="sharing_other_summary">Własne ustawienia Nuvio, których konto Nuvio nie synchronizuje</string>
+    <string name="sharing_other_summary">Wybierz, które urządzenia i profile dostają te ustawienia Nuvio</string>
     <string name="choice_all_pages">Wszystkie strony i ich kolejność</string>
     <string name="choice_name_overlay">Lista kanałów na obrazie</string>
     <string name="choice_name_overlay_details">Pokaż program obok listy</string>

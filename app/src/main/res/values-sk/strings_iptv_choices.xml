@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhooky</string>
     <string name="choice_all_quality_rules">Všetky pravidlá kvality</string>
     <string name="sharing_other_title">Ďalšie nastavenia</string>
-    <string name="sharing_other_summary">Vlastné nastavenia Nuvio, ktoré účet Nuvio nesynchronizuje</string>
+    <string name="sharing_other_summary">Vyberte, ktoré zariadenia a profily dostanú tieto nastavenia Nuvio</string>
     <string name="choice_all_pages">Všetky stránky a ich poradie</string>
     <string name="choice_name_overlay">Zoznam kanálov cez obraz</string>
     <string name="choice_name_overlay_details">Zobraziť program vedľa zoznamu</string>
