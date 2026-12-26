@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Prenosi</string>
     <string name="iptv_od_see_all">Prikaži vse</string>
     <string name="iptv_od_nothing_yet">Ni še ničesar za prikaz</string>
-    <string name="iptv_od_nothing_yet_hint">Vklopite Na zahtevo za seznam predvajanja v Nastavitve → TV v živo ali prikažite nekaj skupin z gumbom za nastavitve.</string>
+    <string name="iptv_od_nothing_yet_hint">"Vklopite Na zahtevo za seznam v Nastavitve › TV v živo in dodatki › Kanali in seznami ali pokažite skupine z gumbom nastavitev."</string>
     <string name="iptv_od_folder_empty">Tu ni ničesar z vaših seznamov predvajanja</string>
     <string name="iptv_od_sort_title">Razvrsti: %1$s</string>
     <string name="iptv_od_sort_this_group">Razvrsti to skupino</string>
