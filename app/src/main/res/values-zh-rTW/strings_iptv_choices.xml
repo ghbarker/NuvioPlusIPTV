@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">所有畫質規則</string>
     <string name="sharing_other_title">其他設定</string>
-    <string name="sharing_other_summary">Nuvio 帳戶不會同步的 Nuvio 本身設定</string>
+    <string name="sharing_other_summary">選擇哪些裝置和個人資料使用這些 Nuvio 設定</string>
     <string name="choice_all_pages">所有頁面及其順序</string>
     <string name="choice_name_overlay">畫面上的頻道清單</string>
     <string name="choice_name_overlay_details">在清單旁顯示節目表</string>

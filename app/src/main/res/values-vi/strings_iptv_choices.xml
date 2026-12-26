@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Webhook</string>
     <string name="choice_all_quality_rules">Mọi quy tắc chất lượng</string>
     <string name="sharing_other_title">Cài đặt khác</string>
-    <string name="sharing_other_summary">Các cài đặt riêng của Nuvio mà tài khoản Nuvio không đồng bộ</string>
+    <string name="sharing_other_summary">Chọn thiết bị và hồ sơ nào nhận các cài đặt Nuvio này</string>
     <string name="choice_all_pages">Mọi trang và thứ tự của chúng</string>
     <string name="choice_name_overlay">Danh sách kênh trên hình</string>
     <string name="choice_name_overlay_details">Hiện lịch phát cạnh danh sách</string>

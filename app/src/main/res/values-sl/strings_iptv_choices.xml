@@ -35,7 +35,7 @@
     <string name="extras_webhooks">Spletni kavlji</string>
     <string name="choice_all_quality_rules">Vsa pravila kakovosti</string>
     <string name="sharing_other_title">Druge nastavitve</string>
-    <string name="sharing_other_summary">Lastne nastavitve Nuvia, ki jih račun Nuvio ne sinhronizira</string>
+    <string name="sharing_other_summary">Izberite, katere naprave in profili dobijo te nastavitve Nuvio</string>
     <string name="choice_all_pages">Vse strani in njihov vrstni red</string>
     <string name="choice_name_overlay">Seznam kanalov čez sliko</string>
     <string name="choice_name_overlay_details">Pokaži spored ob seznamu</string>
