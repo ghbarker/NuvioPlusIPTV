@@ -5464,6 +5464,7 @@ internal fun TextInputDialog(
         LaunchedEffect(Unit) {
             withTimeoutOrNull(1000) { snapshotFlow { window.isWindowFocused }.first { it } }
             delay(80)
+            android.util.Log.i("PinBoxFocus", "asking for box, window focused=${window.isWindowFocused}")
             runCatching { fieldFocus.requestFocus() }
             keyboard?.show()
         }
