@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
@@ -189,7 +190,7 @@ private fun ModernTile(
     val shape = RoundedCornerShape(14.dp)
     Column(
         modifier
-            .height(76.dp)
+            .height(84.dp)
             .muiRowFocus(focused, shape, com.nuvio.tv.livetv.mui.Mui.Raised.copy(alpha = 0.7f))
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onLongClick = onLongClick, onClick = onClick)
@@ -199,8 +200,9 @@ private fun ModernTile(
     ) {
         Icon(icon, contentDescription = null, tint = tint ?: colors.TextPrimary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(5.dp))
-        LiveText(label, size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = 1)
-        if (value != null) LiveText(value, size = 10.sp, color = colors.TextSecondary, maxLines = 1)
+        // Translated names run long: a name with nothing under it, or what it's set to, takes a second line.
+        LiveText(label, size = 11.sp, weight = FontWeight.SemiBold, color = colors.TextPrimary, maxLines = if (value == null) 2 else 1, align = TextAlign.Center)
+        if (value != null) LiveText(value, size = 10.sp, color = colors.TextSecondary, maxLines = 2, align = TextAlign.Center)
     }
 }
 
