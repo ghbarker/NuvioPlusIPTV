@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">下載</string>
     <string name="iptv_od_see_all">查看全部</string>
     <string name="iptv_od_nothing_yet">目前沒有內容</string>
-    <string name="iptv_od_nothing_yet_hint">請在 設定 → 電視直播 中為播放清單開啟 隨選，或用設定按鈕顯示一些分組。</string>
+    <string name="iptv_od_nothing_yet_hint">"請在「設定 › 電視直播 與擴充功能 › 頻道與播放清單」中為某個播放清單開啟隨選，或用設定按鈕顯示群組。"</string>
     <string name="iptv_od_folder_empty">這裡沒有來自你播放清單的內容</string>
     <string name="iptv_od_sort_title">排序%1$s</string>
     <string name="iptv_od_sort_this_group">排序此分組</string>

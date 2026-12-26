@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Downloads</string>
     <string name="iptv_od_see_all">Alles bekijken</string>
     <string name="iptv_od_nothing_yet">Nog niets te tonen</string>
-    <string name="iptv_od_nothing_yet_hint">Zet On Demand aan voor een playlist in Instellingen → Live-tv, of toon groepen met de instellingenknop.</string>
+    <string name="iptv_od_nothing_yet_hint">"Zet On Demand aan voor een afspeellijst in Instellingen › Live-tv en extra\'s › Zenders en afspeellijsten, of toon groepen met de instellingenknop."</string>
     <string name="iptv_od_folder_empty">Niets hier uit je playlists</string>
     <string name="iptv_od_sort_title">%1$s sorteren</string>
     <string name="iptv_od_sort_this_group">Deze groep sorteren</string>

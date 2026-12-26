@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">التنزيلات</string>
     <string name="iptv_od_see_all">عرض الكل</string>
     <string name="iptv_od_nothing_yet">لا يوجد شيء لعرضه بعد</string>
-    <string name="iptv_od_nothing_yet_hint">شغّل عند الطلب لقائمة تشغيل من الإعدادات ← البث المباشر، أو اعرض بعض المجموعات بزر الإعدادات.</string>
+    <string name="iptv_od_nothing_yet_hint">"شغّل «عند الطلب» لقائمة تشغيل في الإعدادات › البث المباشر والإضافات › القنوات وقوائم التشغيل، أو أظهر مجموعات بزر الإعدادات."</string>
     <string name="iptv_od_folder_empty">لا يوجد شيء هنا من قوائم التشغيل لديك</string>
     <string name="iptv_od_sort_title">ترتيب %1$s</string>
     <string name="iptv_od_sort_this_group">ترتيب هذه المجموعة</string>

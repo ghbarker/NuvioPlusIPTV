@@ -1,6 +1,7 @@
 @file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 package com.nuvio.tv.ui.screens.settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -220,12 +221,13 @@ internal fun SharingSettingsContent(
         }
         // The page keeps its place while another view shows.
         val mainList = rememberSettingsSearchListState()
+        val otherRows = remember { FocusRequester() }
         val listState = if (view == SharingView.MAIN) mainList else remember(view, otherCategory) { LazyListState() }
         if (view == SharingView.OTHERS) {
             val headings = otherCategories.map { ExtrasPage(SettingsCategory.SHARING, SharingStrings.category(it)) }
-            HeadingRow(headings, otherCategory, viewFirst) { otherCategory = it }
+            HeadingRow(headings, otherCategory, viewFirst, otherRows) { otherCategory = it }
         }
-        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
+        LazyColumn(Modifier.weight(1f).focusRequester(otherRows).focusGroup(), state = listState, contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
             message?.let { m -> item(key = "message") {
                 SettingsActionRow(context.getString(SharingMessages.of(m)), context.getString(R.string.sharing_dismiss), onClick = vm::clearMessage)
             } }
@@ -549,8 +551,9 @@ private fun GroupChoicesDialog(
     NuvioDialog(onDismiss = onDismiss, title = title, subtitle = where, width = 600.dp) {
         SettingsActionRow(context.getString(R.string.sharing_use_for),
             context.getString(if (canScope) R.string.sharing_use_for_note else R.string.sharing_use_for_device_wide),
-            value = scopeValue, onClick = onScope, enabled = canScope && !busy, modifier = Modifier.focusRequester(first))
-        if (canSync) SettingsToggleRow(context.getString(R.string.sharing_sync_devices), context.getString(R.string.sharing_sync_note), syncOn, onSync, enabled = !busy)
+            value = scopeValue, onClick = { if (!busy) onScope() }, enabled = canScope, modifier = Modifier.focusRequester(first))
+        // Rows stay on while saving: one that goes grey hands the highlight to Close.
+        if (canSync) SettingsToggleRow(context.getString(R.string.sharing_sync_devices), context.getString(R.string.sharing_sync_note), syncOn, { if (!busy) onSync() })
         SettingsNote(context.getString(R.string.sharing_group_all_note), Modifier)
         SettingsDialogActionRow {
             SettingsDialogActionButton(text = context.getString(R.string.action_close), onClick = onDismiss, primary = true)
@@ -575,7 +578,7 @@ private fun SettingChoicesDialog(
             else -> {
                 SettingsActionRow(context.getString(R.string.sharing_use_for),
                     context.getString(if (!field.profiled) R.string.sharing_use_for_device_wide else R.string.sharing_use_for_note),
-                    value = scopeValue, onClick = onScope, enabled = field.profiled && !busy, modifier = Modifier.focusRequester(first))
+                    value = scopeValue, onClick = { if (!busy) onScope() }, enabled = field.profiled, modifier = Modifier.focusRequester(first))
                 if (field.deviceOnly != null) {
                     SettingsActionRow(context.getString(R.string.sharing_kept_on_device), SharingStrings.device(field.deviceOnly!!)?.let { context.getString(it) }, onClick = {}, enabled = false)
                 } else {
@@ -584,7 +587,7 @@ private fun SettingChoicesDialog(
                         field.performance -> context.getString(R.string.sharing_sync_performance_note)
                         else -> context.getString(R.string.sharing_sync_note)
                     }
-                    SettingsToggleRow(context.getString(R.string.sharing_sync_devices), note, rules.canSync(field, active), onSync, enabled = !busy)
+                    SettingsToggleRow(context.getString(R.string.sharing_sync_devices), note, rules.canSync(field, active), { if (!busy) onSync() })
                 }
             }
         }

@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Perangkat yang mana?</string>
     <string name="choice_applies_to">Berlaku untuk</string>
     <string name="choice_change">Ubah untuk siapa %1$s</string>
-    <string name="choice_sync_setup">Ini berlaku saat sinkronisasi antarperangkat aktif. Lihat Profil &amp; sinkronisasi.</string>
+    <string name="choice_sync_setup">"Berlaku saat sinkronisasi antarperangkat aktif. Lihat Profil, sinkronisasi &amp; cadangan."</string>
     <string name="choice_main_profile_only">Hanya profil utama yang bisa memilih Semua profil.</string>
     <string name="choice_whole_page">Seluruh halaman</string>
     <string name="choice_change_page">Ubah</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Saat TV Langsung dibuka</string>
     <string name="extras_clock">Jam</string>
     <string name="extras_changing_channels">Pergantian saluran</string>
+    <string name="choice_devices_usual">"Sebagian hanya di TV ini"</string>
+    <string name="choice_profiles_usual">"Sebagian per profil"</string>
 </resources>

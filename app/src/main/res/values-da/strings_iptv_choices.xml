@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Hvilke enheder?</string>
     <string name="choice_applies_to">Gælder for</string>
     <string name="choice_change">Skift, hvem %1$s gælder for</string>
-    <string name="choice_sync_setup">Dette træder i kraft, når synkronisering mellem enheder er slået til. Se Profiler og synkronisering.</string>
+    <string name="choice_sync_setup">"Træder i kraft, når synkronisering mellem enheder er slået til. Se Profiler, synk og sikkerhedskopi."</string>
     <string name="choice_main_profile_only">Kun hovedprofilen kan vælge Alle profiler.</string>
     <string name="choice_whole_page">Hele siden</string>
     <string name="choice_change_page">Skift</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Når Live-tv åbnes</string>
     <string name="extras_clock">Ur</string>
     <string name="extras_changing_channels">Kanalskift</string>
+    <string name="choice_devices_usual">"Nogle kun på dette tv"</string>
+    <string name="choice_profiles_usual">"Nogle pr. profil"</string>
 </resources>

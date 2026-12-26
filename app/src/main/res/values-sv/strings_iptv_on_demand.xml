@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Nedladdningar</string>
     <string name="iptv_od_see_all">Visa alla</string>
     <string name="iptv_od_nothing_yet">Inget att visa än</string>
-    <string name="iptv_od_nothing_yet_hint">Aktivera On Demand för en spellista i Inställningar → Live-tv, eller visa några grupper med inställningsknappen.</string>
+    <string name="iptv_od_nothing_yet_hint">"Slå på On Demand för en spellista i Inställningar › Live-tv och extra › Kanaler och spellistor, eller visa grupper med inställningsknappen."</string>
     <string name="iptv_od_folder_empty">Inget här från dina spellistor</string>
     <string name="iptv_od_sort_title">Sortera %1$s</string>
     <string name="iptv_od_sort_this_group">Sortera den här gruppen</string>

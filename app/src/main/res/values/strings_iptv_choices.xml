@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Which devices?</string>
     <string name="choice_applies_to">Applies to</string>
     <string name="choice_change">Change who %1$s is for</string>
-    <string name="choice_sync_setup">This takes effect when syncing between devices is on. See Profiles &amp; Sync.</string>
+    <string name="choice_sync_setup">This takes effect when syncing between devices is on. See Profiles, sync &amp; backup.</string>
     <string name="choice_main_profile_only">Only the main profile can choose All profiles.</string>
     <string name="choice_whole_page">Whole page</string>
     <string name="choice_change_page">Change</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">When Live TV opens</string>
     <string name="extras_clock">Clock</string>
     <string name="extras_changing_channels">Changing channels</string>
+    <string name="choice_devices_usual">Some only on this TV</string>
+    <string name="choice_profiles_usual">Some for each profile</string>
 </resources>

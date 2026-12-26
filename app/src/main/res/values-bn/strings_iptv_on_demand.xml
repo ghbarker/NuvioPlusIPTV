@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">ডাউনলোড</string>
     <string name="iptv_od_see_all">সব দেখুন</string>
     <string name="iptv_od_nothing_yet">এখনও দেখানোর মতো কিছু নেই</string>
-    <string name="iptv_od_nothing_yet_hint">সেটিংস → লাইভ টিভি-তে কোনো প্লেলিস্টের জন্য অন ডিমান্ড চালু করুন, অথবা সেটিংস বোতাম দিয়ে কিছু গ্রুপ দেখান।</string>
+    <string name="iptv_od_nothing_yet_hint">"সেটিংস › লাইভ টিভি ও অতিরিক্ত › চ্যানেল ও প্লেলিস্ট-এ একটি প্লেলিস্টের জন্য On Demand চালু করুন, অথবা সেটিংস বোতাম দিয়ে গ্রুপ দেখান।"</string>
     <string name="iptv_od_folder_empty">এখানে আপনার প্লেলিস্ট থেকে কিছু নেই</string>
     <string name="iptv_od_sort_title">%1$s সাজান</string>
     <string name="iptv_od_sort_this_group">এই গ্রুপ সাজান</string>

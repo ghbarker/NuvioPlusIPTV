@@ -2146,12 +2146,22 @@ internal fun LiveTvSettingsContent(
                             color = NuvioTheme.colors.TextSecondary,
                             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
                         )
+                        // Turning the controls off removes the row you were on: go back to the PIN row.
+                        val pinRow = remember { FocusRequester() }
+                        var hadPin by remember { mutableStateOf(hasPin) }
+                        LaunchedEffect(hasPin) {
+                            if (hadPin && !hasPin) {
+                                delay(150)
+                                runCatching { pinRow.requestFocus() }
+                            }
+                            hadPin = hasPin
+                        }
                         SettingsActionRow(
                             if (hasPin) context.getString(R.string.iptv_settings_change_pin) else context.getString(R.string.iptv_settings_set_a_pin),
                             if (hasPin) context.getString(R.string.iptv_settings_parental_controls_are_on) else context.getString(R.string.iptv_settings_turns_parental_controls_on),
                             onClick = { pinWrong = false; dialog = if (hasPin) LiveDialog.PinCheck else LiveDialog.PinNew },
                             // Searching "Parental lock" lands here.
-                            modifier = Modifier.settingsSearchTarget(context.getString(R.string.extras_parental), true)
+                            modifier = Modifier.focusRequester(pinRow).settingsSearchTarget(context.getString(R.string.extras_parental), true)
                         )
                         if (hasPin) {
                             ChoiceRow(context.getString(R.string.iptv_settings_lock_adult_content_automatically), "live/lock_adult_content") {

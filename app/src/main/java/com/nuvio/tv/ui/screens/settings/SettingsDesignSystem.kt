@@ -756,7 +756,7 @@ private fun settingsRowSidePadding(): Dp = if (LocalSettingsRowNote.current == n
 private fun settingsTitleLines(): Int = if (LocalSettingsRowNote.current == null) 1 else 2
 
 @Composable
-private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 8
+private fun settingsSubtitleLines(): Int = if (LocalSettingsRowNote.current == null) 3 else 16
 
 @Composable
 private fun SettingsRowNote(alpha: Float) {

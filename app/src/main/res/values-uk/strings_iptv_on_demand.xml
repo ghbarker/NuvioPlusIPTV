@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Завантаження</string>
     <string name="iptv_od_see_all">Дивитися все</string>
     <string name="iptv_od_nothing_yet">Поки нічого показати</string>
-    <string name="iptv_od_nothing_yet_hint">Увімкніть «На замовлення» для плейлиста в Налаштування → Пряме ТБ або покажіть групи кнопкою налаштувань.</string>
+    <string name="iptv_od_nothing_yet_hint">"Увімкніть «На вимогу» для плейлиста в Налаштування › Пряме ТБ та додатки › Канали та плейлисти або покажіть групи кнопкою налаштувань."</string>
     <string name="iptv_od_folder_empty">Тут нічого з ваших плейлистів</string>
     <string name="iptv_od_sort_title">Сортування: %1$s</string>
     <string name="iptv_od_sort_this_group">Сортувати цю групу</string>

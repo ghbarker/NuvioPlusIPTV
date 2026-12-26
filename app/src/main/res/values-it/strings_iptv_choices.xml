@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Quali dispositivi?</string>
     <string name="choice_applies_to">Si applica a</string>
     <string name="choice_change">Cambia per chi è %1$s</string>
-    <string name="choice_sync_setup">Ha effetto quando la sincronizzazione tra dispositivi è attiva. Vedi Profili e sincronizzazione.</string>
+    <string name="choice_sync_setup">"Ha effetto quando la sincronizzazione tra dispositivi è attiva. Vedi Profili, sincronizzazione e backup."</string>
     <string name="choice_main_profile_only">Solo il profilo principale può scegliere Tutti i profili.</string>
     <string name="choice_whole_page">Pagina intera</string>
     <string name="choice_change_page">Modifica</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">All’apertura di TV in diretta</string>
     <string name="extras_clock">Orologio</string>
     <string name="extras_changing_channels">Cambio canale</string>
+    <string name="choice_devices_usual">"Alcune solo su questa TV"</string>
+    <string name="choice_profiles_usual">"Alcune per profilo"</string>
 </resources>

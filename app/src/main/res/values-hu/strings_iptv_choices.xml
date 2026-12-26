@@ -10,7 +10,7 @@
     <string name="choice_which_devices">Mely eszközök?</string>
     <string name="choice_applies_to">Érvényes</string>
     <string name="choice_change">Módosítás: kire vonatkozzon (%1$s)</string>
-    <string name="choice_sync_setup">Akkor lép érvénybe, ha az eszközök közötti szinkronizálás be van kapcsolva. Lásd: Profilok és szinkronizálás.</string>
+    <string name="choice_sync_setup">"Akkor érvényes, ha az eszközök közötti szinkronizálás be van kapcsolva. Lásd: Profilok, szinkron és mentés."</string>
     <string name="choice_main_profile_only">A Minden profil lehetőséget csak a fő profil választhatja.</string>
     <string name="choice_whole_page">Teljes oldal</string>
     <string name="choice_change_page">Módosítás</string>
@@ -48,4 +48,6 @@
     <string name="extras_when_live_opens">Az Élő TV megnyitásakor</string>
     <string name="extras_clock">Óra</string>
     <string name="extras_changing_channels">Csatornaváltás</string>
+    <string name="choice_devices_usual">"Néhány csak ezen a tévén"</string>
+    <string name="choice_profiles_usual">"Néhány profilonként"</string>
 </resources>

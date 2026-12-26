@@ -166,7 +166,7 @@
     <string name="nutube_no_channel_sub">\"குழுசேர இந்த வீடியோவில் சேனல் இல்லை.\"</string>
     <string name="nutube_no_channel_hide">\"மறைக்க இந்த வீடியோவில் சேனல் இல்லை.\"</string>
     <string name="nutube_this_channel">\"இந்தச் சேனல்\"</string>
-    <string name="nutube_hidden">\"மறைக்கப்பட்டது: %1$s. அமைப்புகள், பிறகு NuTube-இல் மீண்டும் கொண்டு வரவும்.\"</string>
+    <string name="nutube_hidden">"மறைக்கப்பட்டது: %1$s. அமைப்புகள், நேரலை TV &amp; கூடுதல்கள், பின் இசை &amp; NuTube இல் மீண்டும் கொண்டுவரலாம்."</string>
     <string name="nutube_comments_newest_off">\"இந்த வீடியோவிற்குப் புதியவை முதலில் கிடைக்காது.\"</string>
     <string name="nutube_comments_off">\"இந்த வீடியோவிற்குக் கருத்துகள் அணைக்கப்பட்டுள்ளன.\"</string>
     <string name="nutube_comment_like_failed">\"இந்தக் கருத்தை இங்கிருந்து விரும்ப முடியாது.\"</string>

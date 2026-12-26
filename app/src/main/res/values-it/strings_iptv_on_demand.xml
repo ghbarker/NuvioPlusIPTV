@@ -12,7 +12,7 @@
     <string name="iptv_od_downloads">Download</string>
     <string name="iptv_od_see_all">Vedi tutto</string>
     <string name="iptv_od_nothing_yet">Ancora niente da mostrare</string>
-    <string name="iptv_od_nothing_yet_hint">Attiva On Demand per una playlist in Impostazioni → TV in diretta, oppure mostra alcuni gruppi con il tasto impostazioni.</string>
+    <string name="iptv_od_nothing_yet_hint">"Attiva On Demand per una playlist in Impostazioni › TV in diretta ed extra › Canali e playlist o mostra dei gruppi con il pulsante impostazioni."</string>
     <string name="iptv_od_folder_empty">Niente qui dalle tue playlist</string>
     <string name="iptv_od_sort_title">Ordina %1$s</string>
     <string name="iptv_od_sort_this_group">Ordina questo gruppo</string>

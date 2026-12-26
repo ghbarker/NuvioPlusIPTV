@@ -289,12 +289,14 @@ internal fun ExtrasPaneHost(
     val heading = group.pages.getOrElse(selected) { group.pages.first() }
     val headings = group.pages.size > 1
     val ownPage = remember(place) { mutableStateOf(false) }
+    val below = remember { FocusRequester() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         if (!ownPage.value) SettingsDetailHeader(title = stringResource(group.title), subtitle = "")
-        if (headings && !ownPage.value) HeadingRow(group.pages, selected, first) { selected = it }
+        if (headings && !ownPage.value) HeadingRow(group.pages, selected, first, below) { selected = it }
         Box(
             Modifier.fillMaxWidth().weight(1f)
                 .then(if (!headings && first != null) Modifier.focusRequester(first).focusGroup() else Modifier)
+                .then(if (headings) Modifier.focusRequester(below).focusGroup() else Modifier)
         ) {
             key(heading) {
                 CompositionLocalProvider(
@@ -314,7 +316,14 @@ internal fun ExtrasPaneHost(
 /** The category's headings; moving onto one shows it. Long translations scroll sideways. */
 @Composable
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-internal fun HeadingRow(pages: List<ExtrasPage>, selected: Int, first: FocusRequester?, onSelect: (Int) -> Unit) {
+internal fun HeadingRow(
+    pages: List<ExtrasPage>,
+    selected: Int,
+    first: FocusRequester?,
+    /** The settings under the headings: Down goes to the first of them, not to whatever is nearest. */
+    below: FocusRequester,
+    onSelect: (Int) -> Unit,
+) {
     // Coming up from the settings below lands on the heading you're on, not whichever is nearest.
     var rowHasFocus by remember { mutableStateOf(false) }
     Row(
@@ -334,7 +343,10 @@ internal fun HeadingRow(pages: List<ExtrasPage>, selected: Int, first: FocusRequ
                 maxLines = 1,
                 modifier = Modifier
                     .then(if (on && first != null) Modifier.focusRequester(first) else Modifier)
-                    .focusProperties { canFocus = on || rowHasFocus }
+                    .focusProperties {
+                        canFocus = on || rowHasFocus
+                        down = below
+                    }
                     .clip(RoundedCornerShape(50))
                     .background(
                         when {
