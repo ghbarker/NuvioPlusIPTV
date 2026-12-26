@@ -53,6 +53,8 @@ internal data class SharingRules(
     val revision: Long = 0,
     val managed: Set<String> = emptySet(),
     val switches: Map<String, String> = emptyMap(),
+    /** Profiles whose held-back values have already gone to the Nuvio account once. */
+    val handedBack: Set<String> = emptySet(),
 ) {
     private fun own(field: SharingField, profile: Int) = "${field.id}@${if(field.profiled) profile else 1}"
     fun scope(field: SharingField, profile: Int): SharingScope = when {
@@ -74,7 +76,7 @@ internal data class SharingRules(
      * the exception: Nuvio keeps one per profile, and another profile's copy would overwrite it.
      */
     fun handledByNuvio(field: SharingField, profile: Int): Boolean =
-        field.nuvioSynced && scope(field, profile) == SharingScope.THIS_PROFILE
+        field.nuvioSynced && field.key !in HOME_CATALOG_SYNCED && scope(field, profile) == SharingScope.THIS_PROFILE
     fun canSyncShared(field:SharingField,legacy:Boolean?=null):Boolean = (!field.ownerManaged && field.deviceOnly==null && (sync[field.id] ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
     fun withSync(field: SharingField, profile: Int, on: Boolean): SharingRules {
         require(!field.ownerManaged && field.deviceOnly == null)
@@ -96,7 +98,18 @@ internal data class SharingRules(
         switches = switches.filterKeys { !it.endsWith("@$profile") },
         sync = sync.filterKeys { !it.endsWith("@$profile") },
         individual = individual.filterNot { it.endsWith("@$profile") }.toSet(),
-        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
+        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(),
+        handedBack = handedBack - "$profile", revision = revision + 1)
+
+    /**
+     * Held off the Nuvio account until now, so what the account has for it is old: this TV's own value
+     * wins the first time and is sent up.
+     */
+    fun heldBefore(field: SharingField, profile: Int): Boolean =
+        "$profile" !in handedBack && handledByNuvio(field, profile) && canSync(field, profile) &&
+            (isManaged(field, profile) || !(syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: field.defaultSync))
+    fun handBack(profile: Int): SharingRules =
+        if ("$profile" in handedBack) this else copy(handedBack = handedBack + "$profile", revision = revision + 1)
 
     fun encode(): String = buildJsonObject {
         put("version", 1)
@@ -105,6 +118,7 @@ internal data class SharingRules(
         put("all", JsonArray(allProfiles.sorted().map(::JsonPrimitive)))
         put("individual", JsonArray(individual.sorted().map(::JsonPrimitive)))
         put("managed", JsonArray(managed.sorted().map(::JsonPrimitive)))
+        if (handedBack.isNotEmpty()) put("back", JsonArray(handedBack.sorted().map(::JsonPrimitive)))
     }.toString()
 
     companion object {
@@ -120,7 +134,7 @@ internal data class SharingRules(
                 (value as? JsonPrimitive)?.booleanOrNull?.let { key to it }
             }.toMap()
             SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"),
-                switches = AccountSwitches.decode(root["switches"], local = true))
+                switches = AccountSwitches.decode(root["switches"], local = true), handedBack = keys("back"))
         }.getOrDefault(SharingRules())
     }
 }

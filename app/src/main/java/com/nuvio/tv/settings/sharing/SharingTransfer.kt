@@ -128,6 +128,16 @@ internal object SharingTransfer {
     }
     fun coreAllowed(feature:String,key:String,profile:Int,sourceProfile:Int?=null,respectDeviceSync:Boolean=true):Boolean =
         SharingCatalog.fields.filter {it.coreFeature==feature && it.key==key}.all {allowed(it,profile,sourceProfile,respectDeviceSync)}
+    /** The stored keys that a first pull must not overwrite; see [SharingRules.heldBefore]. */
+    fun keepOnce(feature:String,localKeys:Collection<String>,profile:Int):Set<String> {
+        val rules=SharingPolicy.current
+        return localKeys.filterTo(HashSet()) { key -> SharingCatalog.fields.any { it.coreFeature==feature && it.key==key && rules.heldBefore(it,profile) } }
+    }
+    fun handedBack(profile:Int) {
+        if(!SharingPolicy.initialized) return
+        // A choice made at the same moment wins; the next pull tries again.
+        runCatching { val rules=SharingPolicy.current; SharingPolicy.saveNow(rules.handBack(profile),rules.revision) }
+    }
     /** Keep blocked fields and unknown future fields in the server blob during replacement pushes. */
     fun core(view: JsonObject,from: JsonObject,profile: Int,preserveUnknown: Boolean=false,sourceProfile:Int?=null,respectDeviceSync:Boolean=true): JsonObject {
         val out=if(preserveUnknown) from.toMutableMap() else view.toMutableMap()

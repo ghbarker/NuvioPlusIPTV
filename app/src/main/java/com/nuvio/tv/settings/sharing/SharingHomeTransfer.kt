@@ -4,8 +4,7 @@ import kotlinx.serialization.json.*
 internal object SharingHomeTransfer {
  private fun allowed(key:String,profile:Int):Boolean {
   val fields=SharingCatalog.byOwner["profile:layout_settings"].orEmpty().filter { it.key==key }
-  val rules=SharingPolicy.current
-  return fields.all { (rules.handledByNuvio(it,profile) || !rules.isManaged(it,profile)) && rules.canSync(it,profile) }
+  return fields.all { !SharingPolicy.current.isManaged(it,profile) && SharingPolicy.current.canSync(it,profile) }
  }
  fun mask(view:JsonObject,from:JsonObject,profile:Int):JsonObject {
   val out=view.toMutableMap()
