@@ -79,7 +79,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.CoroutineContext
 
-private typealias CatalogGates = Map<String, CompletableDeferred<NetworkResult<CatalogRow>>>
+private typealias BeforeGates = Map<String, CompletableDeferred<NetworkResult<CatalogRow>>>
 
 /**
  * Cold-start catalog pipeline of [HomeViewModel]: the startup flush hold, throttled row
@@ -843,11 +843,11 @@ class HomeStartupBeforeRepeatTest(private val round: Int, private val slowStop: 
         runCurrent()
     }
 
-    private fun catalogGates(vararg catalogIds: String): CatalogGates =
+    private fun catalogGates(vararg catalogIds: String): BeforeGates =
         catalogIds.associateWith { CompletableDeferred<NetworkResult<CatalogRow>>() }
 
     private fun TestScope.arrive(
-        gates: CatalogGates,
+        gates: BeforeGates,
         catalogId: String,
         items: List<MetaPreview> = listOf(testItem("${catalogId}_item1"))
     ) {
@@ -863,7 +863,7 @@ class HomeStartupBeforeRepeatTest(private val round: Int, private val slowStop: 
         }
 
     /** Each catalog answers when its gate completes; catalogs without a gate never answer. */
-    private fun gatedCatalogRepository(gates: CatalogGates): CatalogRepository = fakeCatalogRepository { catalogId ->
+    private fun gatedCatalogRepository(gates: BeforeGates): CatalogRepository = fakeCatalogRepository { catalogId ->
         flow {
             emit(NetworkResult.Loading)
             emit(gates[catalogId]?.await() ?: awaitCancellation())
