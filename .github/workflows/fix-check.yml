@@ -1,0 +1,86 @@
+name: Fix check
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: fix-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"'
+      - name: Faster, sturdier Gradle
+        run: |
+          sudo fallocate -l 12G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/speed.gradle <<'GRADLE'
+          // Google's copy of Maven Central is asked first: Maven Central itself refuses busy runners (429).
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s ->
+              s.pluginManagement.repositories { maven { url = mirror } }
+              s.dependencyResolutionManagement.repositories { maven { url = mirror } }
+          }
+          def starts = new java.util.concurrent.ConcurrentHashMap()
+          gradle.addListener(new TaskExecutionListener() {
+              void beforeExecute(Task t) { starts[t.path] = System.currentTimeMillis() }
+              void afterExecute(Task t, TaskState s) {
+                  def secs = (System.currentTimeMillis() - starts[t.path]).intdiv(1000)
+                  if (secs >= 20) println "TIMING ${secs}s ${t.path}"
+              }
+          })
+          allprojects {
+              tasks.configureEach { t ->
+                  if (t instanceof Test) {
+                      t.maxParallelForks = 3
+                      t.systemProperty 'robolectric.dependency.repo.url', mirror
+                  }
+              }
+          }
+          GRADLE
+      - run: |
+          set -o pipefail
+          touch local.properties
+          run() { bash gradlew :app:testFullDebugUnitTest --continue --build-cache "-Pkotlin.daemon.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1024m" "$@" 2>&1 | tee -a gradle.log; }
+          run --tests 'com.nuvio.tv.ui.screens.home.HomeStartup*RepeatTest'
+      - if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, re, collections, xml.etree.ElementTree as E
+          n = collections.defaultdict(lambda: [0, 0]); msg = {}
+          for p in glob.glob("app/build/test-results/**/*.xml", recursive=True):
+              for t in E.parse(p).getroot().iter("testcase"):
+                  m = re.match(r"(.*)\[(\d+) slow=(\w+)\]$", t.get("name"))
+                  k = (t.get("classname").split(".")[-1], "slow" if m.group(3) == "true" else "plain", m.group(1))
+                  x = t.find("failure") if t.find("failure") is not None else t.find("error")
+                  n[k][0] += 1
+                  if x is not None:
+                      n[k][1] += 1; msg.setdefault(k, (x.get("message") or "")[:200])
+          for c in sorted({k[0] for k in n}):
+              for mode in ("plain", "slow"):
+                  ks = [k for k in n if k[0] == c and k[1] == mode]
+                  lines = [f"{c} {mode}: {sum(n[k][0] for k in ks)} runs, {sum(n[k][1] for k in ks)} failed"]
+                  lines += [f"{n[k][1]}/{n[k][0]} {k[2]} | {msg[k]}" for k in ks if n[k][1]]
+                  print("::notice title=repeat::" + "%0A".join(l.replace("%", "%25") for l in lines))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            app/build/test-results/
+            first-results/
+          retention-days: 7
