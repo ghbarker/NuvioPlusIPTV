@@ -597,7 +597,7 @@
     <string name="iptv_settings_sign_in_to_nuvio_to_use_it">"Prisijunkite prie Nuvio, kad naudotumėte"</string>
     <string name="iptv_settings_setup_sync">"Nustatymų sinchronizavimas"</string>
     <string name="iptv_settings_sign_in_to_your_nuvio_account_settings_account">"Prisijunkite prie savo Nuvio paskyros (Nustatymai → Paskyra) ir jūsų Tiesioginė TV nustatymai keliaus į kiekvieną TV, kuriame prisijungsite. Daugiau nieko nustatyti nereikia."</string>
-    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Jūsų grojaraščiai (įskaitant prisijungimus), gidai, mėgstami, Sports ir Calendar pasirinkimai bei Tiesioginė TV nustatymai saugomi ir išlaikomi tie patys kiekviename įrenginyje, kuriame prisijungiate. Įjungę pasirinksite, kas įtraukta."</string>
+    <string name="iptv_settings_your_playlists_including_their_logins_guides_favorites_sports">"Jūsų grojaraščiai (įskaitant prisijungimus), gidai, mėgstami, Sportas ir Calendar pasirinkimai bei Tiesioginė TV nustatymai saugomi ir išlaikomi tie patys kiekviename įrenginyje, kuriame prisijungiate. Įjungę pasirinksite, kas įtraukta."</string>
     <string name="iptv_settings_save_this_tv_s_setup_and_keep_every">"Išsaugokite šio TV nustatymus ir išlaikykite visus įrenginius vienodus"</string>
     <string name="iptv_settings_import_from_google_drive_2">"Importuoti iš Google Drive"</string>
     <string name="iptv_settings_bring_your_google_drive_backup_over_to_this">"Perkelkite Google Drive atsarginę kopiją į šį TV ir išsaugokite ją"</string>
@@ -836,7 +836,7 @@
     <string name="iptv_settings_on_demand_subtitle_off">Išjungta: nėra Pagal užsakymą puslapio, nėra Pagal užsakymą paieškoje ar srautų sąraše</string>
     <string name="iptv_settings_on_demand_subtitle_no_menu">Ne meniu. Jūsų teikėjo filmai ir serialai vis tiek rodomi paieškoje ir srautų sąraše</string>
     <string name="iptv_settings_on_demand_subtitle">Jūsų teikėjo filmai ir serialai: puslapis, paieškoje ir srautų sąraše</string>
-    <string name="iptv_settings_on_demand_subtitle_imported">Jūsų teikėjo filmai ir serialai. Atsiranda, kai jie importuoti (Nustatymai → Tiesioginė TV → Pagal užsakymą)</string>
+    <string name="iptv_settings_on_demand_subtitle_imported">Jūsų teikėjo filmai ir serialai. Atsiranda, kai jie importuoti (Nustatymai › Tiesioginė TV ir priedai › Filmai ir serialai)</string>
     <string name="iptv_settings_off_the_menu_only">Tik išjungta meniu</string>
     <string name="iptv_settings_recordings_subtitle">Meniu, kai kas nors įrašyta arba nustatyta įrašyti. Visada ir Tiesioginė TV (● prie programos ⚙)</string>
     <string name="iptv_settings_recordings_subtitle_off">Tik išjungta meniu: įrašymas vis tiek veikia, o Įrašai visada yra Tiesioginė TV (● prie programos ⚙)</string>
@@ -914,7 +914,7 @@
     <string name="iptv_settings_country_za">Pietų Afrika</string>
     <string name="iptv_settings_stalker_portal">Stalker portalas</string>
     <string name="iptv_settings_setup_sync_prompt_title">Išsaugoti Tiesioginė TV sąranką visuose įrenginiuose?</string>
-    <string name="iptv_settings_setup_sync_prompt_body">Jūsų grojaraščiai (įskaitant prisijungimus), programos, mėgstami, Sporto ir Kalendoriaus pasirinkimai bei Tiesioginė TV nustatymai išsaugomi, kad kiekvienas televizorius, prie kurio prisijungiate, turėtų tą pačią sąranką. Telefonas išlaiko savo išvaizdą ir išdėstymą. Galite bet kada pakeisti, kas įtraukta, arba išjungti Nustatymai → Tiesioginė TV → Sąrankos sinchronizavimas.</string>
+    <string name="iptv_settings_setup_sync_prompt_body">Jūsų grojaraščiai (įskaitant prisijungimus), programos, mėgstami, Sporto ir Kalendoriaus pasirinkimai bei Tiesioginė TV nustatymai išsaugomi, kad kiekvienas televizorius, prie kurio prisijungiate, turėtų tą pačią sąranką. Telefonas išlaiko savo išvaizdą ir išdėstymą. Galite bet kada pakeisti, kas įtraukta, arba išjungti Nustatymai › Tiesioginė TV ir priedai › Profiliai, sinchr. ir kopija.</string>
     <string name="iptv_settings_setup_sync_save_my_setup">Išsaugoti mano sąranką</string>
     <string name="iptv_settings_setup_sync_not_now">Ne dabar</string>
     <string name="iptv_settings_setup_sync_saved_title">Turite išsaugotą Tiesioginė TV sąranką</string>
