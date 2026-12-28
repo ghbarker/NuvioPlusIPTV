@@ -615,7 +615,13 @@ class SportsRepository @Inject constructor(
     private var channelEdits = 0L
     /** Channels found for a live game whose guide has had something else on for a while, by game (see [rebuildLiveScores]). */
     private val _movedOn = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
-    private val _addonLive = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
+    /** Streams your sports add-ons gave for games, by profile and then event id. */
+    private val savedAddonLive = MutableStateFlow<Map<Int, Map<String, SportsAddonRetry.Saved>>>(emptyMap())
+    /** The same for the profile in use, by event id. */
+    private val _addonLive: StateFlow<Map<String, List<ChannelMatch>>> =
+        combine(savedAddonLive, prefs.activeProfileId) { all, profile -> all[profile].orEmpty().mapValues { it.value.streams } }
+            .distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val addonLooks = SportsAddonLooks(scope)
 
     /** Your channel order (Live TV › Playback › Backups & Game Channels), as Sports uses it. */
     val channelOrder: StateFlow<SportsChannelSort> = prefs.settings.map { SportsChannelSort.from(it) }
@@ -726,7 +732,7 @@ class SportsRepository @Inject constructor(
             var rounds = 0
             var found = false
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                if (lookInAddons(ev, keepEarlier = rounds > 0)) found = true
+                if (sharedLook(ev)) found = true
                 delay(SportsAddonRetry.nextDelayMs(ev, ++rounds, found, System.currentTimeMillis()) ?: break)
             }
         }
@@ -864,12 +870,46 @@ class SportsRepository @Inject constructor(
     suspend fun playableVideo(ch: LiveChannel): LiveChannel? =
         if (SportsVideos.needsResolving(ch)) videos.playable(ch) else ch
 
+    /** [lookInAddons], sharing one that's already running for this game (see [SportsAddonLooks]). */
+    private suspend fun sharedLook(ev: SportsEvent): Boolean =
+        addonLooks.look("${prefs.currentProfile}|${ev.id}|${ev.state == GameState.POST}") { lookInAddons(ev) }
+
+    /**
+     * [channel] (a game's stream from a sports add-on) stopped working: its add-on is asked for a
+     * new link, which also takes the old one's place in the game's list. Null when there isn't one.
+     */
+    suspend fun renewAddonStream(channel: LiveChannel): LiveChannel? {
+        val profile = prefs.currentProfile
+        val fresh = addonSource.renew(channel) ?: return null
+        savedAddonLive.update { all ->
+            val games = all[profile] ?: return@update all
+            all + (profile to games.mapValues { (_, saved) ->
+                if (saved.streams.none { it.channel.key == channel.key }) saved
+                else SportsAddonRetry.Saved(
+                    saved.streams.map { if (it.channel.key == channel.key) it.copy(channel = fresh) else it }, saved.givenAt
+                )
+            })
+        }
+        return fresh
+    }
+
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
-    private suspend fun lookInAddons(ev: SportsEvent, keepEarlier: Boolean = false): Boolean {
-        val earlier = if (keepEarlier) _addonLive.value[ev.id].orEmpty() else emptyList()
+    private suspend fun lookInAddons(ev: SportsEvent): Boolean {
+        val profile = prefs.currentProfile
         fun show(found: SportsAddonSource.Found, done: Boolean) {
-            val live = SportsAddonRetry.merge(earlier, found.live, found.asked)
-            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to live) }
+            // What was found before stays until its own add-on answers (a finished game has none).
+            savedAddonLive.update { all ->
+                val games = all[profile].orEmpty()
+                val before = games[ev.id]
+                val next = when {
+                    ev.state != GameState.POST -> SportsAddonRetry.update(
+                        before, found.live, found.asked, System.currentTimeMillis(), finished = done, playing = playback.state.value.channelKey
+                    )
+                    done -> null
+                    else -> before
+                }
+                all + (profile to if (next == null || next.streams.isEmpty()) games - ev.id else games + (ev.id to next))
+            }
             if (done || found.vod.isNotEmpty()) _addonVod.update { it + (ev.id to found.vod) }
             _vodAddons.update { it + (ev.id to found.vodAddons) }
             _suggestNuvioSports.value = found.suggestNuvioSports
@@ -980,6 +1020,7 @@ class SportsRepository @Inject constructor(
         // the next one showing it (wherever the game was started from: here, the Calendar, a
         // reminder, the guide).
         playback.gameFailover = ::nextChannelForGame
+        playback.renewGameStream = ::renewAddonStream
         playback.onBackupSwitched = { failed -> probeHistory.recordBackup(prefs.currentProfile, failed) }
         watchDelayedScores()
         // A game picked to watch, or streams found in your sports add-ons: the player's score,
@@ -1084,7 +1125,7 @@ class SportsRepository @Inject constructor(
         if (now - (liveLookAt[ev.id] ?: 0L) < LIVE_LOOK_MS) return
         liveLookAt[ev.id] = now
         liveLookJobs[ev.id] = scope.launch {
-            try { lookInAddons(ev) } finally { liveLookJobs.remove(ev.id) }
+            try { sharedLook(ev) } finally { liveLookJobs.remove(ev.id) }
         }
     }
 
@@ -3525,7 +3566,7 @@ class SportsRepository @Inject constructor(
             if (ev.state != GameState.LIVE || !ev.hasScore) continue
             if (!prev.hasScore) continue
             for (side in ev.sides) {
-                if (!chosen && !mine(side.team.id)) continue
+                if (!chosen && !(alerts && f.everyScoreAlertsFor(league, side.team.id))) continue
                 val was = prev.sides.firstOrNull { it.team.id == side.team.id }?.score?.toDoubleOrNull() ?: continue
                 val nowScore = side.score?.toDoubleOrNull() ?: continue
                 if (nowScore > was) SportsLive.alert(SportsAlert(RugbyLive.fix(ev, rugbyLive.value, System.currentTimeMillis()), side.team, league))
@@ -3983,6 +4024,8 @@ class SportsRepository @Inject constructor(
 
     fun markSetUp() = updateFollows { it.copy(setUp = true) }
 
+    fun markCardStyleAsked() = updateFollows { it.copy(cardStyleAsked = true) }
+
     fun isReminded(ev: SportsEvent): Boolean = follows.value.reminders.any { it.eventId == ev.id }
 
     fun toggleReminder(ev: SportsEvent) = updateFollows { f ->
@@ -4010,9 +4053,13 @@ class SportsRepository @Inject constructor(
         else f.copy(alertGames = f.alertGames.filter { it.startMs > since } + GameAlertPick(ev.id, ev.leagueId, ev.startMs))
     }
 
-    /** Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on. */
+    /**
+     * Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on.
+     * Not for a high-scoring sport's league followed whole (final scores only), so a game there can still be picked.
+     */
     fun alertsFromFollows(ev: SportsEvent, f: SportsFollows = follows.value): Boolean =
-        settings.value.scoringAlerts && (f.followsWholeLeague(ev.leagueId) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
+        settings.value.scoringAlerts && ((f.followsWholeLeague(ev.leagueId) && SportsCatalog.league(ev.leagueId)?.sport?.leagueAlertsFinalOnly != true) ||
+            ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
 
     /**
      * "This is the right channel" for [ev]. With [forNetwork] (one of its networks), also for
