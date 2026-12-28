@@ -20,9 +20,10 @@ class MediaBoundaryTest {
             "https://user@media.example/music/a").forEach { assertFalse(it, insideCollection(base, it)) }
     }
 
-    @Test fun musicServersUseProtectedTransportAndSeparateCredentials() {
+    @Test fun musicServersMayUseHttpAndKeepCredentialsOutOfTheAddress() {
         assertEquals("https://media.example/sub/", serverBase("https://media.example/sub"))
-        listOf("http://media.example", "https://user:pass@media.example", "file:///foo", "https://media.example/?token=a")
+        assertEquals("http://192.168.1.20:4533/", serverBase(" http://192.168.1.20:4533 "))
+        listOf("http://user:pass@media.example", "https://user:pass@media.example", "file:///foo", "https://media.example/?token=a")
             .forEach { assertTrue(runCatching { serverBase(it) }.isFailure) }
     }
 }

@@ -233,7 +233,7 @@ private fun ServerDialog(dav: Boolean, connected: Boolean, dismiss: () -> Unit, 
     LiveDialog(onDismiss = dismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (dav) "WebDAV folder" else "Navidrome server", color = NuvioTheme.colors.TextPrimary)
-            LiveTextField(url, { url = it }, "https://…", first)
+            LiveTextField(url, { url = it }, "http://… / https://…", first)
             LiveTextField(username, { username = it }, "Username")
             LiveTextField(password, { password = it }, "Password", password = true)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
