@@ -1,0 +1,15 @@
+sleep 8
+key DPAD_CENTER
+sleep 1
+key DPAD_DOWN
+sleep 1
+shot q1
+key DPAD_RIGHT DPAD_RIGHT
+sleep 1
+shot q2
+key DPAD_CENTER
+sleep 1
+shot q3
+sleep 3
+shot q4
+serverlog server 3
