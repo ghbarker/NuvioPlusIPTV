@@ -1,0 +1,5 @@
+key DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+sleep 2
+ui
+shot p3
+serverlog server 3
