@@ -1,0 +1,4 @@
+adb root
+sleep 3
+sh id
+sh date
