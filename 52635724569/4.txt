@@ -1,0 +1,15 @@
+key BACK
+kill
+sleep 1
+launch
+sleep 8
+key DPAD_LEFT DPAD_DOWN*4 DPAD_CENTER
+sleep 20
+key DPAD_RIGHT DPAD_UP DPAD_CENTER
+sleep 2
+key BACK
+sleep 5
+adb devices
+shot s2
+ui
+emulog 30
