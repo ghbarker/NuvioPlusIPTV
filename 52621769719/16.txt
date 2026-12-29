@@ -1,0 +1,9 @@
+key MOVE_END DEL*60
+type "Test"
+sh input tap 960 437
+sleep 1
+ui
+key MOVE_END
+type "10.0.2.2:8627/list.m3u"
+ui
+shot s14
