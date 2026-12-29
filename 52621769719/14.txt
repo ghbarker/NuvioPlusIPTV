@@ -1,0 +1,7 @@
+sh settings put secure show_ime_with_hard_keyboard 0
+sh ime list -s
+sh ime list -s | head -5
+key BACK
+sleep 1
+ui
+shot s13
