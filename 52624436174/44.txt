@@ -1,0 +1,5 @@
+key BACK
+sleep 3
+key CHANNEL_UP
+sleep 2
+shot p5
