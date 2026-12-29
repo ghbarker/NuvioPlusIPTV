@@ -1,0 +1,25 @@
+> key DPAD_CENTER
+> sleep 3
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*7 DPAD_CENTER
+> sleep 3
+> key DPAD_DOWN*9 DPAD_UP*3 DPAD_DOWN
+> key DPAD_RIGHT
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Live TV & extras · Everything added to Nuvio, in one place · TV guide · Watching · Sports · Movies & shows · Recordings & downloads · Channels & playlists · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Channels & playlists [684,220][1816,344]
+> key DPAD_UP*3
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Live TV & extras · Everything added to Nuvio, in one place · TV guide · Watching · Sports · Movies & shows · Recordings & downloads · Channels & playlists · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Channels & playlists [684,220][1816,344]
+> key DPAD_CENTER
+> sleep 3
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Channels & playlists · Playlists & Guides · Channels · Groups · Whole page · All profiles · Some only on this TV · Change · Playlists · Add From Your Phone · Scan a QR code, then paste your playlist link, Xtream login or EPG link on your phone instead of typing it with the remote · Games · 3 channels · Updated 12/29/26 11:34 PM · On · Add M3U Playlist · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Playlists & Guides [684,203][998,299]
+> shot s3
+shot s3
