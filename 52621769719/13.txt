@@ -1,0 +1,10 @@
+key MOVE_END DEL*30
+type "Test"
+key DPAD_DOWN
+ui
+key DPAD_CENTER
+sleep 1
+key MOVE_END
+type "10.0.2.2:8627/list.m3u"
+ui
+shot s12
