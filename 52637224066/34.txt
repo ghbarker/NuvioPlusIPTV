@@ -1,0 +1,5 @@
+sh date +%s
+sh settings put global auto_time 0
+sh cmd alarm set-time 1798589000000
+sleep 2
+sh date +%s
