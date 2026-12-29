@@ -1,0 +1,17 @@
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*4 DPAD_CENTER
+> sleep 10
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:45 PM · Texans · Eagles · 16 – 24 · LIVE · 3rd · 3:15 · NFL · Texans at Eagles · FG · Made-up score number 8 3rd 5:07 · TD · Made-up score number 7 3rd 6:06 · FG · Made-up score number 6 3rd 7:05 · FG · Made-up score number 5 3rd 8:04 · On Sports One: Houston Texans at Philadelphia Eagles · +1 more · Live and today · Texans · Eagles · LIVE · 3rd · 3:15 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 3:15 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> key DPAD_DOWN
+> sleep 2
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:45 PM · Texans · Eagles · 16 – 24 · LIVE · 3rd · 3:15 · NFL · Texans at Eagles · FG · Made-up score number 8 3rd 5:07 · TD · Made-up score number 7 3rd 6:06 · FG · Made-up score number 6 3rd 7:05 · FG · Made-up score number 5 3rd 8:04 · On Sports One: Houston Texans at Philadelphia Eagles · +1 more · Live and today · Texans · Eagles · LIVE · 3rd · 3:15 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 3:15 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> shot t9
+shot t9
