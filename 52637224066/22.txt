@@ -1,0 +1,7 @@
+key DPAD_DOWN
+sleep 2
+ui
+key DPAD_DOWN
+sleep 2
+ui
+shot t7
