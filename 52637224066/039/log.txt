@@ -1,0 +1,4 @@
+> key DPAD_RIGHT DPAD_DOWN*6 DPAD_UP
+> sleep 1
+> shot s3
+shot s3
