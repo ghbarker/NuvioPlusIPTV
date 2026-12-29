@@ -1,0 +1,12 @@
+key DPAD_CENTER
+sleep 3
+key DPAD_CENTER
+sleep 1
+type "Games"
+key TAB DPAD_CENTER
+type "127.0.0.1:8124/playlist.m3u"
+key TAB*5 TAB DPAD_CENTER
+sleep 20
+ui
+key BACK
+sleep 1
