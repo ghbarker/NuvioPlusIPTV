@@ -1,0 +1,4 @@
+key DPAD_UP DPAD_RIGHT DPAD_CENTER
+sleep 4
+ui
+shot c1
