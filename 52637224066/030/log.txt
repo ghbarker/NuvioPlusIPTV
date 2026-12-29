@@ -1,0 +1,12 @@
+> key BACK
+> sleep 2
+> key DPAD_UP DPAD_UP DPAD_LEFT DPAD_CENTER
+> sleep 5
+> key DPAD_DOWN
+> sleep 2
+> shot x1
+shot x1
+> key DPAD_DOWN
+> sleep 2
+> shot x2
+shot x2
