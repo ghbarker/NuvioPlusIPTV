@@ -1,0 +1,12 @@
+> key DPAD_RIGHT DPAD_CENTER
+> sleep 2
+> key DPAD_DOWN
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Sports · Your Teams · Watching · Reminders · Channels · Replays · Whole page · All profiles · Some only on this TV · Change · Hide Scores · For when you're watching on catch-up or later. Games show who's playing and when, but not the score · All profiles · All devices · Change who Hide Scores is for · Applies to · Score Delay · IPTV runs behind the live game. Scores, game clocks, results and scoring alerts wait this long so they don't show before you see it · All profiles · All devices · 30 seconds · Change who Score Delay is for · Applies to · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Whole page | All profiles · Some only on this TV | Change [712,342][1788,466]
+> key DPAD_DOWN
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Sports · Your Teams · Watching · Reminders · Channels · Replays · Whole page · All profiles · Some only on this TV · Change · Hide Scores · For when you're watching on catch-up or later. Games show who's playing and when, but not the score · All profiles · All devices · Change who Hide Scores is for · Applies to · Score Delay · IPTV runs behind the live game. Scores, game clocks, results and scoring alerts wait this long so they don't show before you see it · All profiles · All devices · 30 seconds · Change who Score Delay is for · Applies to · Match Card Design · Change who Match Card Design is for · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Hide Scores | For when you're watching on catch-up or later. Games show who's playing and when, but not the score | All profiles · All devices [712,488][1581,705]
+> shot s5
+shot s5
