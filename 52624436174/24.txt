@@ -1,0 +1,5 @@
+key DPAD_DOWN
+ui
+key DPAD_LEFT DPAD_LEFT
+ui
+shot z3
