@@ -1,0 +1,6 @@
+key DPAD_DOWN DPAD_DOWN
+ui
+hold DPAD_CENTER 1300
+sleep 4
+ui
+shot t6
