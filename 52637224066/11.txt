@@ -1,0 +1,4 @@
+key DPAD_CENTER
+sleep 2
+ui
+shot s9
