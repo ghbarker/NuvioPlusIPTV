@@ -1,0 +1,4 @@
+> key DPAD_LEFT DPAD_CENTER
+> sleep 3
+> shot m2
+shot m2
