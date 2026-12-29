@@ -1,0 +1,7 @@
+key 9
+sleep 8
+shot n3
+key CHANNEL_UP
+sleep 6
+shot n4
+serverlog server 6
