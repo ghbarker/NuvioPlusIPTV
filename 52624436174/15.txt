@@ -1,0 +1,7 @@
+key DPAD_UP DPAD_UP DPAD_CENTER
+sleep 3
+key DPAD_DOWN*4 DPAD_CENTER
+sleep 3
+key DPAD_LEFT*3
+ui
+shot r0
