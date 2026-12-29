@@ -1,0 +1,5 @@
+key DPAD_RIGHT
+ui
+key DPAD_RIGHT*4
+ui
+shot t4
