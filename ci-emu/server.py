@@ -75,6 +75,8 @@ class H(BaseHTTPRequestHandler):
         if path == "guide.xml": return self.send(guide().encode(), "application/xml")
         if path.startswith("flag/"):
             k, v = path.split("/")[1:3]; FLAGS[k] = v == "1"; return self.send(b"ok", "text/plain")
+        if FLAGS.get("down") and path.startswith("hls/"):
+            self.send_response(503); self.end_headers(); return
         if path == "hls/plain-stream.m3u8":  # never ends, is not a playlist
             return self.pipe(src(700))
         if path == "radio/one.ts": return self.pipe(src(330, video=False))
