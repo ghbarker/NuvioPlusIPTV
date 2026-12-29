@@ -1,0 +1,7 @@
+> key DPAD_DOWN DPAD_CENTER
+> sleep 6
+> ui
+TEXTS: All Events · League Networks · American Football · Basketball · Baseball · Hockey · Rugby · 11:42 PM · Follow teams and leagues to build My Sports · Their games, results and tables show up here. · Pick Your Teams · Followed teams and leagues fill My Sports and the Calendar. · Pick Your Teams · Edit League List · Close · Following · Basketball · Baseball · Hockey · Football · Rugby · Fighting · Racing · Golf · Tennis · American Football · NFL · College Football · CFL · UFL · NFL · Follow every game · Bears · Bears · Commanders · Commanders · Cowboys · Cowboys · Eagles · Eagles · Packers · Packers · Texans · Texans · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: American Football [156,254][522,336]
+> shot t3
+shot t3
