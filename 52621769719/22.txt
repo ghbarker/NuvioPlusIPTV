@@ -1,0 +1,5 @@
+key DPAD_CENTER
+sleep 1
+type "10.0.2.2:8627/list.m3u"
+sleep 1
+ui
