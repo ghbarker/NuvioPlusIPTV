@@ -1,0 +1,7 @@
+sleep 20
+sh echo alive
+sh pidof com.nuvio.devicetest.emu
+logcat "FATAL|AndroidRuntime|Fatal signal|system_server|Watchdog|ANR in|crash" 25
+emulog 8
+adb devices
+shot s3
