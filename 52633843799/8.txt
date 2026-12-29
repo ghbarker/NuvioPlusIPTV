@@ -1,0 +1,5 @@
+key DPAD_UP DPAD_UP
+ui
+key DPAD_CENTER
+sleep 3
+ui
