@@ -1,0 +1,12 @@
+key BACK
+kill
+sleep 1
+launch
+sleep 8
+key DPAD_LEFT DPAD_DOWN*7 DPAD_CENTER
+sleep 3
+key DPAD_DOWN*9 DPAD_UP*3 DPAD_DOWN
+key DPAD_RIGHT DPAD_DOWN*3 DPAD_CENTER
+sleep 3
+ui
+shot s4
