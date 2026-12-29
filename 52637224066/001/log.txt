@@ -1,0 +1,22 @@
+> sh ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+Input method com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME: now disabled for user #0
+
+> sh ime disable com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+Input method com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService: now disabled for user #0
+
+> sh ime disable com.google.android.tv.remote.service/.ImeBridgeService
+Input method com.google.android.tv.remote.service/.ImeBridgeService: now disabled for user #0
+
+> key DPAD_RIGHT DPAD_CENTER
+> sleep 8
+> key DPAD_DOWN DPAD_DOWN DPAD_CENTER
+> sleep 8
+> key DPAD_CENTER
+> sleep 10
+> key DPAD_LEFT DPAD_DOWN*7 DPAD_CENTER
+> sleep 3
+> key DPAD_DOWN*9 DPAD_UP*3 DPAD_DOWN DPAD_RIGHT DPAD_CENTER
+> sleep 3
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Channels & playlists · Playlists & Guides · Channels · Groups · Whole page · All profiles · Some only on this TV · Change · Playlists · Add From Your Phone · Scan a QR code, then paste your playlist link, Xtream login or EPG link on your phone instead of typing it with the remote · Add M3U Playlist · A channel list from the M3U link your provider gave you · Add Xtream Codes Login · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Playlists & Guides [684,203][998,299]
