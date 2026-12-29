@@ -1,0 +1,5 @@
+key MOVE_END
+type "10.0.2.2:8627/list.m3u"
+key TAB TAB TAB TAB TAB
+ui
+shot s16
