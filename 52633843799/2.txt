@@ -1,0 +1,13 @@
+key DPAD_DOWN*3
+key DPAD_CENTER
+sleep 3
+key DPAD_CENTER
+sleep 1
+type "Test"
+key TAB DPAD_CENTER
+type "10.0.2.2:8627/list.m3u"
+key TAB*5 TAB DPAD_CENTER
+sleep 15
+ui
+key DPAD_UP
+ui
