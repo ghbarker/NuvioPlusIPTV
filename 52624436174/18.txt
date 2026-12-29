@@ -1,0 +1,7 @@
+key DPAD_DOWN
+ui
+key DPAD_RIGHT
+ui
+key DPAD_DOWN
+ui
+shot r3
