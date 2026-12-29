@@ -1,0 +1,9 @@
+key DPAD_CENTER
+sleep 1
+type "Test"
+key BACK DPAD_DOWN DPAD_CENTER
+sleep 1
+key MOVE_END
+type "10.0.2.2:8627/list.m3u"
+ui
+shot s11
