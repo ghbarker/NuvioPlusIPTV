@@ -1,0 +1,34 @@
+> key DPAD_DOWN*3
+> key DPAD_CENTER
+> sleep 3
+> key DPAD_CENTER
+> sleep 1
+> type "Games"
+> key TAB DPAD_CENTER
+> type "127.0.0.1:8124/playlist.m3u"
+> key TAB*5 TAB DPAD_CENTER
+> sleep 20
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Channels & playlists · Playlists & Guides · Channels · Groups · Playlists · Add From Your Phone · Scan a QR code, then paste your playlist link, Xtream login or EPG link on your phone instead of typing it with the remote · Games · 3 channels · Updated 12/29/26 11:34 PM · On · Add Xtream Codes Login · Sign in with the server, username and password from your provider. Its TV guide comes with it. · Add M3U Playlist · A channel list from the M3U link your provider gave you · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Add M3U Playlist | A channel list from the M3U link your provider gave you [712,687][1788,811]
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*4 DPAD_CENTER
+> sleep 20
+> key DPAD_RIGHT DPAD_UP DPAD_CENTER
+> sleep 2
+> key BACK
+> sleep 8
+> adb devices
+List of devices attached
+emulator-5554	device
+
+
+> shot s2
+shot s2
+> ui
+TEXTS: My Sports · All Events · League Networks · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:36 PM · Fri 25 · Sat 26 · Sun 27 · Yesterday · Today · Tomorrow · Thu 31 · Fri 1 · Sat 2 · Live matches · Texans · LIVE · 3rd · 12:11 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · Upcoming events · Checkers · 11:30 PM · Checkers at Monsters · Finished · Eagles · On 2 of your channels · Hold OK to watch it here · Sports One: Houston Texans at Philadelphia Eagles · Sports Two: Houston Texans at Philadelphia Eagles · No table for cup games, so the channels show here instead. · OK: game info · Hold OK: watch it in the window · ◀ ▶ through a row · Pick your game card style · You can change this anytime in Sports settings. · LIVE · Gradient · LIVE · Stacked · LIVE · Tiles · LIVE · Split · 17 – 20 · LIVE · Foxes at Tridents · Show Scores · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: LIVE | Split [271,327][621,587]
