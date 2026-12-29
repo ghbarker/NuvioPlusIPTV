@@ -1,0 +1,7 @@
+key DPAD_CENTER
+sleep 2
+key DPAD_CENTER
+sleep 10
+key CHANNEL_UP
+sleep 1
+shot p7
