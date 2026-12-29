@@ -1,0 +1,9 @@
+key DPAD_RIGHT DPAD_CENTER
+sleep 3
+key DPAD_DOWN DPAD_DOWN
+sleep 1
+ui
+sh input keycombination -t 1500 23 23
+sleep 3
+ui
+shot v1
