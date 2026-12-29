@@ -1,0 +1,7 @@
+sh input keycombination 59 61
+sh input keycombination 59 61
+ui
+type "10.0.2.2:8627/list.m3u"
+sleep 1
+ui
+shot s18
