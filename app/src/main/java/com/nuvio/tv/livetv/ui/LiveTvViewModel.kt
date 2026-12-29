@@ -2283,6 +2283,8 @@ class LiveTvViewModel @Inject constructor(
     }
 
     fun moveGroup(groupId: String, delta: Int) {
+        // As [saveGroupOrder]: with the groups sorted by name or playlist, Move up / Move down did nothing.
+        if (settings.value.groupSort != "custom") viewModelScope.launch { prefs.updateSettings { it.copy(groupSort = "custom") } }
         viewModelScope.launch { prefs.moveGroup(groupId, delta, uiState.value.orderableGroupIds) }
     }
 
