@@ -1,0 +1,14 @@
+key DPAD_CENTER
+sleep 3
+key DPAD_CENTER
+sleep 4
+key DPAD_CENTER
+sleep 6
+key 8
+sleep 10
+key 15
+sleep 30
+key 229
+sleep 10
+shot l1
+serverlog server 14
