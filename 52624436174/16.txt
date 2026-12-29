@@ -1,0 +1,6 @@
+key DPAD_LEFT
+sleep 1
+key DPAD_DOWN*2 DPAD_CENTER
+sleep 4
+ui
+shot r1
