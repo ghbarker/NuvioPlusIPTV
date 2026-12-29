@@ -30,4 +30,6 @@ jobs:
       - name: Android TV emulator
         run: bash ci-emu/boot.sh
       - name: Take commands
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: /usr/bin/python3 -I ci-emu/driver.py

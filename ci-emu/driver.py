@@ -93,6 +93,13 @@ def do(line):
     elif v == "http": say(run(["curl", "-s", "-m", "20", a[0]])[:1500])
     elif v == "restartserver":
         run(["pkill", "-f", a[0] + ".py"]); time.sleep(1); serve(a[0])
+    elif v == "getapp":
+        shutil.rmtree("/tmp/newapk", ignore_errors=True)
+        say(run(["gh", "run", "download", a[0], "-n", a[1], "-D", "/tmp/newapk", "-R", os.environ["GITHUB_REPOSITORY"]], timeout=600))
+        f = glob.glob("/tmp/newapk/**/*.apk", recursive=True)[0]
+        say(adb("install", "-r", "-g", f, timeout=600))
+    elif v == "file": say(adb("exec-out", "run-as", APP, "cat", a[0])[-3000:])
+    elif v == "mem": say(adb("shell", "dumpsys", "meminfo", APP)[-2500:])
     else: say("unknown verb", v)
 def serve(which):
     if which == "server": start_server("server", ["python3", "-I", "-u", ROOT + "/ci-emu/server.py"], "server")
