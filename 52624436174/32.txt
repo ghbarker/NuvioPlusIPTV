@@ -1,0 +1,4 @@
+key 229
+sleep 8
+shot b2
+serverlog server 4
