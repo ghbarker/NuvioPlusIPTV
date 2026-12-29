@@ -1,0 +1,5 @@
+key DPAD_DOWN
+ui
+key DPAD_DOWN
+ui
+shot s8
