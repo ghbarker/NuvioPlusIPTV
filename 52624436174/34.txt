@@ -1,0 +1,6 @@
+key DPAD_UP*5
+ui
+key DPAD_CENTER
+sleep 3
+ui
+shot y2
