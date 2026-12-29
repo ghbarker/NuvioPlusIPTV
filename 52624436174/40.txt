@@ -1,0 +1,7 @@
+key DPAD_LEFT
+sleep 3
+shot h1
+hold BACK 1500
+sleep 3
+ui
+shot h2
