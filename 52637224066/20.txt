@@ -1,0 +1,6 @@
+key DPAD_CENTER
+sleep 3
+key BACK
+sleep 6
+ui
+shot t5
