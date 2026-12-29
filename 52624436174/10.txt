@@ -1,0 +1,5 @@
+key BACK BACK BACK
+sleep 2
+key DPAD_LEFT
+ui
+shot m1
