@@ -7,9 +7,9 @@ for i in 'android-34;android-tv;x86' 'android-31;android-tv;x86' 'android-33;and
 done
 echo "$want" > image.txt
 yes | "$M/sdkmanager" "$want" "emulator" "platform-tools" >/dev/null
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$M/avdmanager" create avd -n tv -k "$want" -d tv_1080p --force
 printf 'hw.ramSize=3072\ndisk.dataPartition.size=8G\nhw.keyboard=yes\nhw.dPad=yes\n' >> "$HOME/.android/avd/tv.avd/config.ini"
-export ANDROID_AVD_HOME="$HOME/.android/avd"
 nohup "$SDK/emulator/emulator" -avd tv -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -memory 3072 -cores 4 > emulator.log 2>&1 &
 A="$SDK/platform-tools/adb"
 timeout 600 bash -c "until [ \"\$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')\" = 1 ]; do sleep 3; done" || { tail -40 emulator.log; exit 1; }
