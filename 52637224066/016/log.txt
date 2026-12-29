@@ -1,0 +1,12 @@
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*4 DPAD_CENTER
+> sleep 15
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:42 PM · Fri 25 · Sat 26 · Sun 27 · Yesterday · Today · Tomorrow · Thu 31 · Fri 1 · Sat 2 · Live matches · Texans · Eagles · LIVE · 3rd · 11:37 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 11:37 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Upcoming events · Checkers · Monsters · 11:30 PM · Checkers at Monsters · Finished · Texans · LIVE · 3rd · 11:37 · 10 – 14 · NFL · Eagles · On 2 of your channels · Hold OK to see them · ON YOUR CHANNELS · Sports One: Houston Texans at Philadelphia Eagles · Showing it now · Sports Two: Houston Texans at Philadelphia Eagles · Showing it now · No table for cup games, so the channels show here instead. · OK: watch a live game · Hold OK: channels and info · ◀ ▶ through a row · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][370,115]
+> shot t1
+shot t1
