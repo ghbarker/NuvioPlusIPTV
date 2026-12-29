@@ -1,0 +1,4 @@
+key BACK BACK
+sleep 3
+ui
+shot s3
