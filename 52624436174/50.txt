@@ -1,0 +1,15 @@
+key DPAD_CENTER
+sleep 8
+key 13
+sleep 10
+shot a4
+key BACK
+sleep 8
+shot a5
+key BACK
+sleep 8
+key DPAD_CENTER
+sleep 8
+shot a6
+logcat "Radio|radio|LiveTvReport" 12
+serverlog server 8
