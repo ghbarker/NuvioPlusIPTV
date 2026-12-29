@@ -1,0 +1,5 @@
+> key DPAD_UP DPAD_UP DPAD_CENTER
+> sleep 3
+> ui
+TEXTS: Content & Discovery · Playback · Live TV & extras · Integrations · Tracking · Advanced · Sports · Your Teams · Watching · Reminders · Channels · Replays · All profiles · All devices · Change who Include Hidden Groups is for · Best Channel First · Sorts by resolution, then FPS. With checks on, working feeds come first. · All profiles · All devices · Change who Best Channel First is for · Applies to · Game Autoplay · What happens when you select a live game. · All profiles · All devices · Off · Change who Game Autoplay is for · Applies to · Channel Checks · Checks channel availability, resolution and FPS. · All profiles · Only this TV · Off · Change who Channel Checks is for · Applies to · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: Game Autoplay | What happens when you select a live game. | All profiles · All devices | Off [712,590][1581,743]
