@@ -1,0 +1,14 @@
+key BACK
+sleep 3
+key 13
+sleep 10
+shot a1
+key BACK
+sleep 6
+shot a2
+key DPAD_CENTER
+sleep 6
+key BACK
+sleep 6
+shot a3
+serverlog server 8
