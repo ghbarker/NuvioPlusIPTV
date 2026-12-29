@@ -1,0 +1,7 @@
+> key DPAD_CENTER
+> sleep 5
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:42 PM · Follow teams and leagues to build My Sports · Their games, results and tables show up here. · Follow more · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> shot t2
+shot t2
