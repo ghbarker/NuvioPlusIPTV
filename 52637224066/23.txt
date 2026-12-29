@@ -1,0 +1,12 @@
+key BACK
+sleep 2
+key DPAD_LEFT DPAD_DOWN DPAD_UP DPAD_RIGHT
+sleep 1
+ui
+key DPAD_DOWN
+sleep 2
+ui
+key DPAD_DOWN
+sleep 2
+ui
+shot t8
