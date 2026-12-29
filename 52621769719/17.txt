@@ -1,0 +1,5 @@
+key MOVE_END DEL*60
+type "Test"
+key TAB
+ui
+shot s15
