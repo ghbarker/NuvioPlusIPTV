@@ -1,0 +1,8 @@
+key DPAD_UP
+sleep 1
+key DPAD_RIGHT
+sleep 1
+shot y3
+key DPAD_CENTER
+sleep 6
+shot y4
