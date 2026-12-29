@@ -1,0 +1,4 @@
+key DPAD_DOWN DPAD_CENTER
+sleep 2
+ui
+shot s11
