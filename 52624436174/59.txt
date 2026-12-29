@@ -1,0 +1,4 @@
+key DPAD_RIGHT
+ui
+key DPAD_DOWN
+ui
