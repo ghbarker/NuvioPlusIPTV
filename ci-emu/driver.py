@@ -100,6 +100,10 @@ def do(line):
         say(adb("install", "-r", "-g", f, timeout=600))
     elif v == "file": say(adb("exec-out", "run-as", APP, "cat", a[0])[-3000:])
     elif v == "mem": say(adb("shell", "dumpsys", "meminfo", APP)[-2500:])
+    elif v == "emulog": say(run(["tail", "-n", a[0] if a else "40", ROOT + "/emulator.log"]))
+    elif v == "emustart":
+        p = subprocess.Popen(["bash", ROOT + "/ci-emu/start.sh"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        p.wait(700); adb("reverse", "tcp:8124", "tcp:8124"); say("emulator", adb("shell", "getprop", "sys.boot_completed"))
     else: say("unknown verb", v)
 def serve(which):
     if which == "server": start_server("server", ["python3", "-I", "-u", ROOT + "/ci-emu/server.py"], "server")
