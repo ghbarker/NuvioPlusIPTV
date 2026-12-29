@@ -1,0 +1,8 @@
+key BACK
+sleep 2
+ui
+key DPAD_UP
+ui
+key DPAD_RIGHT
+ui
+shot r6
