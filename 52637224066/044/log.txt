@@ -1,0 +1,6 @@
+> key DPAD_CENTER
+> sleep 2
+> key DPAD_DOWN*6
+> sleep 1
+> shot g3
+shot g3
