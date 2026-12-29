@@ -1,0 +1,5 @@
+key DPAD_DOWN*3
+ui
+key DPAD_DOWN*2
+ui
+shot s7
