@@ -1,0 +1,9 @@
+> key DPAD_CENTER
+> sleep 2
+> ui
+TEXTS: Game Autoplay · Play immediately · Open the top-ranked source in full screen. · Check streams first · Open the best working source in full screen. If a check can’t confirm a stream, choose from the game’s channels. · Off · Open the game and choose Watch or a channel.
+FOCUS: Off | Open the game and choose Watch or a channel. [588,322][1332,462]
+> key DPAD_UP
+> ui
+TEXTS: Game Autoplay · Play immediately · Open the top-ranked source in full screen. · Check streams first · Open the best working source in full screen. If a check can’t confirm a stream, choose from the game’s channels. · Off · Open the game and choose Watch or a channel.
+FOCUS: Off | Open the game and choose Watch or a channel. [588,322][1332,462]
