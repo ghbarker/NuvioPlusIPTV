@@ -1,0 +1,5 @@
+key TAB DPAD_CENTER
+sleep 15
+ui
+shot s20
+serverlog server 8
