@@ -1,0 +1,14 @@
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*3 DPAD_CENTER
+> sleep 6
+> key DPAD_RIGHT DPAD_RIGHT DPAD_CENTER
+> sleep 3
+> ui
+TEXTS: Guide · Channels · Search · Guide tools · Wed 30 Dec · 12:03 AM · SO · SO · 1 · SPORTS ONE: HOUSTON TEXANS AT PHILADELPHIA EAGLES · GAMES · Sports One: Houston Texans at Philadelphia Eagles · CATCH-UP · Today · 1:00 AM · 1:30 AM · 2:00 AM · 2:30 AM · 3:00 AM · 3:30 AM · 4:00 AM · SO · Sports One: Houston Texans at Philadelphia Eagles · 1 · SD · Catch-up · NFL Football: Houston Texans at Philadelphia Eagles · No information · ST · Sports Two: Houston Texans at Philadelphia Eagles · 2 · No information · NFL Football: Houston Texans at Philadelphia Eagles · ST · Sports Three: Green Bay Packers at Chicago Bears · 3 · SD · No information · NFL Football: Green Bay Packers at Chicago Bears · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: No information [1272,417][1880,502]
+> shot m1
+shot m1
