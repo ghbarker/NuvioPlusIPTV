@@ -1,0 +1,5 @@
+key TAB DPAD_CENTER
+sleep 10
+ui
+shot s17
+serverlog server 10
