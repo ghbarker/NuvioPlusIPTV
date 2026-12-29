@@ -1,0 +1,7 @@
+key BACK
+sleep 3
+ui
+key BACK
+sleep 3
+ui
+shot s2
