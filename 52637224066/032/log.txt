@@ -1,0 +1,17 @@
+> key BACK
+> kill
+> sleep 1
+> launch
+> sleep 8
+> key DPAD_LEFT DPAD_DOWN*4 DPAD_CENTER
+> sleep 10
+> key DPAD_DOWN
+> sleep 1
+> key DPAD_CENTER
+> sleep 8
+> shot y1
+shot y1
+> key BACK
+> sleep 8
+> shot y2
+shot y2
