@@ -1,0 +1,3 @@
+adb devices
+sh echo alive
+logcat "FATAL|AndroidRuntime|lowmemorykiller|Fatal signal" 15
