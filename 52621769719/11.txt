@@ -1,0 +1,4 @@
+key DPAD_CENTER
+sleep 3
+ui
+shot s10
