@@ -1,0 +1,3 @@
+sh input keycombination -t 1500 23 23
+sleep 4
+shot w3
