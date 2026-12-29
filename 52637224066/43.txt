@@ -1,0 +1,11 @@
+key BACK
+kill
+sleep 1
+launch
+sleep 8
+key DPAD_LEFT DPAD_DOWN*3 DPAD_CENTER
+sleep 6
+shot g1
+key DPAD_DOWN*3 DPAD_RIGHT DPAD_RIGHT
+sleep 2
+shot g2
