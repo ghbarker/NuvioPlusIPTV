@@ -1,0 +1,6 @@
+key TAB
+ui
+key DPAD_CENTER
+sleep 3
+ui
+shot y6
