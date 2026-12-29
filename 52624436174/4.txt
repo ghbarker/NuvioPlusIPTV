@@ -1,0 +1,4 @@
+launch
+sleep 12
+ui
+shot s4
