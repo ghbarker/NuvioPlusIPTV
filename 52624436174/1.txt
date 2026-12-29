@@ -1,0 +1,25 @@
+sh ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+sh ime disable com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+sh ime disable com.google.android.tv.remote.service/.ImeBridgeService
+key DPAD_RIGHT DPAD_CENTER
+sleep 8
+key DPAD_CENTER
+sleep 8
+key DPAD_LEFT DPAD_LEFT
+sleep 1
+key DPAD_DOWN*2 DPAD_CENTER
+sleep 4
+key DPAD_DOWN*9 DPAD_UP*3 DPAD_DOWN DPAD_RIGHT DPAD_CENTER
+sleep 3
+key DPAD_DOWN*3 DPAD_CENTER
+sleep 3
+ui
+key DPAD_CENTER
+sleep 1
+type "Test"
+key TAB DPAD_CENTER
+type "10.0.2.2:8627/list.m3u"
+key TAB*5 TAB DPAD_CENTER
+sleep 15
+ui
+shot onboard
