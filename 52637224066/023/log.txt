@@ -1,0 +1,19 @@
+> key BACK
+> sleep 2
+> key DPAD_LEFT DPAD_DOWN DPAD_UP DPAD_RIGHT
+> sleep 1
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:44 PM · Cowboys · Commanders · 2:42 AM · NFL · Cowboys at Commanders · Sports Three · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · NFL · Texans · Eagles · LIVE · 3rd · 3:46 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 3:46 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> key DPAD_DOWN
+> sleep 2
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:44 PM · Cowboys · Commanders · 2:42 AM · NFL · Cowboys at Commanders · Sports Three · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · NFL · Texans · Eagles · LIVE · 3rd · 3:46 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 3:46 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> key DPAD_DOWN
+> sleep 2
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:44 PM · Cowboys · Commanders · 2:42 AM · NFL · Cowboys at Commanders · Sports Three · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · NFL · Texans · Eagles · LIVE · 3rd · 3:46 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 3:46 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> shot t8
+shot t8
