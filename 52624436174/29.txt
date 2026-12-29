@@ -1,0 +1,11 @@
+key DPAD_CENTER
+sleep 3
+key DPAD_CENTER
+sleep 5
+key 2
+sleep 8
+shot n1
+key CHANNEL_UP
+sleep 6
+shot n2
+serverlog server 6
