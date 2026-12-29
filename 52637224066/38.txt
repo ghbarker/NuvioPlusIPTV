@@ -1,0 +1,5 @@
+key DPAD_CENTER
+sleep 2
+key DPAD_CENTER
+sleep 2
+shot s2
