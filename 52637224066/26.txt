@@ -1,0 +1,4 @@
+key BACK
+sleep 6
+ui
+shot u3
