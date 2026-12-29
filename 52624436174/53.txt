@@ -1,0 +1,12 @@
+key DPAD_CENTER
+sleep 8
+key 16
+sleep 12
+shot d1
+serverlog server 4
+key 85
+sleep 20
+shot d2
+serverlog server 8
+logcat "Pause buffer|couldn.t|playlist" 8
+mem
