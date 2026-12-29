@@ -1,0 +1,8 @@
+key DPAD_RIGHT DPAD_DOWN DPAD_LEFT
+ui
+key DPAD_DOWN*4
+ui
+key DPAD_CENTER
+sleep 2
+ui
+shot z4
