@@ -1,0 +1,8 @@
+key BACK
+sleep 2
+key DPAD_DOWN
+sleep 2
+shot w1
+key DPAD_DOWN
+sleep 2
+shot w2
