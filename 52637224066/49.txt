@@ -1,0 +1,7 @@
+key HOME
+sleep 3
+sh cmd alarm set-time 1798594145000
+sleep 25
+launch
+sleep 4
+shot r7
