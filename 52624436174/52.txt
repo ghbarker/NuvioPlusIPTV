@@ -1,0 +1,10 @@
+key BACK
+sleep 8
+shot c10
+key DPAD_CENTER
+sleep 8
+shot c11
+key BACK
+sleep 8
+serverlog server 6
+logcat "restart|picture|frame|Radio" 8
