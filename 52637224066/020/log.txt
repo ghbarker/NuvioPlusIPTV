@@ -1,0 +1,9 @@
+> key DPAD_CENTER
+> sleep 3
+> key BACK
+> sleep 6
+> ui
+TEXTS: All Events · League Networks · My Sports · American Football · Basketball · Baseball · Hockey · Football · Rugby · Tables · Hide Scores · Multiview · Follow · Sports settings · 11:43 PM · Texans · Eagles · 13 – 24 · LIVE · 3rd · 5:17 · NFL · Texans at Eagles · TD · Made-up score number 7 3rd 6:06 · FG · Made-up score number 6 3rd 7:05 · FG · Made-up score number 5 3rd 8:04 · TD · Made-up score number 4 3rd 9:03 · On Sports One: Houston Texans at Philadelphia Eagles · +1 more · Live and today · Texans · Eagles · LIVE · 3rd · 5:17 · Texans at Eagles · Sports One: Houston Texans at Philadelphia Eagles · +1 · Packers · Bears · LIVE · 3rd · 5:17 · Packers at Bears · Sports Three: Green Bay Packers at Chicago Bears · Upcoming · Cowboys · Commanders · 2:42 AM · Cowboys at Commanders · Wed 30 Dec · Home · Search · Library · Live TV · Sports · Settings
+FOCUS: My Sports [162,43][374,115]
+> shot t5
+shot t5
