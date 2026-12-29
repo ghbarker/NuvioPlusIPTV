@@ -905,16 +905,17 @@ class LiveTvViewModel @Inject constructor(
         val origin = station?.let {
             uiState.value.backupReturnFor(activeProfileId.value, it.key, channel.key, session.backupReturn)
         }
-        startPreview(channel, null, startFullscreen, origin)
+        // Said whether or not the guide has a row to come back to (another group can be on screen).
+        val replaced = station?.let { row -> replacedByBackup(playback.playingChannel?.key, row.key, backupsFor(row).map { it.key }) }
+        startPreview(channel, null, startFullscreen, origin, replaced)
     }
 
     internal fun backupReturn(key: String?, ui: LiveTvUiState = uiState.value): BackupGuideReturn? =
         session.backupReturn?.validFor(activeProfileId.value, key, ui)
 
-    private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
+    /** [replaced]: the channel playing that [channel] takes the place of, so it isn't "the channel before". */
+    private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?, replaced: String? = null) {
         _leavePaused.value = null
-        // A backup takes the place of the channel it stands in for: that one isn't "the channel before".
-        val replaced = if (origin != null) playback.playingChannel?.key else null
         session.backupReturn = origin
         cancelWaitingReplay()
         guideProbe?.stop()
@@ -3114,6 +3115,16 @@ internal fun prepareGuideLists(
             defaultGroupId = defaultGroupId
         )
     }
+}
+
+/**
+ * [playingKey] when a backup of the channel [stationKey] takes its place: it is that channel or
+ * another of its [copies]. Null when something else was playing, which stays "the channel before".
+ */
+internal fun replacedByBackup(playingKey: String?, stationKey: String, copies: List<String>): String? {
+    if (playingKey == null) return null
+    val playing = ChannelPlacement.baseKeyOf(playingKey)
+    return playingKey.takeIf { (copies + stationKey).any { ChannelPlacement.baseKeyOf(it) == playing } }
 }
 
 /**

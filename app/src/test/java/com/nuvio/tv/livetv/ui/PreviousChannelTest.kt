@@ -137,4 +137,17 @@ class PreviousChannelTest {
         assertSame(a, zapTarget(shown, "gone", 1, lineup))
         assertNull(zapTarget(emptyList(), "a", 1, lineup))
     }
+
+    @Test
+    fun aBackupTakesThePlaceOnlyOfACopyOfItsOwnChannel() {
+        val station = "station"
+        val copy = "copy"
+        // The channel that wouldn't play, or one of its copies, whatever group the guide shows.
+        assertEquals(station, replacedByBackup(station, station, emptyList()))
+        assertEquals(copy, replacedByBackup(copy, station, listOf(station, copy)))
+        assertEquals(spotA, replacedByBackup(spotA, "a", emptyList()))
+        // Something else was playing, or nothing: that stays the channel before.
+        assertNull(replacedByBackup("other", station, listOf(station, copy)))
+        assertNull(replacedByBackup(null, station, listOf(station, copy)))
+    }
 }
