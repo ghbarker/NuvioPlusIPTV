@@ -1,0 +1,9 @@
+sh ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+sh ime disable com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+sh ime disable com.google.android.tv.remote.service/.ImeBridgeService
+key MOVE_END DEL*40
+type "Test"
+key DPAD_DOWN
+ui
+type "10.0.2.2:8627/list.m3u"
+ui
