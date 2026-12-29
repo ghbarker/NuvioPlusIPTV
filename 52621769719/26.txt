@@ -1,0 +1,4 @@
+key BACK BACK
+sleep 2
+ui
+shot g2
