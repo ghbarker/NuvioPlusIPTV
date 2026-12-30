@@ -1,0 +1,4 @@
+> key DPAD_UP*12 DPAD_DOWN*4 DPAD_CENTER
+> sleep 3
+> shot c3
+shot c3
