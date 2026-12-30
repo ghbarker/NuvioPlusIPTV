@@ -1,0 +1,10 @@
+> key DPAD_UP DPAD_CENTER
+> sleep 1
+> type "sk_test_0000000000"
+> sleep 1
+> shot c8
+shot c8
+> key TAB DPAD_CENTER
+> sleep 2
+> shot c9
+shot c9
