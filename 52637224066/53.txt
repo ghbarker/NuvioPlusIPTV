@@ -1,0 +1,7 @@
+key DPAD_DOWN
+sleep 1
+sh input keycombination -t 1500 23 23
+sleep 3
+key DPAD_DOWN*6 DPAD_CENTER
+sleep 2
+shot mv4
