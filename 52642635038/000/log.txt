@@ -1,0 +1,16 @@
+started server
+started fakegame
+image system-images;android-34;android-tv;x86
+     41 arm64-v8a
+     41 armeabi-v7a
+     41 x86
+     41 x86_64
+
+Performing Streamed Install
+Success
+
+app com.nuvio.devicetest.emu
+> launch
+TEXTS: Nuvio · Watch your library, anywhere · Scan the QR code or enter the short code in your browser. · QR unavailable. Refresh to retry. · By signing up / logging in, I agree to the · Terms · An unexpected error occurred. · Continue without account · Refresh QR · Server options
+FOCUS: Refresh QR [1133,820][1350,916]
+shot start
