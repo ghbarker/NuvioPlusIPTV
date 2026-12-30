@@ -1,0 +1,6 @@
+> key DPAD_CENTER
+> sleep 2
+> key DPAD_CENTER
+> sleep 3
+> shot b3
+shot b3
