@@ -1,0 +1,13 @@
+> sleep 1
+> shot mvX
+shot mvX
+> serverlog server 8
+23:55:20 "GET /list.m3u HTTP/1.1" 200 -
+23:55:20 "GET /guide.xml HTTP/1.1" 200 -
+00:03:59 "GET /live/one.ts HTTP/1.1" 200 -
+00:05:01 "GET /live/two.ts HTTP/1.1" 200 -
+00:05:27 "GET /flag/rename/1 HTTP/1.1" 200 -
+
+> sh date +%s
+1798770383
+
