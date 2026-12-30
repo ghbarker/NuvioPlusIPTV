@@ -10,6 +10,8 @@ jobs:
     if: github.repository == 'ghbarker/NuvioPlusIPTV'
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      OUT_BRANCH: ci/emu-results2
     steps:
       - uses: actions/checkout@v4
       - name: Which test app
