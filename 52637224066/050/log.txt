@@ -1,0 +1,9 @@
+> key BACK
+> sleep 1
+> shot mv0
+shot mv0
+> sh input keycombination -t 1500 23 23
+
+> sleep 3
+> shot mv1
+shot mv1
