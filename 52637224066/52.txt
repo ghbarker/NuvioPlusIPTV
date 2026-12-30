@@ -1,0 +1,3 @@
+key DPAD_DOWN*2 DPAD_CENTER
+sleep 6
+shot mv3
