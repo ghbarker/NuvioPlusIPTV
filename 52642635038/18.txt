@@ -1,0 +1,7 @@
+key DPAD_CENTER
+sleep 25
+shot d3
+key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT
+shot d4
+sleep 3
+logcat Seekr 12
