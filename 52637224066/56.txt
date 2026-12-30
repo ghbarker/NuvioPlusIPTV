@@ -1,0 +1,9 @@
+key BACK DPAD_UP
+sleep 1
+key DPAD_CENTER
+sleep 3
+key DPAD_CENTER
+sleep 4
+key DPAD_CENTER
+sleep 2
+shot mv7
