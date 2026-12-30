@@ -1,5 +1,5 @@
 """Made-up channels and guide for emulator checks. Nothing here is real."""
-import os, sys, time, shutil, subprocess, threading
+import os, sys, time, shutil, subprocess, threading, json
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 HOST = "10.0.2.2:8627"
 D = "/tmp/emu-media"; os.makedirs(D + "/hls", exist_ok=True)
@@ -47,6 +47,15 @@ def guide():
             out.append(f'<programme start="{f(a)}" stop="{f(b)}" channel="{c}"><title>{c.title()} show {k}</title><desc>Made-up programme.</desc></programme>')
     out.append("</tv>")
     return "\n".join(out)
+MOVIE = {"id": "tt1254207", "type": "movie", "name": "Big Buck Bunny", "runtime": "10 min",
+         "description": "Made-up test stream.", "releaseInfo": "2008"}
+MANIFEST = {"id": "test.addon", "version": "1.0.0", "name": "Test Addon", "description": "Stand-in for checks",
+            "resources": ["catalog", "meta", "stream"], "types": ["movie"], "idPrefixes": ["tt"],
+            "catalogs": [{"type": "movie", "id": "test", "name": "Test movies"}]}
+def movie_writer():
+    a = [x for x in src(350) if x != "-re"]
+    subprocess.run(a + ["-t", "600", "-movflags", "+faststart", "-f", "mp4", D + "/movie.part"])
+    os.replace(D + "/movie.part", D + "/movie.mp4")
 def hls_writer():
     subprocess.run(src(500) + ["-f", "hls", "-hls_time", "4", "-hls_list_size", "450", "-hls_flags", "delete_segments",
                     "-hls_segment_filename", D + "/hls/s%05d.ts", D + "/hls/live.m3u8"])
@@ -56,6 +65,29 @@ class H(BaseHTTPRequestHandler):
     def send(self, body, kind):
         self.send_response(200); self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def ranged(self, f, kind):
+        if not os.path.isfile(f):
+            self.send_response(404); self.end_headers(); return
+        size = os.path.getsize(f); a, b = 0, size - 1
+        r = self.headers.get("Range", "")
+        if r.startswith("bytes="):
+            x, y = r[6:].split(",")[0].split("-")
+            a = int(x) if x else size - int(y)
+            b = int(y) if x and y else size - 1
+            self.send_response(206); self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+        else:
+            self.send_response(200)
+        self.send_header("Content-Type", kind); self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(b - a + 1)); self.end_headers()
+        with open(f, "rb") as src_file:
+            src_file.seek(a); left = b - a + 1
+            try:
+                while left > 0:
+                    chunk = src_file.read(min(65536, left))
+                    if not chunk: break
+                    self.wfile.write(chunk); left -= len(chunk)
+            except Exception as e:
+                print("closed", self.path, e, flush=True)
     def pipe(self, args):
         self.send_response(200); self.send_header("Content-Type", "video/mp2t"); self.end_headers()
         p = subprocess.Popen(args + ["-f", "mpegts", "pipe:1"], stdout=subprocess.PIPE)
@@ -71,6 +103,11 @@ class H(BaseHTTPRequestHandler):
             p.kill(); print("sent", sent, "bytes for", self.path, flush=True)
     def do_GET(self):
         path = self.path.split("?")[0].lstrip("/")
+        answers = {"addon/manifest.json": MANIFEST, "addon/catalog/movie/test.json": {"metas": [MOVIE]},
+                   "addon/meta/movie/tt1254207.json": {"meta": MOVIE},
+                   "addon/stream/movie/tt1254207.json": {"streams": [{"url": f"http://{HOST}/movie.mp4", "name": "Test", "title": "Test stream"}]}}
+        if path in answers: return self.send(json.dumps(answers[path]).encode(), "application/json")
+        if path == "movie.mp4": return self.ranged(D + "/movie.mp4", "video/mp4")
         if path == "list.m3u": return self.send(playlist().encode(), "audio/x-mpegurl")
         if path == "guide.xml": return self.send(guide().encode(), "application/xml")
         if path.startswith("flag/"):
@@ -89,4 +126,5 @@ class H(BaseHTTPRequestHandler):
         self.send_response(404); self.end_headers()
 shutil.rmtree(D + "/hls", ignore_errors=True); os.makedirs(D + "/hls")
 threading.Thread(target=hls_writer, daemon=True).start()
+threading.Thread(target=movie_writer, daemon=True).start()
 ThreadingHTTPServer(("127.0.0.1", 8627), H).serve_forever()
