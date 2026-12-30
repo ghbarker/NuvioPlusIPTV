@@ -1,0 +1,4 @@
+key DPAD_RIGHT*6 DPAD_CENTER
+sleep 8
+shot mv8
+serverlog server 12
