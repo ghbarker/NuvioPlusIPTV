@@ -1,0 +1,3 @@
+> sleep 2
+> shot b0
+shot b0
