@@ -1,0 +1,6 @@
+key DPAD_DOWN*8
+sleep 2
+shot b8
+key DPAD_DOWN*5
+sleep 2
+shot b9
