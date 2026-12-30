@@ -1,0 +1,5 @@
+key BACK
+sleep 2
+key DPAD_DOWN*8
+sleep 2
+shot c2
