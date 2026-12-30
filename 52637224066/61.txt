@@ -1,0 +1,2 @@
+serverlog server 4
+sh date +%s
