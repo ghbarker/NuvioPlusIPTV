@@ -1,0 +1,5 @@
+key DPAD_RIGHT DPAD_RIGHT
+sleep 1
+key DPAD_DOWN
+sleep 2
+shot c4
