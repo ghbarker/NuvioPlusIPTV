@@ -1,0 +1,7 @@
+key DPAD_UP*3
+sleep 1
+key DPAD_CENTER
+sleep 1
+type "http://10.0.2.2:8627/addon/manifest.json"
+sleep 1
+shot b4
