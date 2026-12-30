@@ -1,0 +1,9 @@
+> key DPAD_RIGHT*6 DPAD_CENTER
+> sleep 8
+> shot mv8
+shot mv8
+> serverlog server 12
+23:55:20 "GET /list.m3u HTTP/1.1" 200 -
+23:55:20 "GET /guide.xml HTTP/1.1" 200 -
+00:03:59 "GET /live/one.ts HTTP/1.1" 200 -
+
