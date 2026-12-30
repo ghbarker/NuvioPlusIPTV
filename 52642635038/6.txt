@@ -1,0 +1,4 @@
+key TAB DPAD_CENTER
+sleep 4
+shot b5
+serverlog server 6
