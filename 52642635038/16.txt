@@ -1,0 +1,7 @@
+kill
+sleep 1
+launch
+sleep 10
+key DPAD_DOWN*12
+sleep 3
+shot d1
