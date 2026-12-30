@@ -1,0 +1,8 @@
+key DPAD_CENTER
+sleep 1
+key DPAD_RIGHT*6
+shot mv9
+key DPAD_CENTER
+sleep 10
+shot mv10
+serverlog server 8
