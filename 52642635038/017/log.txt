@@ -1,0 +1,6 @@
+> key DPAD_CENTER
+> sleep 6
+> key DPAD_CENTER
+> sleep 6
+> shot d2
+shot d2
