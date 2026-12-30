@@ -1,0 +1,7 @@
+key BACK
+sleep 1
+key DPAD_DOWN DPAD_CENTER
+sleep 2
+key DPAD_DOWN*2 DPAD_CENTER
+sleep 3
+shot c1
