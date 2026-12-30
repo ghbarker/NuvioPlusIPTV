@@ -1,0 +1,4 @@
+sleep 1
+shot mvX
+serverlog server 8
+sh date +%s
