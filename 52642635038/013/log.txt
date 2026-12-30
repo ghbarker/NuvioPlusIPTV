@@ -1,0 +1,4 @@
+> key DPAD_DOWN*4
+> sleep 2
+> shot c5
+shot c5
