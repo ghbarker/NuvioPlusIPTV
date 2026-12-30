@@ -1,0 +1,10 @@
+> http http://127.0.0.1:8627/flag/rename/1
+ok
+> sh cmd alarm set-time 1798770000000
+
+> sleep 3
+> shot mv11
+shot mv11
+> sh date +%s
+1798770004
+
