@@ -466,6 +466,12 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
 
     /** True until the first onResume after onCreate completes. */
     private var isFirstResumeAfterCreate = false
+
+    // Live TV fork: MDBList watch progress from another TV, on return from the background.
+    @Inject
+    lateinit var mdbListSync: dagger.Lazy<com.nuvio.tv.data.mdblist.MdbListSyncRepository>
+    private val returnProgressCheck =
+        com.nuvio.tv.livetv.sync.ReturnProgressCheck { mdbListSync.get().refreshAsync(it) }
     private var launchAnimation: LaunchAnimationState? = null
 
     @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -1854,6 +1860,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
         } else {
             runForegroundResumeSync()
         }
+        returnProgressCheck.onReturn()
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
             val refreshIntent = if (firstResume) {
                 TrackingRefreshIntent.INVALIDATED
@@ -1961,6 +1968,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
     override fun onStop() {
         externalPlaybackTracker.onExternalPlayerCoveredApp()
         super.onStop()
+        returnProgressCheck.onLeft()
         if (appContentReady) {
             startupSyncService.get().stopPeriodicSurfacePulls()
             // Live TV fork: bring the launcher's Live TV rows up to date.
